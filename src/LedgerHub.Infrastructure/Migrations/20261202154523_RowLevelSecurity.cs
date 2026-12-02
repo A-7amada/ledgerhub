@@ -13,8 +13,13 @@ namespace LedgerHub.Infrastructure.Migrations
             // ADR-002: non-owner app role + RLS on every tenant-owned table.
             migrationBuilder.Sql(@"
 DO $$ BEGIN
+  -- Roles are cluster-wide: tolerate a concurrent migration creating it first.
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'ledgerhub_app') THEN
-    CREATE ROLE ledgerhub_app NOLOGIN;
+    BEGIN
+      CREATE ROLE ledgerhub_app NOLOGIN;
+    EXCEPTION WHEN duplicate_object OR unique_violation THEN
+      NULL;
+    END;
   END IF;
 END $$;
 GRANT USAGE ON SCHEMA public TO ledgerhub_app;
