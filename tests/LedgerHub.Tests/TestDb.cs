@@ -23,7 +23,7 @@ public sealed class TestDb : IAsyncDisposable
     }
 
     public AppDbContext NewContext() =>
-        new(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(ConnectionString).Options);
+        new(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(ConnectionString).UseSnakeCaseNamingConvention().Options);
 
     public async ValueTask DisposeAsync()
     {

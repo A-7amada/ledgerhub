@@ -7,5 +7,10 @@ namespace LedgerHub.Infrastructure;
 public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection s, string connectionString)
-        => s.AddDbContext<AppDbContext>(o => o.UseNpgsql(connectionString));
+    {
+        s.AddScoped<TenantConnectionInterceptor>();
+        return s.AddDbContext<AppDbContext>((sp, o) => o
+            .UseNpgsql(connectionString).UseSnakeCaseNamingConvention()
+            .AddInterceptors(sp.GetRequiredService<TenantConnectionInterceptor>()));
+    }
 }
