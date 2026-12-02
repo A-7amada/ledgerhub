@@ -28,6 +28,18 @@ builder.Services.Configure<RequestLocalizationOptions>(o =>
 var cs = builder.Configuration.GetConnectionString("Default")
          ?? Environment.GetEnvironmentVariable("LEDGERHUB_DB")
          ?? "Host=localhost;Port=5433;Username=postgres;Database=ledgerhub_dev";
+if (Environment.GetEnvironmentVariable("LEDGERHUB_DB_HOST") is { Length: > 0 } dbHost)
+{
+    // Deploy setup: the password is its own secret variable, the rest is not secret.
+    cs = new Npgsql.NpgsqlConnectionStringBuilder
+    {
+        Host = dbHost,
+        Username = Environment.GetEnvironmentVariable("LEDGERHUB_DB_USER") ?? "postgres",
+        Password = Environment.GetEnvironmentVariable("LEDGERHUB_DB_PASSWORD"),
+        Database = Environment.GetEnvironmentVariable("LEDGERHUB_DB_NAME") ?? "postgres",
+        SslMode = Npgsql.SslMode.Require
+    }.ConnectionString;
+}
 cs = LedgerHub.Infrastructure.ConnectionStrings.Normalize(cs);
 builder.Services.AddInfrastructure(cs);
 builder.Services.AddHttpContextAccessor();
