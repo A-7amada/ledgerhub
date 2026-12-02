@@ -1,5 +1,7 @@
 # Status (updated Dec 2, 2026)
 
+Staging: https://ledgerhub-staging.onrender.com (Render free + Neon free), see docs/ops/RUNBOOK-DEPLOY.md. Live checks done Dec 2: /health ok with DB, AR/RTL switch, login 401 for bad credentials, login rate limit 429. NOT yet live-verified: successful login, 403 on Admin/Ping, audit rows, lockout (need the demo admin login check, pending one vault approval).
+
 Legend: done = implemented, tested, deployed. Docs-only counts only for documentation stories.
 
 | Sprint | Stories | State |
