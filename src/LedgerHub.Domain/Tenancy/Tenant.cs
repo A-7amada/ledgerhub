@@ -7,6 +7,7 @@ public class Tenant
     public string ShortName { get; set; } = "";
     public TenantStatus Status { get; set; } = TenantStatus.Active;
     public string? SuspensionReason { get; set; }
+    public Guid? PlanId { get; set; }
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
 }
 

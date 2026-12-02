@@ -23,6 +23,7 @@ DO $$ BEGIN
   END IF;
 END $$;
 GRANT USAGE ON SCHEMA public TO ledgerhub_app;
+GRANT ledgerhub_app TO CURRENT_USER;
 ALTER TABLE cost_centres ENABLE ROW LEVEL SECURITY;
 ALTER TABLE cost_centres FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON cost_centres

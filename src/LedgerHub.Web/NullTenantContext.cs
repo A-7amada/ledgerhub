@@ -6,4 +6,5 @@ namespace LedgerHub.Web;
 public class NullTenantContext : ITenantContext
 {
     public Guid? TenantId => null;
+    public Guid? UserId => null;
 }

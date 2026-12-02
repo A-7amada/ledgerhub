@@ -8,8 +8,12 @@ Legend: done = implemented, tested, deployed. Docs-only counts only for document
 | S0 | LH-001 scaffold and CI | in progress (Dec 2): 4-layer solution, architecture tests pass locally (T1, T2); CI workflow live in .github/workflows, T3 and live deploy pending |
 | S0 | LH-002 i18n shell | in progress (Dec 2): AR RTL / EN switch, resource-only layout tests pass; per-user persistence waits for login (S1), cookie for now; not deployed |
 | S0 | LH-003 databases | in progress (Dec 2): InitialCreate migration, migrate-from-zero and TenantId reflection tests pass on Postgres 16; separate staging DB not created, not deployed |
-| S1 | LH-010 tenant isolation (RLS) | in progress (Dec 2): migration, non-owner role ledgerhub_app, per-connection tenant interceptor; T1, T2, T3 and policy-coverage test pass locally; not deployed |
-| S1 | LH-011 to LH-015 | not started |
+| S1 | LH-010 tenant isolation (RLS) | in progress (Dec 2): T1, T2, T3 + policy coverage test pass; not deployed |
+| S1 | LH-011 authentication | in progress (Dec 2): lockout (T1), TOTP incl. RFC 6238 vector (T2), login rate limit 429 (T3) pass; not deployed |
+| S1 | LH-012 roles and page permissions | in progress (Dec 2): 403 for missing permission, denial audited (T1, T2) via web test; no admin UI for editing roles yet; not deployed |
+| S1 | LH-013 platform admin | in progress (Dec 2): create company seeds roles, chart, approval defaults (T1); suspend blocks login (T2); audited (T3); no hard delete; service level only, no UI; not deployed |
+| S1 | LH-014 plans and quotas | in progress (Dec 2): band limit blocks and plan change lifts (T1, T2) at service level; employees do not exist until S4, so the hook is not wired to a screen; not deployed |
+| S1 | LH-015 audit log | in progress (Dec 2): before/after on update (T1), append-only for app role (T2); not deployed |
 | S2 to S9 | all other stories | not started, stories written |
 
 Open decisions for the owner: band thresholds and prices, bundle discount, trial length, payment channel timing, repo token renewal (token expires Jan 1, 2027).

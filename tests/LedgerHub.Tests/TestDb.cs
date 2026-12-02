@@ -18,7 +18,7 @@ public sealed class TestDb : IAsyncDisposable
         ConnectionString = new NpgsqlConnectionStringBuilder(_admin) { Database = Name }.ConnectionString;
         using var c = new NpgsqlConnection(_admin);
         c.Open();
-        using var cmd = new NpgsqlCommand($"CREATE DATABASE \"{Name}\"", c);
+        using var cmd = new NpgsqlCommand($"CREATE DATABASE \"{Name}\" ENCODING 'UTF8' LC_COLLATE 'C' LC_CTYPE 'C' TEMPLATE template0", c);
         cmd.ExecuteNonQuery();
     }
 
