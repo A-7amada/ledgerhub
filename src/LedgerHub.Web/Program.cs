@@ -28,6 +28,7 @@ builder.Services.Configure<RequestLocalizationOptions>(o =>
 var cs = builder.Configuration.GetConnectionString("Default")
          ?? Environment.GetEnvironmentVariable("LEDGERHUB_DB")
          ?? "Host=localhost;Port=5433;Username=postgres;Database=ledgerhub_dev";
+cs = LedgerHub.Infrastructure.ConnectionStrings.Normalize(cs);
 builder.Services.AddInfrastructure(cs);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ITenantContext, ClaimsTenantContext>();

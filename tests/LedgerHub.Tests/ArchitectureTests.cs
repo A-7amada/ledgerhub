@@ -40,3 +40,15 @@ public class ArchitectureTests
         Assert.Empty(offenders);
     }
 }
+
+public class ConnectionStringTests
+{
+    [Fact]
+    public void Neon_style_url_is_converted_with_ssl()
+    {
+        var cs = LedgerHub.Infrastructure.ConnectionStrings.Normalize("postgres://user:p%40ss@host.example:5432/db1?sslmode=require");
+        Assert.Contains("Host=host.example", cs);
+        Assert.Contains("Password=p@ss", cs);
+        Assert.Contains("SSL Mode=Require", cs);
+    }
+}
