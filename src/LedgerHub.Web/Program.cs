@@ -78,6 +78,18 @@ if (Environment.GetEnvironmentVariable("LEDGERHUB_MIGRATE") == "1")
     mdb.Database.Migrate();
 }
 
+// Optional staging seed: creates one demo company once (no-op if it exists). Password comes from a secret env var.
+if (Environment.GetEnvironmentVariable("LEDGERHUB_SEED_COMPANY") is { Length: > 0 } seedCo
+    && Environment.GetEnvironmentVariable("LEDGERHUB_SEED_PASSWORD") is { Length: > 0 } seedPw)
+{
+    using var scope = app.Services.CreateScope();
+    var f = scope.ServiceProvider.GetRequiredService<TenantDbFactory>();
+    using var plat = f.Create(null, asAppRole: false);
+    if (!plat.Tenants.Any(t => t.ShortName == seedCo.ToLower()))
+        await scope.ServiceProvider.GetRequiredService<PlatformService>()
+            .CreateCompanyAsync("Demo company", seedCo, "demo@ledgerhub.invalid", seedPw);
+}
+
 app.UseStaticFiles();
 app.UseRequestLocalization();
 app.UseRouting();
