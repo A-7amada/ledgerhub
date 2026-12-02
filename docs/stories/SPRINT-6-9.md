@@ -1,0 +1,36 @@
+# Sprint 6: Trade and stock
+## Epic E6 Sales and purchasing
+- LH-060 Quote > order > delivery > invoice. AC: status flow, partial deliveries, price lists, discounts with approval limit. Tests: T1 partial delivery then invoice remainder; T2 price list date range; T3 discount over limit routes to approval.
+- LH-061 Purchase request > order > receipt > bill. AC: request approval chain, receipt updates stock, three-way match. Tests: T1 over-receipt blocked by tolerance; T2 mismatch flagged.
+- LH-063 Returns and credit notes. AC: sales and purchase returns reverse stock and ledger. Tests: T1 return restores stock and posts reversal.
+## Epic E7 Inventory
+- LH-062 Warehouses, stock moves, WAC valuation. AC: moves create ledger entries; negative stock blocked by setting; valuation report ties to ledger. Tests: T1 WAC recalculation; T2 negative blocked; T3 report equals GL.
+- LH-064 Stocktake. AC: count sheets, variance approval, adjustment journal. Tests: T1 variance posts adjustment; T2 unapproved does not post.
+- LH-065 Batches and expiry (optional per item). AC: FEFO picking, expiry alerts. Tests: T1 FEFO order; T2 expired not pickable.
+- LH-066 Transfers between warehouses. AC: in-transit state. Tests: T1 receive completes.
+
+# Sprint 7: Self-service and insight
+## Epic E9 Self-service and channels
+- LH-070 Worker portal. AC: payslips, attendance, leave requests, mobile-friendly, AR/EN. Tests: T1 worker sees only own data; T2 leave request enters approval chain.
+- LH-071 Notifications centre. AC: in-app plus email/WhatsApp channels by preference; templates AR/EN. Tests: T1 preference respected.
+- LH-072 WhatsApp bot (payslip, leave, approve/reject). AC: number-to-user verified by one-time code; approvals need confirm step; free-tier provider limits documented. Tests: T1 unverified number refused; T2 approve updates item; T3 audit written.
+## Epic E10 Reporting and analytics
+- LH-073 Dashboards by role (owner, finance, HR). AC: KPIs load under 3 s on seeded data. Tests: T1 numbers tie to reports.
+- LH-074 Report builder basics: saved filters, Excel/PDF export, scheduled email. Tests: T1 scheduled run via job queue.
+- LH-075 Labour cost vs revenue by project/cost centre. AC: uses E5 and E3 data. Tests: T1 sample project margin.
+
+# Sprint 8: Billing and onboarding (Epic E11)
+- LH-080 Plans by size band and product entitlements (LedgerHub, PeopleHub, bundle). AC: entitlement flags control module access; bundle enables integration features. Tests: T1 module hidden without entitlement; T2 bundle unlocks posting from PeopleHub.
+- LH-081 Trial and lifecycle (trial, active, past due, suspended, archived). AC: trial length configurable; read-only on suspension; data kept by retention setting. Tests: T1 expiry flips state; T2 suspended is read-only.
+- LH-082 Subscription payments (Paymob/Fawry) behind a provider interface. AC: webhook idempotent; failed payment moves to past due after grace. Tests: T1 duplicate webhook; T2 grace period.
+- LH-083 Onboarding wizard. AC: company profile, chart template, opening balances, first users. Tests: T1 wizard completes and seeds.
+- LH-084 Data import (customers, suppliers, items, opening balances, employees) with dry run and rollback. AC: validation report before commit; rollback within window. Tests: T1 dry run no writes; T2 rollback removes batch.
+- LH-085 Usage metering and platform billing view. Tests: T1 usage matches events.
+
+# Sprint 9: Hardening and upgrade (Epic E12)
+- LH-090 Load test on staging with seeded 100k invoices. AC: p95 under agreed targets, report committed. Tests: scripted run.
+- LH-091 Security review: dependency scan, OWASP checklist, secrets scan in CI, rate limits. Tests: CI gates.
+- LH-092 Backup and restore drill. AC: daily encrypted backup; restore to a fresh branch verified by row counts and a smoke test. Tests: T1 restore smoke test passes.
+- LH-093 Observability: metrics, alerts doc, dead-letter visibility. Tests: T1 metrics endpoint exposes job series.
+- LH-094 Upgrade to .NET 10. AC: full test suite green, no behavior change, staging soak. Tests: full regression.
+- LH-095 Accessibility and RTL audit. Tests: T1 key pages pass checklist.
