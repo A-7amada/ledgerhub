@@ -23,10 +23,10 @@ Legend: done = implemented, tested, deployed. Docs-only counts only for document
 | S2 | LH-022 items and tax | implemented and tested (Dec 3): unit conversion, invalid factor, dated tax rates; no UI yet |
 | S2 | LH-023 parties | implemented and tested (Dec 3): tax ID validation, duplicate warning, credit limit; no UI yet |
 | S2 | LH-026 currencies | implemented and tested (Dec 3): dated rates, missing rate blocks with a clear message; no UI yet |
-| S2 | LH-024 approval chains | implemented and tested (Dec 3): threshold routing, self-approval blocked, parallel and multi-step, reject with reason, audit rows; no UI yet |
+| S2 | LH-024 approval chains | implemented and tested (Dec 3): threshold routing, self-approval blocked, parallel and multi-step, reject with reason, audit rows; inbox UI live (empty on staging); request creation and chain setup screens still missing, so not Done |
 | S2 | LH-027 delegation, reminders | implemented and tested (Dec 3): delegate inbox in date range, reminder at 24 and escalation at 48 business hours (Fri and Sat excluded, configurable); not yet run from the job queue |
 | S2 | LH-028 segregation of duties | implemented and tested (Dec 3): rule on blocks, rule off allows; no UI yet |
-| S2 | LH-025 job queue | implemented and tested (Dec 3): retry with backoff, dead-letter, correlation ID in log; no jobs page yet, no worker host yet |
+| S2 | LH-025 job queue | **Done (Dec 3)**: retry with backoff, dead-letter, correlation ID (tests); jobs page live on staging, signed in as demo admin, shows 'No failed jobs'. Worker runs in-process on staging. |
 | S3 | LH-030 journals and posting | implemented and tested (Dec 3): unbalanced rejected, posted journals append-only at DB level (app role has no UPDATE/DELETE), reversal mirrors, group/inactive accounts rejected; service level, no UI |
 | S3 | LH-031 fiscal periods | implemented and tested (Dec 3): closed period blocks posting, reopen needs periods.reopen and is audited with reason; no UI |
 | S3 | LH-032 sales invoice with VAT | implemented and tested (Dec 3): decimal rounding away from zero per line, mixed rates, posts AR/revenue/VAT, approval over threshold holds posting, credit note reverses, foreign currency stores rate; no UI |
@@ -34,7 +34,7 @@ Legend: done = implemented, tested, deployed. Docs-only counts only for document
 | S3 | LH-033 supplier bill | implemented and tested (Dec 3): posts AP, expense, input VAT, withholding deducted, duplicate invoice number warns; three-way match is "not applicable" until purchasing exists (S4+); no UI |
 | S3 | LH-036 supplier payments and cheques | implemented and tested (Dec 3): Issued, Deposited, Cleared, Bounced with illegal transitions blocked, bounce reopens the bill; no UI |
 | S3 | LH-037 bank reconciliation | implemented and tested (Dec 3): CSV import, auto-match (same amount, within 3 days), manual match, unmatched list, reconciled lines locked; no UI |
-| S3 | LH-034 core reports | implemented and tested (Dec 3): trial balance, general ledger, ageing, income statement, balance sheet, cost centre filter; export is CSV only, native xlsx and PDF still open; no UI |
+| S3 | LH-034 core reports | implemented and tested (Dec 3): trial balance, general ledger, ageing, income statement, balance sheet, cost centre filter; export is CSV only, native xlsx and PDF still open; trial balance screen + CSV live on staging (empty ledger); other reports, xlsx and PDF open, so not Done |
 | S4 | LH-040 employees and contracts | implemented and tested (Dec 3): AES-GCM encrypted national ID and IBAN (T1), plan cap (T2), assignment history (T3); key in env LEDGERHUB_DATA_KEY; no UI |
 | S4 | LH-041 attendance | implemented and tested (Dec 3): idempotent punch import, late/early/overtime flags, manual entry needs reason and a second approver; device times are local wall-clock; ZKTeco bridge itself not built (import API only); no UI |
 | S4 | LH-042 leave | implemented and tested (Dec 3): ledger balances, insufficient blocked, carry-over, approval chain; no UI |
@@ -48,3 +48,9 @@ Legend: done = implemented, tested, deployed. Docs-only counts only for document
 
 Open decisions for the owner: band thresholds and prices, bundle discount, trial length, payment channel timing, repo token renewal (token expires Jan 1, 2027).
 Priority: PeopleHub closes first, LedgerHub runs in parallel.
+
+
+## Live evidence, Dec 3 13:44 (staging, commit with login page)
+- Sign-in page /Account/Login works; demo admin signs in (vault login, company 'demo').
+- Signed in: /Approvals, /Finance/TrialBalance, /Jobs render (AR/EN toggle present). Data is empty on staging (no seeded journals yet).
+- Not live-checked: 403 for a viewer, lockout (would lock the only admin), audit rows. Covered by automated tests only. S0/S1 stories stay 'in progress' until a seeded viewer user exists.
