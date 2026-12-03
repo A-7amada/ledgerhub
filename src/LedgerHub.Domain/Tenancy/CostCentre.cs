@@ -11,4 +11,7 @@ public class CostCentre : ITenantOwned
     public string NameAr { get; set; } = "";
     public string NameEn { get; set; } = "";
     public bool IsActive { get; set; } = true;
+    public Guid? ParentId { get; set; }
+    /// <summary>Set once a posted document references it. Used cost centres can only be deactivated.</summary>
+    public bool IsUsed { get; set; }
 }

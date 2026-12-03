@@ -1,6 +1,6 @@
-# Status (updated Dec 2, 2026)
+# Status (updated Dec 3, 2026)
 
-Staging: https://ledgerhub-staging.onrender.com (Render free + Neon free), see docs/ops/RUNBOOK-DEPLOY.md. Live checks done Dec 2: /health ok with DB, AR/RTL switch, login 401 for bad credentials, login rate limit 429. NOT yet live-verified: successful login, 403 on Admin/Ping, audit rows, lockout (need the demo admin login check, pending one vault approval).
+Staging: https://ledgerhub-staging.onrender.com (Render free + Neon free), see docs/ops/RUNBOOK-DEPLOY.md. Live checks done Dec 2: /health ok with DB, AR/RTL switch, login 401 for bad credentials, login rate limit 429. Also live-verified Dec 2 with the demo admin (vault-approved): login 200, /Admin/Ping 200 signed in, logout, then 401. Neon DB password rotated and /health re-checked ok. NOT yet live-verified: 403 for a role without the permission, audit rows on staging, lockout (these pass in the automated tests against Postgres 16).
 
 Legend: done = implemented, tested, deployed. Docs-only counts only for documentation stories.
 
@@ -16,7 +16,16 @@ Legend: done = implemented, tested, deployed. Docs-only counts only for document
 | S1 | LH-013 platform admin | in progress (Dec 2): create company seeds roles, chart, approval defaults (T1); suspend blocks login (T2); audited (T3); no hard delete; service level only, no UI; not deployed |
 | S1 | LH-014 plans and quotas | in progress (Dec 2): band limit blocks and plan change lifts (T1, T2) at service level; employees do not exist until S4, so the hook is not wired to a screen; not deployed |
 | S1 | LH-015 audit log | in progress (Dec 2): before/after on update (T1), append-only for app role (T2); not deployed |
-| S2 to S9 | all other stories | not started, stories written |
+| S2 | LH-020 org and cost centres | implemented and tested (Dec 3): T1, T2, T3 pass; service level, no UI yet; deploy pending |
+| S2 | LH-021 chart of accounts | implemented and tested (Dec 3): seed count, group accounts block posting, uniqueness; service level, no UI yet |
+| S2 | LH-022 items and tax | implemented and tested (Dec 3): unit conversion, invalid factor, dated tax rates; no UI yet |
+| S2 | LH-023 parties | implemented and tested (Dec 3): tax ID validation, duplicate warning, credit limit; no UI yet |
+| S2 | LH-026 currencies | implemented and tested (Dec 3): dated rates, missing rate blocks with a clear message; no UI yet |
+| S2 | LH-024 approval chains | implemented and tested (Dec 3): threshold routing, self-approval blocked, parallel and multi-step, reject with reason, audit rows; no UI yet |
+| S2 | LH-027 delegation, reminders | implemented and tested (Dec 3): delegate inbox in date range, reminder at 24 and escalation at 48 business hours (Fri and Sat excluded, configurable); not yet run from the job queue |
+| S2 | LH-028 segregation of duties | implemented and tested (Dec 3): rule on blocks, rule off allows; no UI yet |
+| S2 | LH-025 job queue | implemented and tested (Dec 3): retry with backoff, dead-letter, correlation ID in log; no jobs page yet, no worker host yet |
+| S3 to S9 | all other stories | not started, stories written |
 
 Open decisions for the owner: band thresholds and prices, bundle discount, trial length, payment channel timing, repo token renewal (token expires Jan 1, 2027).
 Priority: PeopleHub closes first, LedgerHub runs in parallel.

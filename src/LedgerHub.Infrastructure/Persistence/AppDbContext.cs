@@ -4,6 +4,8 @@ using LedgerHub.Domain.Finance;
 using LedgerHub.Domain.Identity;
 using LedgerHub.Domain.Platform;
 using LedgerHub.Domain.Tenancy;
+using LedgerHub.Domain.Master;
+using LedgerHub.Domain.Workflow;
 using Microsoft.EntityFrameworkCore;
 
 namespace LedgerHub.Infrastructure.Persistence;
@@ -21,6 +23,25 @@ public class AppDbContext : DbContext
     public DbSet<Plan> Plans => Set<Plan>();
     public DbSet<Account> Accounts => Set<Account>();
     public DbSet<TenantSetting> TenantSettings => Set<TenantSetting>();
+
+    public DbSet<Branch> Branches => Set<Branch>();
+    public DbSet<Unit> Units => Set<Unit>();
+    public DbSet<UnitConversion> UnitConversions => Set<UnitConversion>();
+    public DbSet<TaxCode> TaxCodes => Set<TaxCode>();
+    public DbSet<TaxRate> TaxRates => Set<TaxRate>();
+    public DbSet<Item> Items => Set<Item>();
+    public DbSet<Party> Parties => Set<Party>();
+    public DbSet<PartyContact> PartyContacts => Set<PartyContact>();
+    public DbSet<Currency> Currencies => Set<Currency>();
+    public DbSet<ExchangeRate> ExchangeRates => Set<ExchangeRate>();
+    public DbSet<ApprovalChain> ApprovalChains => Set<ApprovalChain>();
+    public DbSet<ApprovalStep> ApprovalSteps => Set<ApprovalStep>();
+    public DbSet<ApprovalRequest> ApprovalRequests => Set<ApprovalRequest>();
+    public DbSet<ApprovalAction> ApprovalActions => Set<ApprovalAction>();
+    public DbSet<Delegation> Delegations => Set<Delegation>();
+    public DbSet<SodRule> SodRules => Set<SodRule>();
+    public DbSet<DocumentAction> DocumentActions => Set<DocumentAction>();
+    public DbSet<Job> Jobs => Set<Job>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -91,5 +112,23 @@ public class AppDbContext : DbContext
             e.Property(x => x.Key).HasMaxLength(100).IsRequired();
             e.HasIndex(x => new { x.TenantId, x.Key }).IsUnique();
         });
+        b.Entity<Branch>(e => { e.ToTable("branches"); e.HasIndex(x => new { x.TenantId, x.Code }).IsUnique(); });
+        b.Entity<Unit>(e => { e.ToTable("units"); e.HasIndex(x => new { x.TenantId, x.Code }).IsUnique(); });
+        b.Entity<UnitConversion>(e => { e.ToTable("unit_conversions"); e.HasIndex(x => new { x.TenantId, x.FromUnitId, x.ToUnitId }).IsUnique(); e.Property(x => x.Factor).HasPrecision(18, 8); });
+        b.Entity<TaxCode>(e => { e.ToTable("tax_codes"); e.HasIndex(x => new { x.TenantId, x.Code }).IsUnique(); });
+        b.Entity<TaxRate>(e => { e.ToTable("tax_rates"); e.Property(x => x.Rate).HasPrecision(9, 6); e.HasIndex(x => new { x.TenantId, x.TaxCodeId, x.EffectiveFrom }).IsUnique(); });
+        b.Entity<Item>(e => { e.ToTable("items"); e.HasIndex(x => new { x.TenantId, x.Code }).IsUnique(); });
+        b.Entity<Party>(e => { e.ToTable("parties"); e.Property(x => x.CreditLimit).HasPrecision(18, 2); e.HasIndex(x => new { x.TenantId, x.Kind, x.Code }).IsUnique(); });
+        b.Entity<PartyContact>(e => e.ToTable("party_contacts"));
+        b.Entity<Currency>(e => { e.ToTable("currencies"); e.HasIndex(x => new { x.TenantId, x.Code }).IsUnique(); });
+        b.Entity<ExchangeRate>(e => { e.ToTable("exchange_rates"); e.Property(x => x.Rate).HasPrecision(18, 8); e.HasIndex(x => new { x.TenantId, x.CurrencyCode, x.Date }).IsUnique(); });
+        b.Entity<ApprovalChain>(e => { e.ToTable("approval_chains"); e.Property(x => x.MinAmount).HasPrecision(18, 2); e.Property(x => x.MaxAmount).HasPrecision(18, 2); });
+        b.Entity<ApprovalStep>(e => e.ToTable("approval_steps"));
+        b.Entity<ApprovalRequest>(e => { e.ToTable("approval_requests"); e.Property(x => x.Amount).HasPrecision(18, 2); e.HasIndex(x => new { x.TenantId, x.DocType, x.DocId }); });
+        b.Entity<ApprovalAction>(e => e.ToTable("approval_actions"));
+        b.Entity<Delegation>(e => e.ToTable("delegations"));
+        b.Entity<SodRule>(e => e.ToTable("sod_rules"));
+        b.Entity<DocumentAction>(e => { e.ToTable("document_actions"); e.HasIndex(x => new { x.TenantId, x.DocType, x.DocId }); });
+        b.Entity<Job>(e => { e.ToTable("jobs"); e.HasIndex(x => new { x.TenantId, x.Status, x.RunAfterUtc }); });
     }
 }

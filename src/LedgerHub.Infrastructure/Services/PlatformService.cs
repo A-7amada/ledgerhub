@@ -31,11 +31,24 @@ public class PlatformService
         ("5000", "مصروف الرواتب", "Salary expense", "Expense"),
     };
 
+    /// <summary>Group (header) accounts. Posting accounts whose code starts with the group's digit sit under it.</summary>
+    public static readonly (string Code, string Ar, string En, string Type)[] GroupTemplate =
+    {
+        ("1", "الأصول", "Assets", "Asset"),
+        ("2", "الخصوم", "Liabilities", "Liability"),
+        ("3", "حقوق الملكية", "Equity group", "Equity"),
+        ("4", "الإيرادات", "Income group", "Revenue"),
+        ("5", "المصروفات", "Expenses", "Expense"),
+    };
+
+    public static int ChartTemplateCount => GroupTemplate.Length + ChartTemplate.Length;
+
     public static readonly Dictionary<string, string> ApprovalDefaults = new()
     {
         ["approval.journal.steps"] = "1",
         ["approval.payment.steps"] = "2",
         ["approval.reminder.hours"] = "24",
+        ["approval.escalation.hours"] = "48",
     };
 
     public async Task<Plan> AddPlanAsync(string code, string name, int min, int max)
@@ -73,8 +86,15 @@ public class PlatformService
             TenantId = tenant.Id, UserName = "admin", Email = adminEmail, RoleId = admin.Id,
             PasswordHash = PasswordHasher.Hash(tempPassword)
         });
+        var groups = new Dictionary<char, Guid>();
+        foreach (var g in GroupTemplate)
+        {
+            var acc = new Account { TenantId = tenant.Id, Code = g.Code, NameAr = g.Ar, NameEn = g.En, Type = g.Type, IsPosting = false };
+            groups[g.Code[0]] = acc.Id;
+            db.Accounts.Add(acc);
+        }
         foreach (var a in ChartTemplate)
-            db.Accounts.Add(new Account { TenantId = tenant.Id, Code = a.Code, NameAr = a.Ar, NameEn = a.En, Type = a.Type });
+            db.Accounts.Add(new Account { TenantId = tenant.Id, Code = a.Code, NameAr = a.Ar, NameEn = a.En, Type = a.Type, ParentId = groups[a.Code[0]] });
         foreach (var kv in ApprovalDefaults)
             db.TenantSettings.Add(new TenantSetting { TenantId = tenant.Id, Key = kv.Key, Value = kv.Value });
         db.AuditEntries.Add(new AuditEntry { TenantId = tenant.Id, Action = "tenant.create", Entity = "Tenant", EntityId = tenant.Id.ToString() });

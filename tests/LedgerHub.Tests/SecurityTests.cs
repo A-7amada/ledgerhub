@@ -116,7 +116,7 @@ public class PlatformTests
         var t = await f.Platform.CreateCompanyAsync("Acme", "acme", "a@x.com", "pw-123456");
         await using var db = f.Factory.Create(t.Id);
         Assert.Equal(3, await db.Roles.CountAsync());
-        Assert.Equal(PlatformService.ChartTemplate.Length, await db.Accounts.CountAsync());
+        Assert.Equal(PlatformService.ChartTemplateCount, await db.Accounts.CountAsync());
         Assert.Equal(PlatformService.ApprovalDefaults.Count, await db.TenantSettings.CountAsync());
     }
 
