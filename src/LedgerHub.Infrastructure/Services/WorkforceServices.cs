@@ -371,6 +371,52 @@ public class PayrollService : TenantService
         await db.SaveChangesAsync();
     }
 
+    private static readonly (string Key, string Default)[] AccountKeys =
+    {
+        ("payroll.account.expense", "5000"), ("payroll.account.net", "2100"), ("payroll.account.insurance", "2110"),
+        ("payroll.account.tax", "2120"), ("payroll.account.loans", "1300"),
+    };
+
+    /// <summary>Native standalone mode: an approved run posts one balanced journal, with lines by cost centre. Idempotent per run.</summary>
+    public async Task<LedgerHub.Domain.Ledger.Journal> PostToLedgerAsync(Guid runId)
+    {
+        await using var db = Db();
+        var run = await db.PayrollRuns.FirstAsync(r => r.Id == runId);
+        if (run.Status != "Approved") throw new DomainRuleException("Only an approved payroll run can be posted to the ledger.");
+        if (run.JournalId != null) return await db.Journals.AsNoTracking().FirstAsync(j => j.Id == run.JournalId);
+        var map = new Dictionary<string, string>();
+        foreach (var (k, d) in AccountKeys) map[k] = (await db.TenantSettings.AsNoTracking().FirstOrDefaultAsync(x => x.Key == k))?.Value ?? d;
+        var lines = await db.PayrollLines.AsNoTracking().Where(l => l.RunId == runId).ToListAsync();
+        var posting = new List<PostingLine>();
+        foreach (var g in lines.GroupBy(l => l.CostCentreId))
+        {
+            var expense = g.Sum(l => l.Gross + l.EmployerInsurance);
+            var insurance = g.Sum(l => l.Insurance + l.EmployerInsurance);
+            void Cr(string key, decimal amt) { if (amt > 0) posting.Add(new PostingLine(map[key], 0, amt, g.Key)); }
+            if (expense > 0) posting.Add(new PostingLine(map["payroll.account.expense"], expense, 0, g.Key));
+            Cr("payroll.account.net", g.Sum(l => l.Net));
+            Cr("payroll.account.insurance", insurance);
+            Cr("payroll.account.tax", g.Sum(l => l.Tax));
+            Cr("payroll.account.loans", g.Sum(l => l.LoanDeduction));
+        }
+        var last = new DateOnly(run.Year, run.Month, 1).AddMonths(1).AddDays(-1);
+        var j = await new LedgerService(F, TenantId, UserId).PostAsync(last, $"Payroll {run.Year}-{run.Month:00}", posting, "PayrollRun", run.Id);
+        run.JournalId = j.Id;
+        await db.SaveChangesAsync();
+        return j;
+    }
+
+    /// <summary>Posts the mirror entry and frees the run to be posted again.</summary>
+    public async Task ReverseLedgerPostingAsync(Guid runId, string reason)
+    {
+        await using var db = Db();
+        var run = await db.PayrollRuns.FirstAsync(r => r.Id == runId);
+        if (run.JournalId == null) throw new DomainRuleException("This run has no ledger posting.");
+        await new LedgerService(F, TenantId, UserId).ReverseAsync(run.JournalId.Value, null, reason);
+        run.JournalId = null;
+        await db.SaveChangesAsync();
+    }
+
     public async Task RecalculateAsync(Guid runId)
     {
         await using var db = Db();
