@@ -1,6 +1,6 @@
 # Status (updated Dec 3, 2026)
 
-Staging: https://ledgerhub-staging.onrender.com (Render free + Neon free), see docs/ops/RUNBOOK-DEPLOY.md. Live checks done Dec 2: /health ok with DB, AR/RTL switch, login 401 for bad credentials, login rate limit 429. Also live-verified Dec 2 with the demo admin (vault-approved): login 200, /Admin/Ping 200 signed in, logout, then 401. Neon DB password rotated and /health re-checked ok. NOT yet live-verified: 403 for a role without the permission, audit rows on staging, lockout (these pass in the automated tests against Postgres 16).
+Staging: https://ledgerhub-staging.onrender.com (Render free + Neon free), see docs/ops/RUNBOOK-DEPLOY.md. Live checks done Dec 2: /health ok with DB, AR/RTL switch, login 401 for bad credentials, login rate limit 429. Staging runs commit e2033e8 (Sprints 2 to 4, migrations applied). Live Dec 3: /health ok, POST /api/v1/pair with a bad code gives 400, POST /api/v1/webhooks without credentials gives 401. Also live-verified Dec 2 with the demo admin (vault-approved): login 200, /Admin/Ping 200 signed in, logout, then 401. Neon DB password rotated and /health re-checked ok. NOT yet live-verified: 403 for a role without the permission, audit rows on staging, lockout (these pass in the automated tests against Postgres 16).
 
 Legend: done = implemented, tested, deployed. Docs-only counts only for documentation stories.
 
