@@ -108,7 +108,7 @@ if (Environment.GetEnvironmentVariable("LEDGERHUB_SEED_QA_COMPANY") is { Length:
         var t = await scope.ServiceProvider.GetRequiredService<PlatformService>()
             .CreateCompanyAsync("QA test company", qaCo, "qa@ledgerhub.invalid", qaPw);
         using var db = f.Create(t.Id, asAppRole: false);
-        var viewer = db.Roles.First(r => r.Name == "Viewer");
+        var viewer = db.Roles.First(r => r.TenantId == t.Id && r.Name == "Viewer");
         db.Users.Add(new LedgerHub.Domain.Identity.AppUser { TenantId = t.Id, UserName = "viewer", Email = "viewer@ledgerhub.invalid", RoleId = viewer.Id, PasswordHash = LedgerHub.Infrastructure.Services.PasswordHasher.Hash(qaViewerPw) });
         await db.SaveChangesAsync();
     }
