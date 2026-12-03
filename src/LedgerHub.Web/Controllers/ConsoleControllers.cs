@@ -1,0 +1,65 @@
+using LedgerHub.Application;
+using LedgerHub.Domain.Identity;
+using LedgerHub.Domain.Master;
+using LedgerHub.Infrastructure.Persistence;
+using LedgerHub.Infrastructure.Services;
+using Microsoft.AspNetCore.Mvc;
+
+namespace LedgerHub.Web.Controllers;
+
+/// <summary>First UI slice: reports, jobs and approvals. Tenant and user come from the cookie only.</summary>
+[RequirePermission(Permissions.FinanceView)]
+public class FinanceController : Controller
+{
+    private readonly TenantDbFactory _f; private readonly ITenantContext _c;
+    public FinanceController(TenantDbFactory f, ITenantContext c) { _f = f; _c = c; }
+
+    public async Task<IActionResult> TrialBalance(DateOnly? from, DateOnly? to)
+    {
+        var end = to ?? DateOnly.FromDateTime(DateTime.UtcNow);
+        var start = from ?? new DateOnly(end.Year, 1, 1);
+        var rows = await new ReportService(_f, _c.TenantId!.Value, _c.UserId).TrialBalanceAsync(start, end);
+        ViewBag.From = start; ViewBag.To = end;
+        return View(rows);
+    }
+
+    public async Task<IActionResult> TrialBalanceCsv(DateOnly from, DateOnly to)
+    {
+        var rows = await new ReportService(_f, _c.TenantId!.Value, _c.UserId).TrialBalanceAsync(from, to);
+        return File(System.Text.Encoding.UTF8.GetBytes(ReportService.ToCsv(rows)), "text/csv", $"trial-balance-{from:yyyyMMdd}-{to:yyyyMMdd}.csv");
+    }
+}
+
+[RequirePermission(Permissions.UsersManage)]
+public class JobsController : Controller
+{
+    private readonly TenantDbFactory _f; private readonly ITenantContext _c;
+    public JobsController(TenantDbFactory f, ITenantContext c) { _f = f; _c = c; }
+    public async Task<IActionResult> Index() => View(await new JobQueue(_f, _c.TenantId!.Value).DeadLettersAsync());
+}
+
+[RequirePermission(Permissions.FinanceView)]
+public class ApprovalsController : Controller
+{
+    private readonly TenantDbFactory _f; private readonly ITenantContext _c;
+    public ApprovalsController(TenantDbFactory f, ITenantContext c) { _f = f; _c = c; }
+    private ApprovalService Svc() => new(_f, _c.TenantId!.Value, _c.UserId);
+
+    public async Task<IActionResult> Index() => View(await Svc().InboxAsync(_c.UserId!.Value));
+
+    [HttpPost]
+    public async Task<IActionResult> Approve(Guid id)
+    {
+        try { await Svc().ApproveAsync(id, _c.UserId!.Value, new SodService(_f, _c.TenantId!.Value, _c.UserId)); }
+        catch (DomainRuleException ex) { TempData["Error"] = ex.Message; }
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Reject(Guid id, string reason)
+    {
+        try { await Svc().RejectAsync(id, _c.UserId!.Value, reason); }
+        catch (DomainRuleException ex) { TempData["Error"] = ex.Message; }
+        return RedirectToAction(nameof(Index));
+    }
+}

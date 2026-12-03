@@ -1,0 +1,21 @@
+@model List<LedgerHub.Domain.Workflow.ApprovalRequest>
+@{ ViewData["Title"] = T["Approvals"].Value; }
+<h2>@T["Approvals"]</h2>
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+@if (Model.Count == 0) { <p class="text-muted">@T["NothingToApprove"]</p> }
+else
+{
+<table class="table table-sm">
+    <thead><tr><th>@T["DocType"]</th><th class="text-end">@T["Amount"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var r in Model)
+    {
+        <tr><td>@r.DocType</td><td class="text-end">@r.Amount.ToString("N2")</td>
+        <td>
+            <form method="post" asp-action="Approve" class="d-inline"><input type="hidden" name="id" value="@r.Id" /><button class="btn btn-sm btn-success">@T["Approve"]</button></form>
+            <form method="post" asp-action="Reject" class="d-inline"><input type="hidden" name="id" value="@r.Id" /><input name="reason" placeholder="@T["Reason"]" class="form-control form-control-sm d-inline w-auto" /><button class="btn btn-sm btn-outline-danger">@T["Reject"]</button></form>
+        </td></tr>
+    }
+    </tbody>
+</table>
+}

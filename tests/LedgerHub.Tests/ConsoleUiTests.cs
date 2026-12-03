@@ -1,0 +1,75 @@
+using System.Net;
+using LedgerHub.Domain.Identity;
+using LedgerHub.Infrastructure.Services;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Xunit;
+
+namespace LedgerHub.Tests;
+
+public class ConsoleUiTests : IAsyncLifetime
+{
+    private S2Fixture _f = null!; private WebApplicationFactory<Program> _app = null!; private Guid _t;
+
+    public async Task InitializeAsync()
+    {
+        _f = new S2Fixture();
+        (_t, _, _) = await _f.Company("acme");
+        await using (var db = _f.Factory.Create(_t))
+        {
+            var viewer = await db.Roles.FirstAsync(r => r.Name == "Viewer");
+            db.Users.Add(new AppUser { TenantId = _t, UserName = "viewer", Email = "v@x.com", RoleId = viewer.Id, PasswordHash = PasswordHasher.Hash("Viewer-pass-1") });
+            await db.SaveChangesAsync();
+        }
+        await new LedgerService(_f.Factory, _t).PostAsync(new DateOnly(2026, 12, 10), "x", new[] { new PostingLine("1000", 123.45m, 0), new PostingLine("4000", 0, 123.45m) });
+        _app = new WebApplicationFactory<Program>().WithWebHostBuilder(b => b.UseSetting("ConnectionStrings:Default", _f.Db.ConnectionString));
+    }
+    public async Task DisposeAsync() { _app.Dispose(); await _f.DisposeAsync(); }
+
+    private async Task<HttpClient> Login(string user, string pass)
+    {
+        var c = _app.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true });
+        var r = await c.PostAsync("/Account/Login", new FormUrlEncodedContent(new Dictionary<string, string> { ["company"] = "acme", ["userName"] = user, ["password"] = pass }));
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        return c;
+    }
+
+    [Fact]
+    public async Task Anonymous_gets_401()
+    {
+        var c = _app.CreateClient();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await c.GetAsync("/Finance/TrialBalance")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await c.GetAsync("/Approvals")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Viewer_sees_trial_balance_with_posted_amounts_but_not_jobs()
+    {
+        var c = await Login("viewer", "Viewer-pass-1");
+        var r = await c.GetAsync("/Finance/TrialBalance?from=2026-12-01&to=2026-12-31");
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        var html = await r.Content.ReadAsStringAsync();
+        Assert.Contains("123.45", html); Assert.Contains("1000", html);
+        Assert.Equal(HttpStatusCode.Forbidden, (await c.GetAsync("/Jobs")).StatusCode);
+        var csv = await c.GetAsync("/Finance/TrialBalanceCsv?from=2026-12-01&to=2026-12-31");
+        Assert.Contains("code,name,debit,credit,balance", await csv.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Admin_sees_jobs_page_and_approvals_inbox()
+    {
+        var c = await Login("admin", "Right-pass-1");
+        Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/Jobs")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/Approvals")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Arabic_trial_balance_is_rtl()
+    {
+        var c = await Login("admin", "Right-pass-1");
+        await c.PostAsync("/Home/SetLanguage", new FormUrlEncodedContent(new Dictionary<string, string> { ["culture"] = "ar", ["returnUrl"] = "/" }));
+        var html = System.Net.WebUtility.HtmlDecode(await (await c.GetAsync("/Finance/TrialBalance")).Content.ReadAsStringAsync());
+        Assert.Contains("ميزان المراجعة", html); Assert.Contains("dir=\"rtl\"", html);
+    }
+}

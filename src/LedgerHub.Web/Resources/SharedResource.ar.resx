@@ -13,4 +13,28 @@
 <data name="Welcome" xml:space="preserve"><value>أهلا بك في ليدجر هب</value></data>
 <data name="Tagline" xml:space="preserve"><value>من الموارد البشرية إلى دفتر الأستاذ، بالعربية والإنجليزية.</value></data>
 <data name="Footer" xml:space="preserve"><value>ليدجر هب. جميع الحقوق محفوظة.</value></data>
+<data name="TrialBalance" xml:space="preserve"><value>ميزان المراجعة</value></data>
+<data name="Show" xml:space="preserve"><value>عرض</value></data>
+<data name="ExportCsv" xml:space="preserve"><value>تصدير CSV</value></data>
+<data name="Account" xml:space="preserve"><value>الحساب</value></data>
+<data name="Name" xml:space="preserve"><value>الاسم</value></data>
+<data name="Debit" xml:space="preserve"><value>مدين</value></data>
+<data name="Credit" xml:space="preserve"><value>دائن</value></data>
+<data name="Total" xml:space="preserve"><value>الإجمالي</value></data>
+<data name="DeadLetters" xml:space="preserve"><value>المهام الفاشلة</value></data>
+<data name="NoDeadLetters" xml:space="preserve"><value>لا توجد مهام فاشلة.</value></data>
+<data name="JobType" xml:space="preserve"><value>نوع المهمة</value></data>
+<data name="Attempts" xml:space="preserve"><value>المحاولات</value></data>
+<data name="LastError" xml:space="preserve"><value>آخر خطأ</value></data>
+<data name="Correlation" xml:space="preserve"><value>معرف التتبع</value></data>
+<data name="Approvals" xml:space="preserve"><value>الموافقات</value></data>
+<data name="NothingToApprove" xml:space="preserve"><value>لا يوجد شيء بانتظارك.</value></data>
+<data name="DocType" xml:space="preserve"><value>المستند</value></data>
+<data name="Amount" xml:space="preserve"><value>المبلغ</value></data>
+<data name="Approve" xml:space="preserve"><value>موافقة</value></data>
+<data name="Reject" xml:space="preserve"><value>رفض</value></data>
+<data name="Reason" xml:space="preserve"><value>السبب</value></data>
+<data name="NavApprovals" xml:space="preserve"><value>الموافقات</value></data>
+<data name="NavTrialBalance" xml:space="preserve"><value>ميزان المراجعة</value></data>
+<data name="NavJobs" xml:space="preserve"><value>المهام</value></data>
 </root>

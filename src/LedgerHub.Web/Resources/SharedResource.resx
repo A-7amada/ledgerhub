@@ -13,4 +13,28 @@
 <data name="Welcome" xml:space="preserve"><value>Welcome to LedgerHub</value></data>
 <data name="Tagline" xml:space="preserve"><value>From workforce to ledger, in Arabic and English.</value></data>
 <data name="Footer" xml:space="preserve"><value>LedgerHub. All rights reserved.</value></data>
+<data name="TrialBalance" xml:space="preserve"><value>Trial balance</value></data>
+<data name="Show" xml:space="preserve"><value>Show</value></data>
+<data name="ExportCsv" xml:space="preserve"><value>Export CSV</value></data>
+<data name="Account" xml:space="preserve"><value>Account</value></data>
+<data name="Name" xml:space="preserve"><value>Name</value></data>
+<data name="Debit" xml:space="preserve"><value>Debit</value></data>
+<data name="Credit" xml:space="preserve"><value>Credit</value></data>
+<data name="Total" xml:space="preserve"><value>Total</value></data>
+<data name="DeadLetters" xml:space="preserve"><value>Failed jobs (dead-letter)</value></data>
+<data name="NoDeadLetters" xml:space="preserve"><value>No failed jobs.</value></data>
+<data name="JobType" xml:space="preserve"><value>Job type</value></data>
+<data name="Attempts" xml:space="preserve"><value>Attempts</value></data>
+<data name="LastError" xml:space="preserve"><value>Last error</value></data>
+<data name="Correlation" xml:space="preserve"><value>Correlation ID</value></data>
+<data name="Approvals" xml:space="preserve"><value>Approvals</value></data>
+<data name="NothingToApprove" xml:space="preserve"><value>Nothing waiting for you.</value></data>
+<data name="DocType" xml:space="preserve"><value>Document</value></data>
+<data name="Amount" xml:space="preserve"><value>Amount</value></data>
+<data name="Approve" xml:space="preserve"><value>Approve</value></data>
+<data name="Reject" xml:space="preserve"><value>Reject</value></data>
+<data name="Reason" xml:space="preserve"><value>Reason</value></data>
+<data name="NavApprovals" xml:space="preserve"><value>Approvals</value></data>
+<data name="NavTrialBalance" xml:space="preserve"><value>Trial balance</value></data>
+<data name="NavJobs" xml:space="preserve"><value>Jobs</value></data>
 </root>
