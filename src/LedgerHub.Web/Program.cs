@@ -45,6 +45,8 @@ builder.Services.AddInfrastructure(cs);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ITenantContext, ClaimsTenantContext>();
 builder.Services.AddLedgerHubServices();
+if (Environment.GetEnvironmentVariable("LEDGERHUB_WORKER") != "0" && !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("LEDGERHUB_DATA_KEY")))
+    builder.Services.AddHostedService<JobWorker>();
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(o =>
     {
@@ -102,6 +104,31 @@ app.UseAuthorization();
 
 app.MapGet("/health", async (AppDbContext db) =>
     Results.Ok(new { status = "ok", db = await db.Database.CanConnectAsync() }));
+// ADR-003 integration endpoints. Auth is the per-tenant API key plus HMAC signature, not the cookie.
+app.MapPost("/api/v1/pair", async (HttpRequest req, IntegrationService svc) =>
+{
+    var d = await req.ReadFromJsonAsync<Dictionary<string, string>>();
+    try
+    {
+        var r = await svc.PairAsync(d?.GetValueOrDefault("code") ?? "", d?.GetValueOrDefault("companyId") ?? "");
+        return Results.Ok(r);
+    }
+    catch (LedgerHub.Domain.Master.DomainRuleException ex) { return Results.BadRequest(new { error = ex.Message }); }
+}).RequireRateLimiting("login");
+app.MapPost("/api/v1/webhooks", async (HttpRequest req, IntegrationService svc) =>
+{
+    using var sr = new StreamReader(req.Body);
+    var body = await sr.ReadToEndAsync();
+    var o = await svc.ReceiveAsync(req.Headers["X-LedgerHub-Key-Id"].ToString(), req.Headers["X-LedgerHub-Key"].ToString(),
+        req.Headers["X-LedgerHub-Signature"].ToString(), body);
+    return o switch
+    {
+        WebhookOutcome.Accepted => Results.Accepted(),
+        WebhookOutcome.Duplicate => Results.Ok(new { duplicate = true }),
+        WebhookOutcome.BadPayload => Results.BadRequest(),
+        _ => Results.Unauthorized(),
+    };
+}).RequireRateLimiting("login");
 app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();

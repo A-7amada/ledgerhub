@@ -35,7 +35,7 @@ public class ArchitectureTests
             .UseNpgsql("Host=none").Options);
         var offenders = db.Model.GetEntityTypes()
             .Select(e => e.ClrType)
-            .Where(t => t.Name is not ("Tenant" or "Plan") && !typeof(ITenantOwned).IsAssignableFrom(t))
+            .Where(t => t.Name is not ("Tenant" or "Plan" or "IntegrationLink" or "PairingCode") && !typeof(ITenantOwned).IsAssignableFrom(t))
             .Select(t => t.Name).ToList();
         Assert.Empty(offenders);
     }

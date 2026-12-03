@@ -4,7 +4,9 @@ using LedgerHub.Domain.Finance;
 using LedgerHub.Domain.Identity;
 using LedgerHub.Domain.Platform;
 using LedgerHub.Domain.Tenancy;
+using LedgerHub.Domain.Integration;
 using LedgerHub.Domain.Ledger;
+using LedgerHub.Domain.Workforce;
 using LedgerHub.Domain.Master;
 using LedgerHub.Domain.Workflow;
 using Microsoft.EntityFrameworkCore;
@@ -56,6 +58,24 @@ public class AppDbContext : DbContext
     public DbSet<PaymentAllocation> PaymentAllocations => Set<PaymentAllocation>();
     public DbSet<BankAccount> BankAccounts => Set<BankAccount>();
     public DbSet<BankStatementLine> BankStatementLines => Set<BankStatementLine>();
+
+    public DbSet<Employee> Employees => Set<Employee>();
+    public DbSet<EmployeeAssignment> EmployeeAssignments => Set<EmployeeAssignment>();
+    public DbSet<EmployeeAllowance> EmployeeAllowances => Set<EmployeeAllowance>();
+    public DbSet<Shift> Shifts => Set<Shift>();
+    public DbSet<Punch> Punches => Set<Punch>();
+    public DbSet<ManualAttendance> ManualAttendances => Set<ManualAttendance>();
+    public DbSet<LeaveType> LeaveTypes => Set<LeaveType>();
+    public DbSet<LeaveLedgerEntry> LeaveLedger => Set<LeaveLedgerEntry>();
+    public DbSet<LeaveRequest> LeaveRequests => Set<LeaveRequest>();
+    public DbSet<PayrollRun> PayrollRuns => Set<PayrollRun>();
+    public DbSet<PayrollLine> PayrollLines => Set<PayrollLine>();
+    public DbSet<Loan> Loans => Set<Loan>();
+    public DbSet<LoanInstalment> LoanInstalments => Set<LoanInstalment>();
+    public DbSet<IntegrationLink> IntegrationLinks => Set<IntegrationLink>();
+    public DbSet<PairingCode> PairingCodes => Set<PairingCode>();
+    public DbSet<WebhookEvent> WebhookEvents => Set<WebhookEvent>();
+    public DbSet<OutboxEvent> OutboxEvents => Set<OutboxEvent>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -156,5 +176,22 @@ public class AppDbContext : DbContext
         b.Entity<PaymentAllocation>(e => { e.ToTable("payment_allocations"); e.Property(x => x.Amount).HasPrecision(18, 2); });
         b.Entity<BankAccount>(e => e.ToTable("bank_accounts"));
         b.Entity<BankStatementLine>(e => { e.ToTable("bank_statement_lines"); e.Property(x => x.Amount).HasPrecision(18, 2); });
+        b.Entity<Employee>(e => { e.ToTable("employees"); e.Property(x => x.BasicSalary).HasPrecision(18, 2); e.HasIndex(x => new { x.TenantId, x.Code }).IsUnique(); e.HasIndex(x => new { x.TenantId, x.ExternalId }); });
+        b.Entity<EmployeeAssignment>(e => e.ToTable("employee_assignments"));
+        b.Entity<EmployeeAllowance>(e => { e.ToTable("employee_allowances"); e.Property(x => x.Amount).HasPrecision(18, 2); });
+        b.Entity<Shift>(e => e.ToTable("shifts"));
+        b.Entity<Punch>(e => { e.ToTable("punches"); e.HasIndex(x => new { x.TenantId, x.EmployeeId, x.AtUtc }).IsUnique(); });
+        b.Entity<ManualAttendance>(e => e.ToTable("manual_attendances"));
+        b.Entity<LeaveType>(e => { e.ToTable("leave_types"); e.Property(x => x.AnnualDays).HasPrecision(9, 2); e.Property(x => x.CarryOverMax).HasPrecision(9, 2); e.HasIndex(x => new { x.TenantId, x.Code }).IsUnique(); });
+        b.Entity<LeaveLedgerEntry>(e => { e.ToTable("leave_ledger"); e.Property(x => x.Days).HasPrecision(9, 2); });
+        b.Entity<LeaveRequest>(e => { e.ToTable("leave_requests"); e.Property(x => x.Days).HasPrecision(9, 2); });
+        b.Entity<PayrollRun>(e => { e.ToTable("payroll_runs"); e.Property(x => x.SettingsSnapshot).HasColumnType("jsonb"); e.HasIndex(x => new { x.TenantId, x.Year, x.Month }).IsUnique(); });
+        b.Entity<PayrollLine>(e => { e.ToTable("payroll_lines"); e.Property(x => x.Basic).HasPrecision(18, 2); e.Property(x => x.Allowances).HasPrecision(18, 2); e.Property(x => x.Overtime).HasPrecision(18, 2); e.Property(x => x.Gross).HasPrecision(18, 2); e.Property(x => x.Insurance).HasPrecision(18, 2); e.Property(x => x.EmployerInsurance).HasPrecision(18, 2); e.Property(x => x.Tax).HasPrecision(18, 2); e.Property(x => x.LoanDeduction).HasPrecision(18, 2); e.Property(x => x.Net).HasPrecision(18, 2); });
+        b.Entity<Loan>(e => { e.ToTable("loans"); e.Property(x => x.Principal).HasPrecision(18, 2); });
+        b.Entity<LoanInstalment>(e => { e.ToTable("loan_instalments"); e.Property(x => x.Amount).HasPrecision(18, 2); });
+        b.Entity<IntegrationLink>(e => { e.ToTable("integration_links"); e.HasIndex(x => x.KeyId).IsUnique(); e.HasIndex(x => x.LinkedTenantId); });
+        b.Entity<PairingCode>(e => { e.ToTable("pairing_codes"); e.HasIndex(x => x.CodeHash).IsUnique(); });
+        b.Entity<WebhookEvent>(e => { e.ToTable("webhook_events"); e.HasIndex(x => new { x.TenantId, x.EventId }).IsUnique(); });
+        b.Entity<OutboxEvent>(e => e.ToTable("outbox_events"));
     }
 }

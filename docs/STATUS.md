@@ -33,7 +33,16 @@ Legend: done = implemented, tested, deployed. Docs-only counts only for document
 | S3 | LH-036 supplier payments and cheques | implemented and tested (Dec 3): Issued, Deposited, Cleared, Bounced with illegal transitions blocked, bounce reopens the bill; no UI |
 | S3 | LH-037 bank reconciliation | implemented and tested (Dec 3): CSV import, auto-match (same amount, within 3 days), manual match, unmatched list, reconciled lines locked; no UI |
 | S3 | LH-034 core reports | implemented and tested (Dec 3): trial balance, general ledger, ageing, income statement, balance sheet, cost centre filter; export is CSV only, native xlsx and PDF still open; no UI |
-| S4 to S9 | all other stories | not started, stories written |
+| S4 | LH-040 employees and contracts | implemented and tested (Dec 3): AES-GCM encrypted national ID and IBAN (T1), plan cap (T2), assignment history (T3); key in env LEDGERHUB_DATA_KEY; no UI |
+| S4 | LH-041 attendance | implemented and tested (Dec 3): idempotent punch import, late/early/overtime flags, manual entry needs reason and a second approver; device times are local wall-clock; ZKTeco bridge itself not built (import API only); no UI |
+| S4 | LH-042 leave | implemented and tested (Dec 3): ledger balances, insufficient blocked, carry-over, approval chain; no UI |
+| S4 | LH-043 payroll run | implemented and tested (Dec 3): fixed-example net pay, frozen settings snapshot, approved run immutable, preparer cannot approve; rates are EXPERIMENTAL placeholders, not legally certified; no UI |
+| S4 | LH-046 loans | implemented and tested (Dec 3): schedule, payroll deduction, early settlement; no UI |
+| S4 | LH-130 pairing | implemented and tested (Dec 3): service and POST /api/v1/pair; wrong, reused, expired codes rejected, audited; PeopleHub side (pairing screen) not built here |
+| S4 | LH-131 signed webhook receiver | implemented and tested (Dec 3): POST /api/v1/webhooks, HMAC, duplicate ignored, retry then dead-letter; worker runs jobs |
+| S4 | LH-132 sync | implemented and tested (Dec 3): employee create/terminate as read-only records, cost centre round trip via signed outbox; PeopleHub publisher not built here |
+| S4 | LH-136 integration admin | implemented and tested at service level (Dec 3): rotate key, status counts; no page yet |
+| S5 to S9 | all other stories | not started, stories written |
 
 Open decisions for the owner: band thresholds and prices, bundle discount, trial length, payment channel timing, repo token renewal (token expires Jan 1, 2027).
 Priority: PeopleHub closes first, LedgerHub runs in parallel.
