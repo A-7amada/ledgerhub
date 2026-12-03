@@ -112,6 +112,15 @@ if (Environment.GetEnvironmentVariable("LEDGERHUB_SEED_QA_COMPANY") is { Length:
         db.Users.Add(new LedgerHub.Domain.Identity.AppUser { TenantId = t.Id, UserName = "viewer", Email = "viewer@ledgerhub.invalid", RoleId = viewer.Id, PasswordHash = LedgerHub.Infrastructure.Services.PasswordHasher.Hash(qaViewerPw) });
         await db.SaveChangesAsync();
     }
+    else
+    {
+        // Repair: an earlier version picked the viewer role across tenants.
+        var tid = plat.Tenants.First(t => t.ShortName == qaCo.ToLower()).Id;
+        using var db = f.Create(tid, asAppRole: false);
+        var role = db.Roles.First(r => r.TenantId == tid && r.Name == "Viewer");
+        var u = db.Users.FirstOrDefault(x => x.TenantId == tid && x.UserName == "viewer");
+        if (u != null && u.RoleId != role.Id) { u.RoleId = role.Id; await db.SaveChangesAsync(); }
+    }
 }
 
 app.UseStaticFiles();
