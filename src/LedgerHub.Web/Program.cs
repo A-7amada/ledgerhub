@@ -88,6 +88,9 @@ if (Environment.GetEnvironmentVariable("LEDGERHUB_SEED_COMPANY") is { Length: > 
     if (!plat.Tenants.Any(t => t.ShortName == seedCo.ToLower()))
         await scope.ServiceProvider.GetRequiredService<PlatformService>()
             .CreateCompanyAsync("Demo company", seedCo, "demo@ledgerhub.invalid", seedPw);
+    else
+        await scope.ServiceProvider.GetRequiredService<PlatformService>()
+            .UpgradeCompanyAsync(plat.Tenants.First(t => t.ShortName == seedCo.ToLower()).Id);
 }
 
 app.UseStaticFiles();

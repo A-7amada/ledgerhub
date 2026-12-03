@@ -23,12 +23,18 @@ public class PlatformService
     public static readonly (string Code, string Ar, string En, string Type)[] ChartTemplate =
     {
         ("1000", "النقدية", "Cash", "Asset"),
+        ("1010", "البنك", "Bank", "Asset"),
         ("1100", "العملاء", "Accounts receivable", "Asset"),
+        ("1200", "ضريبة القيمة المضافة مدخلات", "Input VAT", "Asset"),
         ("2000", "الموردون", "Accounts payable", "Liability"),
         ("2100", "رواتب مستحقة", "Payroll payable", "Liability"),
+        ("2200", "ضريبة القيمة المضافة مخرجات", "VAT payable", "Liability"),
+        ("2300", "ضريبة خصم وإضافة مستحقة", "Withholding tax payable", "Liability"),
+        ("2400", "شيكات تحت الدفع", "Cheques payable", "Liability"),
         ("3000", "حقوق الملكية", "Equity", "Equity"),
         ("4000", "الإيرادات", "Revenue", "Revenue"),
         ("5000", "مصروف الرواتب", "Salary expense", "Expense"),
+        ("5100", "المشتريات والمصروفات", "Purchases and expenses", "Expense"),
     };
 
     /// <summary>Group (header) accounts. Posting accounts whose code starts with the group's digit sit under it.</summary>
@@ -100,6 +106,34 @@ public class PlatformService
         db.AuditEntries.Add(new AuditEntry { TenantId = tenant.Id, Action = "tenant.create", Entity = "Tenant", EntityId = tenant.Id.ToString() });
         await db.SaveChangesAsync();
         return tenant;
+    }
+
+    /// <summary>Idempotent: adds chart accounts and Admin permissions introduced after the company was created.</summary>
+    public async Task UpgradeCompanyAsync(Guid tenantId)
+    {
+        await using var db = _f.Create(tenantId, asAppRole: false);
+        var accounts = await db.Accounts.ToListAsync();
+        var groups = new Dictionary<char, Guid>();
+        foreach (var g in GroupTemplate)
+        {
+            var acc = accounts.FirstOrDefault(a => a.Code == g.Code);
+            if (acc == null) { acc = new Account { TenantId = tenantId, Code = g.Code, NameAr = g.Ar, NameEn = g.En, Type = g.Type, IsPosting = false }; db.Accounts.Add(acc); }
+            groups[g.Code[0]] = acc.Id;
+        }
+        foreach (var a in ChartTemplate.Where(a => accounts.All(x => x.Code != a.Code)))
+            db.Accounts.Add(new Account { TenantId = tenantId, Code = a.Code, NameAr = a.Ar, NameEn = a.En, Type = a.Type, ParentId = groups[a.Code[0]] });
+        foreach (var a in accounts.Where(a => a.ParentId == null && a.IsPosting && a.Code.Length > 1 && groups.ContainsKey(a.Code[0])))
+            a.ParentId = groups[a.Code[0]];
+        var admin = await db.Roles.FirstOrDefaultAsync(r => r.Name == "Admin");
+        if (admin != null)
+        {
+            var have = await db.RolePermissions.Where(p => p.RoleId == admin.Id).Select(p => p.Permission).ToListAsync();
+            foreach (var p in Permissions.All.Where(p => !have.Contains(p)))
+                db.RolePermissions.Add(new RolePermission { TenantId = tenantId, RoleId = admin.Id, Permission = p });
+        }
+        foreach (var kv in ApprovalDefaults.Where(kv => !db.TenantSettings.Any(s => s.Key == kv.Key)))
+            db.TenantSettings.Add(new TenantSetting { TenantId = tenantId, Key = kv.Key, Value = kv.Value });
+        await db.SaveChangesAsync();
     }
 
     public async Task SuspendAsync(Guid tenantId, string reason)

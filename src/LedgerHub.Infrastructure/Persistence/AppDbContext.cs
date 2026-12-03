@@ -4,6 +4,7 @@ using LedgerHub.Domain.Finance;
 using LedgerHub.Domain.Identity;
 using LedgerHub.Domain.Platform;
 using LedgerHub.Domain.Tenancy;
+using LedgerHub.Domain.Ledger;
 using LedgerHub.Domain.Master;
 using LedgerHub.Domain.Workflow;
 using Microsoft.EntityFrameworkCore;
@@ -42,6 +43,19 @@ public class AppDbContext : DbContext
     public DbSet<SodRule> SodRules => Set<SodRule>();
     public DbSet<DocumentAction> DocumentActions => Set<DocumentAction>();
     public DbSet<Job> Jobs => Set<Job>();
+
+    public DbSet<FiscalPeriod> FiscalPeriods => Set<FiscalPeriod>();
+    public DbSet<Journal> Journals => Set<Journal>();
+    public DbSet<JournalLine> JournalLines => Set<JournalLine>();
+    public DbSet<SalesInvoice> SalesInvoices => Set<SalesInvoice>();
+    public DbSet<SalesInvoiceLine> SalesInvoiceLines => Set<SalesInvoiceLine>();
+    public DbSet<Receipt> Receipts => Set<Receipt>();
+    public DbSet<ReceiptAllocation> ReceiptAllocations => Set<ReceiptAllocation>();
+    public DbSet<SupplierBill> SupplierBills => Set<SupplierBill>();
+    public DbSet<SupplierPayment> SupplierPayments => Set<SupplierPayment>();
+    public DbSet<PaymentAllocation> PaymentAllocations => Set<PaymentAllocation>();
+    public DbSet<BankAccount> BankAccounts => Set<BankAccount>();
+    public DbSet<BankStatementLine> BankStatementLines => Set<BankStatementLine>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -130,5 +144,17 @@ public class AppDbContext : DbContext
         b.Entity<SodRule>(e => e.ToTable("sod_rules"));
         b.Entity<DocumentAction>(e => { e.ToTable("document_actions"); e.HasIndex(x => new { x.TenantId, x.DocType, x.DocId }); });
         b.Entity<Job>(e => { e.ToTable("jobs"); e.HasIndex(x => new { x.TenantId, x.Status, x.RunAfterUtc }); });
+        b.Entity<FiscalPeriod>(e => { e.ToTable("fiscal_periods"); e.HasIndex(x => new { x.TenantId, x.Year, x.Month }).IsUnique(); });
+        b.Entity<Journal>(e => { e.ToTable("journals"); e.HasIndex(x => new { x.TenantId, x.Number }).IsUnique(); e.HasIndex(x => x.ReversesJournalId); });
+        b.Entity<JournalLine>(e => { e.ToTable("journal_lines"); e.Property(x => x.Debit).HasPrecision(18, 2); e.Property(x => x.Credit).HasPrecision(18, 2); e.HasIndex(x => x.JournalId); e.HasIndex(x => x.AccountId); });
+        b.Entity<SalesInvoice>(e => { e.ToTable("sales_invoices"); e.Property(x => x.Net).HasPrecision(18, 2); e.Property(x => x.Tax).HasPrecision(18, 2); e.Property(x => x.Total).HasPrecision(18, 2); e.Property(x => x.Rate).HasPrecision(18, 8); e.HasIndex(x => new { x.TenantId, x.Number }).IsUnique(); });
+        b.Entity<SalesInvoiceLine>(e => { e.ToTable("sales_invoice_lines"); e.Property(x => x.Quantity).HasPrecision(18, 4); e.Property(x => x.UnitPrice).HasPrecision(18, 4); e.Property(x => x.DiscountPct).HasPrecision(9, 4); e.Property(x => x.TaxRate).HasPrecision(9, 6); e.Property(x => x.Net).HasPrecision(18, 2); e.Property(x => x.TaxAmount).HasPrecision(18, 2); });
+        b.Entity<Receipt>(e => { e.ToTable("receipts"); e.Property(x => x.Amount).HasPrecision(18, 2); });
+        b.Entity<ReceiptAllocation>(e => { e.ToTable("receipt_allocations"); e.Property(x => x.Amount).HasPrecision(18, 2); });
+        b.Entity<SupplierBill>(e => { e.ToTable("supplier_bills"); e.Property(x => x.Net).HasPrecision(18, 2); e.Property(x => x.Vat).HasPrecision(18, 2); e.Property(x => x.Withholding).HasPrecision(18, 2); e.Property(x => x.Payable).HasPrecision(18, 2); e.HasIndex(x => new { x.TenantId, x.SupplierId, x.SupplierInvoiceNo }); });
+        b.Entity<SupplierPayment>(e => { e.ToTable("supplier_payments"); e.Property(x => x.Amount).HasPrecision(18, 2); });
+        b.Entity<PaymentAllocation>(e => { e.ToTable("payment_allocations"); e.Property(x => x.Amount).HasPrecision(18, 2); });
+        b.Entity<BankAccount>(e => e.ToTable("bank_accounts"));
+        b.Entity<BankStatementLine>(e => { e.ToTable("bank_statement_lines"); e.Property(x => x.Amount).HasPrecision(18, 2); });
     }
 }

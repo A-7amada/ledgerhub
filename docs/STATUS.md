@@ -25,7 +25,15 @@ Legend: done = implemented, tested, deployed. Docs-only counts only for document
 | S2 | LH-027 delegation, reminders | implemented and tested (Dec 3): delegate inbox in date range, reminder at 24 and escalation at 48 business hours (Fri and Sat excluded, configurable); not yet run from the job queue |
 | S2 | LH-028 segregation of duties | implemented and tested (Dec 3): rule on blocks, rule off allows; no UI yet |
 | S2 | LH-025 job queue | implemented and tested (Dec 3): retry with backoff, dead-letter, correlation ID in log; no jobs page yet, no worker host yet |
-| S3 to S9 | all other stories | not started, stories written |
+| S3 | LH-030 journals and posting | implemented and tested (Dec 3): unbalanced rejected, posted journals append-only at DB level (app role has no UPDATE/DELETE), reversal mirrors, group/inactive accounts rejected; service level, no UI |
+| S3 | LH-031 fiscal periods | implemented and tested (Dec 3): closed period blocks posting, reopen needs periods.reopen and is audited with reason; no UI |
+| S3 | LH-032 sales invoice with VAT | implemented and tested (Dec 3): decimal rounding away from zero per line, mixed rates, posts AR/revenue/VAT, approval over threshold holds posting, credit note reverses, foreign currency stores rate; no UI |
+| S3 | LH-035 customer receipts | implemented and tested (Dec 3): partial, over-payment kept as unallocated credit, unallocate; no UI |
+| S3 | LH-033 supplier bill | implemented and tested (Dec 3): posts AP, expense, input VAT, withholding deducted, duplicate invoice number warns; three-way match is "not applicable" until purchasing exists (S4+); no UI |
+| S3 | LH-036 supplier payments and cheques | implemented and tested (Dec 3): Issued, Deposited, Cleared, Bounced with illegal transitions blocked, bounce reopens the bill; no UI |
+| S3 | LH-037 bank reconciliation | implemented and tested (Dec 3): CSV import, auto-match (same amount, within 3 days), manual match, unmatched list, reconciled lines locked; no UI |
+| S3 | LH-034 core reports | implemented and tested (Dec 3): trial balance, general ledger, ageing, income statement, balance sheet, cost centre filter; export is CSV only, native xlsx and PDF still open; no UI |
+| S4 to S9 | all other stories | not started, stories written |
 
 Open decisions for the owner: band thresholds and prices, bundle discount, trial length, payment channel timing, repo token renewal (token expires Jan 1, 2027).
 Priority: PeopleHub closes first, LedgerHub runs in parallel.

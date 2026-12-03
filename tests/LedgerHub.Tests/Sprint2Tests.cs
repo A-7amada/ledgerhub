@@ -98,7 +98,7 @@ public class ChartTests
         await using var f = new S2Fixture(); var (t, _, _) = await f.Company();
         var c = new ChartService(f.Factory, t);
         await Assert.ThrowsAsync<DomainRuleException>(() => c.AddAccountAsync("1000", "x", "x", "Asset"));
-        await c.AddAccountAsync("1010", "بنك", "Bank", "Asset");
+        await c.AddAccountAsync("1020", "بنك2", "Bank", "Asset");
     }
 }
 

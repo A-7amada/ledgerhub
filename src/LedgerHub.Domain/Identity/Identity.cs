@@ -41,5 +41,6 @@ public static class Permissions
     public const string FinancePost = "finance.post";
     public const string AuditView = "audit.view";
     public const string SettingsManage = "settings.manage";
-    public static readonly string[] All = { UsersManage, FinanceView, FinancePost, AuditView, SettingsManage };
+    public const string PeriodsReopen = "periods.reopen";
+    public static readonly string[] All = { UsersManage, FinanceView, FinancePost, AuditView, SettingsManage, PeriodsReopen };
 }
