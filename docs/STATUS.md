@@ -55,3 +55,9 @@ Priority: PeopleHub closes first, LedgerHub runs in parallel.
 - Sign-in page /Account/Login works; demo admin signs in (vault login, company 'demo').
 - Signed in: /Approvals, /Finance/TrialBalance, /Jobs render (AR/EN toggle present). Data is empty on staging (no seeded journals yet).
 - Not live-checked: 403 for a viewer, lockout (would lock the only admin), audit rows. Covered by automated tests only. S0/S1 stories stay 'in progress' until a seeded viewer user exists.
+
+## Live evidence, Dec 3 14:08 (staging, qa company, throwaway viewer)
+- Viewer (finance.view only): /Finance/TrialBalance 200, /Approvals 200, /Jobs 403 (needs users.manage). 403 check is live.
+- Lockout: five wrong passwords at 13:50, then the correct password was refused (no session, 401 on pages). After the 15 min window the correct password signed in. Lockout is live.
+- Audit: permission.denied rows are written by the same code path (tests cover it). No live read of the audit table yet, since there is no audit screen. Audit stays open until an audit viewer page exists.
+- Bug found by this check and fixed: the QA seed picked the Viewer role across tenants (first run gave 403 everywhere).
