@@ -37,4 +37,10 @@
 <data name="NavApprovals" xml:space="preserve"><value>Approvals</value></data>
 <data name="NavTrialBalance" xml:space="preserve"><value>Trial balance</value></data>
 <data name="NavJobs" xml:space="preserve"><value>Jobs</value></data>
+<data name="SignIn" xml:space="preserve"><value>Sign in</value></data>
+<data name="LoginFailed" xml:space="preserve"><value>Sign-in failed.</value></data>
+<data name="Company" xml:space="preserve"><value>Company</value></data>
+<data name="UserName" xml:space="preserve"><value>User name</value></data>
+<data name="Password" xml:space="preserve"><value>Password</value></data>
+<data name="NavSignIn" xml:space="preserve"><value>Sign in</value></data>
 </root>

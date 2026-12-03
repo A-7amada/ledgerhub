@@ -37,4 +37,10 @@
 <data name="NavApprovals" xml:space="preserve"><value>الموافقات</value></data>
 <data name="NavTrialBalance" xml:space="preserve"><value>ميزان المراجعة</value></data>
 <data name="NavJobs" xml:space="preserve"><value>المهام</value></data>
+<data name="SignIn" xml:space="preserve"><value>تسجيل الدخول</value></data>
+<data name="LoginFailed" xml:space="preserve"><value>فشل تسجيل الدخول.</value></data>
+<data name="Company" xml:space="preserve"><value>الشركة</value></data>
+<data name="UserName" xml:space="preserve"><value>اسم المستخدم</value></data>
+<data name="Password" xml:space="preserve"><value>كلمة المرور</value></data>
+<data name="NavSignIn" xml:space="preserve"><value>تسجيل الدخول</value></data>
 </root>

@@ -1,0 +1,10 @@
+@{ ViewData["Title"] = T["SignIn"].Value; }
+<h2>@T["SignIn"]</h2>
+@if (ViewData["Failed"] != null) { <div class="alert alert-danger">@T["LoginFailed"]</div> }
+<form method="post" action="/Account/Login" class="col-md-4">
+    <input type="hidden" name="returnUrl" value="/" />
+    <div class="mb-2"><label class="form-label" for="company">@T["Company"]</label><input class="form-control" id="company" name="company" autocomplete="organization" /></div>
+    <div class="mb-2"><label class="form-label" for="userName">@T["UserName"]</label><input class="form-control" id="userName" name="userName" autocomplete="username" /></div>
+    <div class="mb-2"><label class="form-label" for="password">@T["Password"]</label><input class="form-control" id="password" name="password" type="password" autocomplete="current-password" /></div>
+    <button class="btn btn-primary" type="submit">@T["SignIn"]</button>
+</form>

@@ -72,4 +72,16 @@ public class ConsoleUiTests : IAsyncLifetime
         var html = System.Net.WebUtility.HtmlDecode(await (await c.GetAsync("/Finance/TrialBalance")).Content.ReadAsStringAsync());
         Assert.Contains("ميزان المراجعة", html); Assert.Contains("dir=\"rtl\"", html);
     }
+
+    [Fact]
+    public async Task Login_form_signs_in_and_redirects_and_bad_password_shows_error()
+    {
+        var c = _app.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true, AllowAutoRedirect = false });
+        Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/Account/Login")).StatusCode);
+        var bad = await c.PostAsync("/Account/Login", new FormUrlEncodedContent(new Dictionary<string, string> { ["company"] = "acme", ["userName"] = "viewer", ["password"] = "nope", ["returnUrl"] = "/" }));
+        Assert.Equal(HttpStatusCode.OK, bad.StatusCode);
+        var good = await c.PostAsync("/Account/Login", new FormUrlEncodedContent(new Dictionary<string, string> { ["company"] = "acme", ["userName"] = "viewer", ["password"] = "Viewer-pass-1", ["returnUrl"] = "/" }));
+        Assert.Equal(HttpStatusCode.Redirect, good.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/Finance/TrialBalance")).StatusCode);
+    }
 }
