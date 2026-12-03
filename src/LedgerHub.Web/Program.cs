@@ -95,6 +95,25 @@ if (Environment.GetEnvironmentVariable("LEDGERHUB_SEED_COMPANY") is { Length: > 
             .UpgradeCompanyAsync(plat.Tenants.First(t => t.ShortName == seedCo.ToLower()).Id);
 }
 
+// Optional QA seed: a throwaway company with an admin and a viewer, used for live 403/lockout/audit checks. Passwords come from secret env vars.
+if (Environment.GetEnvironmentVariable("LEDGERHUB_SEED_QA_COMPANY") is { Length: > 0 } qaCo
+    && Environment.GetEnvironmentVariable("LEDGERHUB_SEED_QA_PASSWORD") is { Length: > 0 } qaPw
+    && Environment.GetEnvironmentVariable("LEDGERHUB_SEED_QA_VIEWER_PASSWORD") is { Length: > 0 } qaViewerPw)
+{
+    using var scope = app.Services.CreateScope();
+    var f = scope.ServiceProvider.GetRequiredService<TenantDbFactory>();
+    using var plat = f.Create(null, asAppRole: false);
+    if (!plat.Tenants.Any(t => t.ShortName == qaCo.ToLower()))
+    {
+        var t = await scope.ServiceProvider.GetRequiredService<PlatformService>()
+            .CreateCompanyAsync("QA test company", qaCo, "qa@ledgerhub.invalid", qaPw);
+        using var db = f.Create(t.Id, asAppRole: false);
+        var viewer = db.Roles.First(r => r.Name == "Viewer");
+        db.Users.Add(new LedgerHub.Domain.Identity.AppUser { TenantId = t.Id, UserName = "viewer", Email = "viewer@ledgerhub.invalid", RoleId = viewer.Id, PasswordHash = LedgerHub.Infrastructure.Services.PasswordHasher.Hash(qaViewerPw) });
+        await db.SaveChangesAsync();
+    }
+}
+
 app.UseStaticFiles();
 app.UseRequestLocalization();
 app.UseRouting();
