@@ -87,4 +87,6 @@
 <data name="NoJournals" xml:space="preserve"><value>لا توجد قيود بعد.</value></data>
 <data name="Date" xml:space="preserve"><value>التاريخ</value></data>
 <data name="NavJournals" xml:space="preserve"><value>القيود</value></data>
+<data name="IntegrationTitle" xml:space="preserve"><value>التكامل</value></data>\n<data name="IntegrationLinked" xml:space="preserve"><value>مرتبط بـ PeopleHub</value></data>\n<data name="IntegrationLastEvent" xml:space="preserve"><value>آخر حدث (UTC)</value></data>\n<data name="IntegrationEvents" xml:space="preserve"><value>الأحداث المستلمة</value></data>\n<data name="IntegrationCodeOnce" xml:space="preserve"><value>رمز الربط (يظهر مرة واحدة):</value></data>\n<data name="IntegrationRotatedOnce" xml:space="preserve"><value>بيانات اعتماد جديدة (تظهر مرة واحدة، والقديمة توقفت):</value></data>\n<data name="IntegrationNewCode" xml:space="preserve"><value>رمز ربط جديد</value></data>\n<data name="IntegrationRotate" xml:space="preserve"><value>تدوير المفتاح</value></data>\n<data name="NavIntegration" xml:space="preserve"><value>التكامل</value></data>\n<data name="Yes" xml:space="preserve"><value>نعم</value></data>
+<data name="No" xml:space="preserve"><value>لا</value></data>
 </root>

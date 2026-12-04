@@ -87,4 +87,6 @@
 <data name="NoJournals" xml:space="preserve"><value>No journals yet.</value></data>
 <data name="Date" xml:space="preserve"><value>Date</value></data>
 <data name="NavJournals" xml:space="preserve"><value>Journals</value></data>
+<data name="IntegrationTitle" xml:space="preserve"><value>Integration</value></data>\n<data name="IntegrationLinked" xml:space="preserve"><value>Linked to PeopleHub</value></data>\n<data name="IntegrationLastEvent" xml:space="preserve"><value>Last event (UTC)</value></data>\n<data name="IntegrationEvents" xml:space="preserve"><value>Events received</value></data>\n<data name="IntegrationCodeOnce" xml:space="preserve"><value>Pairing code (shown once):</value></data>\n<data name="IntegrationRotatedOnce" xml:space="preserve"><value>New credentials (shown once, the old ones stopped working):</value></data>\n<data name="IntegrationNewCode" xml:space="preserve"><value>New pairing code</value></data>\n<data name="IntegrationRotate" xml:space="preserve"><value>Rotate key</value></data>\n<data name="NavIntegration" xml:space="preserve"><value>Integration</value></data>\n<data name="Yes" xml:space="preserve"><value>Yes</value></data>
+<data name="No" xml:space="preserve"><value>No</value></data>
 </root>

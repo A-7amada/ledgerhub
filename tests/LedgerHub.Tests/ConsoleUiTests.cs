@@ -146,4 +146,20 @@ public class ConsoleUiTests : IAsyncLifetime
         var v = await Login("viewer", "Viewer-pass-1");
         Assert.Equal(HttpStatusCode.Forbidden, (await Send(v, "100", "100")).StatusCode);
     }
+
+    [Fact]
+    public async Task Integration_screen_admin_can_pair_and_rotate_viewer_gets_403()
+    {
+        var v = await Login("viewer", "Viewer-pass-1");
+        Assert.Equal(HttpStatusCode.Forbidden, (await v.GetAsync("/Integration")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await v.PostAsync("/Integration/Rotate", new FormUrlEncodedContent(new Dictionary<string, string>()))).StatusCode);
+        var c = await Login("admin", "Right-pass-1");
+        var html = await (await c.GetAsync("/Integration")).Content.ReadAsStringAsync();
+        Assert.Contains("Linked to PeopleHub", html);
+        var code = await c.PostAsync("/Integration/PairingCode", new FormUrlEncodedContent(new Dictionary<string, string>()));
+        Assert.Equal(HttpStatusCode.OK, code.StatusCode);
+        Assert.Contains("shown once", await code.Content.ReadAsStringAsync());
+        var rot = await c.PostAsync("/Integration/Rotate", new FormUrlEncodedContent(new Dictionary<string, string>()));
+        Assert.Contains("not linked", await rot.Content.ReadAsStringAsync());
+    }
 }

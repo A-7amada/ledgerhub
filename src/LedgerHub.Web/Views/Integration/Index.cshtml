@@ -1,0 +1,21 @@
+@model (bool linked, DateTime? lastEventUtc, int deadLetters, int events)
+@{ ViewData["Title"] = T["IntegrationTitle"].Value; }
+<h2>@T["IntegrationTitle"]</h2>
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+<table class="table table-sm w-auto">
+    <tr><th>@T["IntegrationLinked"]</th><td>@(Model.linked ? T["Yes"] : T["No"])</td></tr>
+    <tr><th>@T["IntegrationLastEvent"]</th><td>@(Model.lastEventUtc?.ToString("u") ?? "-")</td></tr>
+    <tr><th>@T["IntegrationEvents"]</th><td>@Model.events</td></tr>
+    <tr><th>@T["DeadLetters"]</th><td><a href="/Jobs">@Model.deadLetters</a></td></tr>
+</table>
+@if (ViewBag.Code is string code)
+{
+    <div class="alert alert-info">@T["IntegrationCodeOnce"] <code>@code</code></div>
+}
+@if (ViewBag.Rotated is LedgerHub.Infrastructure.Services.PairingResult rot)
+{
+    <div class="alert alert-info">@T["IntegrationRotatedOnce"]
+        <div>KeyId: <code>@rot.KeyId</code></div><div>ApiKey: <code>@rot.ApiKey</code></div><div>SigningSecret: <code>@rot.SigningSecret</code></div></div>
+}
+<form method="post" action="/Integration/PairingCode" class="d-inline"><button class="btn btn-primary btn-sm">@T["IntegrationNewCode"]</button></form>
+@if (Model.linked) { <form method="post" action="/Integration/Rotate" class="d-inline"><button class="btn btn-outline-danger btn-sm">@T["IntegrationRotate"]</button></form> }
