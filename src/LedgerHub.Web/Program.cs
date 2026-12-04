@@ -116,6 +116,7 @@ if (Environment.GetEnvironmentVariable("LEDGERHUB_SEED_QA_COMPANY") is { Length:
     {
         // Repair: an earlier version picked the viewer role across tenants.
         var tid = plat.Tenants.First(t => t.ShortName == qaCo.ToLower()).Id;
+        await scope.ServiceProvider.GetRequiredService<PlatformService>().UpgradeCompanyAsync(tid);
         using var db = f.Create(tid, asAppRole: false);
         var role = db.Roles.First(r => r.TenantId == tid && r.Name == "Viewer");
         var u = db.Users.FirstOrDefault(x => x.TenantId == tid && x.UserName == "viewer");
