@@ -1,0 +1,71 @@
+using LedgerHub.Domain.Master;
+using LedgerHub.Infrastructure.Services;
+using Microsoft.EntityFrameworkCore;
+using Xunit;
+
+namespace LedgerHub.Tests;
+
+// LH-062
+public class InventoryTests
+{
+    private static async Task<(S2Fixture f, Guid t, InventoryService inv, Guid item, Guid wh)> Setup()
+    {
+        var f = new S2Fixture(); var (t, _, _) = await f.Company();
+        var items = new ItemService(f.Factory, t);
+        var u = await items.AddUnitAsync("PC", "Piece");
+        var item = await items.AddItemAsync("I1", "صنف", "Item", u.Id, null);
+        var inv = new InventoryService(f.Factory, t);
+        var wh = await inv.AddWarehouseAsync("W1", "Main");
+        return (f, t, inv, item.Id, wh.Id);
+    }
+    private static readonly DateOnly D = new(2026, 12, 10);
+
+    [Fact]
+    public async Task T1_weighted_average_is_recalculated_on_receipt_and_issue_uses_it()
+    {
+        var (f, _, inv, item, wh) = await Setup(); await using var _ = f;
+        await inv.ReceiveAsync(item, wh, D, 10, 10m);
+        await inv.ReceiveAsync(item, wh, D, 10, 20m);
+        var v = Assert.Single(await inv.ValuationAsync());
+        Assert.Equal(15m, v.AvgCost); Assert.Equal(20m, v.Quantity); Assert.Equal(300m, v.Value);
+        var issue = await inv.IssueAsync(item, wh, D, 5);
+        Assert.Equal(-5m, issue.Quantity); Assert.Equal(15m, issue.UnitCost);
+        Assert.Equal(225m, Assert.Single(await inv.ValuationAsync()).Value);
+    }
+
+    [Fact]
+    public async Task T2_negative_stock_is_blocked_unless_the_setting_allows_it()
+    {
+        var (f, _, inv, item, wh) = await Setup(); await using var _ = f;
+        await inv.ReceiveAsync(item, wh, D, 2, 10m);
+        var ex = await Assert.ThrowsAsync<DomainRuleException>(() => inv.IssueAsync(item, wh, D, 3));
+        Assert.Contains("Insufficient stock", ex.Message);
+        await inv.SetAllowNegativeAsync(true);
+        await inv.IssueAsync(item, wh, D, 3);
+        Assert.Equal(-1m, Assert.Single(await inv.ValuationAsync()).Quantity);
+    }
+
+    [Fact]
+    public async Task T3_valuation_report_equals_the_ledger_balance_of_1400()
+    {
+        var (f, t, inv, item, wh) = await Setup(); await using var _ = f;
+        await inv.ReceiveAsync(item, wh, D, 10, 10m);
+        await inv.ReceiveAsync(item, wh, D, 10, 20m);
+        await inv.IssueAsync(item, wh, D, 7);
+        var valuation = (await inv.ValuationAsync()).Sum(r => r.Value);
+        await using var db = f.Factory.Create(t);
+        var acc = await db.Accounts.FirstAsync(a => a.Code == "1400");
+        var gl = await db.JournalLines.Where(l => l.AccountId == acc.Id).SumAsync(l => l.Debit - l.Credit);
+        Assert.Equal(valuation, gl);
+    }
+
+    [Fact]
+    public async Task Upgrade_adds_inventory_accounts_and_move_without_cost_posts_nothing()
+    {
+        var (f, t, inv, item, wh) = await Setup(); await using var _ = f;
+        var m = await inv.ReceiveAsync(item, wh, D, 1, 0m);
+        Assert.Null(m.JournalId);
+        await using var db = f.Factory.Create(t);
+        foreach (var c in new[] { "1400", "2010", "5200" }) Assert.True(await db.Accounts.AnyAsync(a => a.Code == c));
+    }
+}

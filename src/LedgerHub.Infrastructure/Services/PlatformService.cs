@@ -27,7 +27,9 @@ public class PlatformService
         ("1100", "العملاء", "Accounts receivable", "Asset"),
         ("1200", "ضريبة القيمة المضافة مدخلات", "Input VAT", "Asset"),
         ("1300", "سلف الموظفين", "Employee loans", "Asset"),
+        ("1400", "المخزون", "Inventory", "Asset"),
         ("2000", "الموردون", "Accounts payable", "Liability"),
+        ("2010", "بضاعة مستلمة لم تفوتر", "Goods received not invoiced", "Liability"),
         ("2100", "رواتب مستحقة", "Payroll payable", "Liability"),
         ("2110", "تأمينات اجتماعية مستحقة", "Social insurance payable", "Liability"),
         ("2120", "ضريبة كسب العمل مستحقة", "Payroll tax payable", "Liability"),
@@ -38,6 +40,7 @@ public class PlatformService
         ("4000", "الإيرادات", "Revenue", "Revenue"),
         ("5000", "مصروف الرواتب", "Salary expense", "Expense"),
         ("5100", "المشتريات والمصروفات", "Purchases and expenses", "Expense"),
+        ("5200", "تكلفة البضاعة المباعة", "Cost of goods sold", "Expense"),
     };
 
     /// <summary>Group (header) accounts. Posting accounts whose code starts with the group's digit sit under it.</summary>
