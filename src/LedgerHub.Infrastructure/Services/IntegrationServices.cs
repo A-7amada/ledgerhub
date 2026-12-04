@@ -141,7 +141,9 @@ public class IntegrationService
             .OrderBy(x => x.CreatedUtc).Take(Math.Clamp(limit, 1, 500)).ToListAsync();
         db.AuditEntries.Add(new AuditEntry { TenantId = tenant, Action = "outbox.pull", Entity = "OutboxEvent", After = JsonSerializer.Serialize(new { count = rows.Count, after = afterUtc }) });
         await db.SaveChangesAsync();
-        return rows.Select(r => new OutboxItem(r.Id.ToString("N"), r.Type, r.Payload, r.Signature, r.CreatedUtc, r.CreatedUtc.Ticks.ToString())).ToList();
+        // Sign with the key of the link that is pulling, so a company with more than one active link still gets a signature it can verify.
+        var secret = auth.Value.secret;
+        return rows.Select(r => new OutboxItem(r.Id.ToString("N"), r.Type, r.Payload, Sign.Hmac(secret, r.Payload), r.CreatedUtc, r.CreatedUtc.Ticks.ToString())).ToList();
     }
 
     /// <summary>LH-139: PeopleHub pulls its acks with the same key it sends events with. Null means the caller is not a linked company.</summary>
