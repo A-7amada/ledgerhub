@@ -157,7 +157,7 @@ public class ReturnsUiTests : IAsyncLifetime
         var posted = await a.PostAsync("/Finance/SalesReturn", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["documentId"] = invoice.Id.ToString(), ["date"] = "2026-12-10", ["reason"] = "damaged box",
-            ["itemId"] = _item.ToString(), ["warehouseId"] = _wh.ToString(), ["qty"] = "1", ["unitPrice"] = "100", ["taxRate"] = "0.14",
+            ["itemId"] = _item.ToString(), ["warehouseId"] = _wh.ToString(), ["qty"] = "1", ["unitPrice"] = "100", ["taxRate"] = "14",
         }));
         Assert.Equal(HttpStatusCode.OK, posted.StatusCode);   // redirect followed
         var html = await posted.Content.ReadAsStringAsync();
@@ -170,7 +170,7 @@ public class ReturnsUiTests : IAsyncLifetime
         var denied = await v.PostAsync("/Finance/SalesReturn", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["documentId"] = invoice.Id.ToString(), ["date"] = "2026-12-10", ["reason"] = "x",
-            ["itemId"] = _item.ToString(), ["warehouseId"] = _wh.ToString(), ["qty"] = "1", ["unitPrice"] = "100", ["taxRate"] = "0.14",
+            ["itemId"] = _item.ToString(), ["warehouseId"] = _wh.ToString(), ["qty"] = "1", ["unitPrice"] = "100", ["taxRate"] = "14",
         }));
         Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
     }

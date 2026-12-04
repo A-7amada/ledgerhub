@@ -70,13 +70,14 @@ public class FinanceController : Controller
         return View(await db.ReturnDocuments.AsNoTracking().OrderByDescending(r => r.CreatedUtc).Take(50).ToListAsync());
     }
 
+    /// <summary>The form takes a VAT percentage (14), the service takes a rate (0.14).</summary>
     [HttpPost, RequirePermission(Permissions.FinancePost)]
     public async Task<IActionResult> SalesReturn(Guid documentId, DateOnly date, string? reason, Guid? itemId, Guid? warehouseId, decimal qty, decimal unitPrice, decimal taxRate)
     {
         try
         {
             var doc = await new ReturnService(_f, _c.TenantId!.Value, _c.UserId)
-                .SalesReturnAsync(documentId, date, reason ?? "", new[] { new ReturnService.Line(itemId, warehouseId, qty, unitPrice, taxRate) });
+                .SalesReturnAsync(documentId, date, reason ?? "", new[] { new ReturnService.Line(itemId, warehouseId, qty, unitPrice, taxRate / 100m) });
             TempData["Ok"] = doc.Number;
         }
         catch (DomainRuleException ex) { TempData["Error"] = ex.Message; }
@@ -89,7 +90,7 @@ public class FinanceController : Controller
         try
         {
             var doc = await new ReturnService(_f, _c.TenantId!.Value, _c.UserId)
-                .PurchaseReturnAsync(documentId, date, reason ?? "", new[] { new ReturnService.Line(itemId, warehouseId, qty, unitPrice, taxRate) });
+                .PurchaseReturnAsync(documentId, date, reason ?? "", new[] { new ReturnService.Line(itemId, warehouseId, qty, unitPrice, taxRate / 100m) });
             TempData["Ok"] = doc.Number;
         }
         catch (DomainRuleException ex) { TempData["Error"] = ex.Message; }
