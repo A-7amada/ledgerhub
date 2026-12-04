@@ -51,6 +51,7 @@ Priority: PeopleHub closes first, LedgerHub runs in parallel.
 
 | S5 | LH-044 payroll to GL posting | implemented and tested (Dec 3): one balanced journal with lines by cost centre, account mapping via payroll.account.* settings, idempotent per run, closed period and unapproved run rejected, reversal and repost; no UI, not deployed |
 | S5 | LH-045 labour cost report | implemented and tested (Dec 4): per month and cost centre, gross + employer insurance, ties to the payroll journal, filter by cost centre. Project filter missing (employees have no project link yet), so not Done; no UI |
+| S1 | LH-015 audit log | audit viewer screen /Audit added (Dec 4, tested, deploy pending): filter by action, admin only, viewer 403. Live check pending |
 
 ## Live evidence, Dec 3 13:44 (staging, commit with login page)
 - Sign-in page /Account/Login works; demo admin signs in (vault login, company 'demo').

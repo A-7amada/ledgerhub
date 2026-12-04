@@ -84,4 +84,15 @@ public class ConsoleUiTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Redirect, good.StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/Finance/TrialBalance")).StatusCode);
     }
+
+    [Fact]
+    public async Task Admin_sees_audit_log_with_denied_attempt_and_viewer_is_forbidden()
+    {
+        var v = await Login("viewer", "Viewer-pass-1");
+        Assert.Equal(HttpStatusCode.Forbidden, (await v.GetAsync("/Audit")).StatusCode);
+        var a = await Login("admin", "Right-pass-1");
+        var r = await a.GetAsync("/Audit?kind=permission.denied");
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        Assert.Contains("permission.denied", await r.Content.ReadAsStringAsync());
+    }
 }

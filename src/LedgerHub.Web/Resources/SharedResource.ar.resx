@@ -43,4 +43,11 @@
 <data name="UserName" xml:space="preserve"><value>اسم المستخدم</value></data>
 <data name="Password" xml:space="preserve"><value>كلمة المرور</value></data>
 <data name="NavSignIn" xml:space="preserve"><value>تسجيل الدخول</value></data>
+<data name="AuditLog" xml:space="preserve"><value>سجل المراجعة</value></data>
+<data name="AuditAction" xml:space="preserve"><value>الإجراء</value></data>
+<data name="AuditTime" xml:space="preserve"><value>الوقت (UTC)</value></data>
+<data name="AuditEntity" xml:space="preserve"><value>الكيان</value></data>
+<data name="AuditUser" xml:space="preserve"><value>المستخدم</value></data>
+<data name="NoAuditEntries" xml:space="preserve"><value>لا توجد سجلات.</value></data>
+<data name="NavAudit" xml:space="preserve"><value>المراجعة</value></data>
 </root>

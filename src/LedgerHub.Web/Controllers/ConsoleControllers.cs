@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using LedgerHub.Application;
 using LedgerHub.Domain.Identity;
 using LedgerHub.Domain.Master;
@@ -61,5 +62,20 @@ public class ApprovalsController : Controller
         try { await Svc().RejectAsync(id, _c.UserId!.Value, reason); }
         catch (DomainRuleException ex) { TempData["Error"] = ex.Message; }
         return RedirectToAction(nameof(Index));
+    }
+}
+
+[RequirePermission(Permissions.AuditView)]
+public class AuditController : Controller
+{
+    private readonly TenantDbFactory _f; private readonly ITenantContext _c;
+    public AuditController(TenantDbFactory f, ITenantContext c) { _f = f; _c = c; }
+    public async Task<IActionResult> Index(string? kind)
+    {
+        await using var db = _f.Create(_c.TenantId!.Value, _c.UserId);
+        var q = db.AuditEntries.AsNoTracking().AsQueryable();
+        if (!string.IsNullOrWhiteSpace(kind)) q = q.Where(a => a.Action == kind);
+        ViewData["Kind"] = kind;
+        return View(await q.OrderByDescending(a => a.AtUtc).Take(200).ToListAsync());
     }
 }
