@@ -410,6 +410,63 @@ namespace LedgerHub.Infrastructure.Migrations
                     b.ToTable("pairing_codes", (string)null);
                 });
 
+            modelBuilder.Entity("LedgerHub.Domain.Integration.PayrollPosting", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("CalcVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("calc_version");
+
+                    b.Property<Guid>("JournalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("journal_id");
+
+                    b.Property<decimal>("NetPayable")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("net_payable");
+
+                    b.Property<string>("Period")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("period");
+
+                    b.Property<DateTime>("PostedUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("posted_utc");
+
+                    b.Property<string>("RunId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("run_id");
+
+                    b.Property<bool>("Superseded")
+                        .HasColumnType("boolean")
+                        .HasColumnName("superseded");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<decimal>("TotalDebit")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("total_debit");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payroll_postings");
+
+                    b.HasIndex("TenantId", "RunId", "CalcVersion")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payroll_postings_tenant_id_run_id_calc_version");
+
+                    b.ToTable("payroll_postings", (string)null);
+                });
+
             modelBuilder.Entity("LedgerHub.Domain.Integration.WebhookEvent", b =>
                 {
                     b.Property<Guid>("Id")

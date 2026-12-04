@@ -17,6 +17,8 @@ public class ContractTests
     {
         "string" => v.ValueKind == JsonValueKind.String,
         "number" => v.ValueKind == JsonValueKind.Number,
+        "array" => v.ValueKind == JsonValueKind.Array,
+        "month" => v.ValueKind == JsonValueKind.String && DateOnly.TryParseExact(v.GetString() + "-01", "yyyy-MM-dd", out _),
         "date" => v.ValueKind == JsonValueKind.String && DateOnly.TryParseExact(v.GetString(), "yyyy-MM-dd", out _),
         _ => false,
     };
@@ -48,15 +50,17 @@ public class ContractTests
     {
         using var c = Load();
         var emp = c.RootElement.GetProperty("events").GetProperty("employee.upsert");
-        var sample = emp.GetProperty("example").GetRawText();
-        // Removed required field.
-        using var noSalary = JsonDocument.Parse(sample.Replace("\"basicSalary\": 8000, ", ""));
+        JsonDocument Variant(Action<System.Text.Json.Nodes.JsonObject> edit)
+        {
+            var node = System.Text.Json.Nodes.JsonNode.Parse(emp.GetProperty("example").GetRawText())!;
+            edit(node["data"]!.AsObject());
+            return JsonDocument.Parse(node.ToJsonString());
+        }
+        using var noSalary = Variant(d => d.Remove("basicSalary"));
         Assert.Contains("missing basicSalary", Validate(emp, noSalary.RootElement));
-        // Retyped required field.
-        using var retyped = JsonDocument.Parse(sample.Replace("\"basicSalary\": 8000", "\"basicSalary\": \"8000\""));
+        using var retyped = Variant(d => d["basicSalary"] = "8000");
         Assert.Contains("bad type basicSalary", Validate(emp, retyped.RootElement));
-        // Optional field removal is compatible.
-        using var noCc = JsonDocument.Parse(sample.Replace(", \"costCentreCode\": \"CC1\"", ""));
+        using var noCc = Variant(d => d.Remove("costCentreCode"));
         Assert.Empty(Validate(emp, noCc.RootElement));
     }
 
@@ -68,7 +72,7 @@ public class ContractTests
         var (t, _, _) = await f.Company("contract");
         var svc = new LedgerHub.Infrastructure.Services.IntegrationService(f.Factory, f.Crypto);
         var handler = svc.ProcessHandler(t);
-        foreach (var name in new[] { "costcentre.upsert", "employee.upsert", "employee.terminate" })
+        foreach (var name in new[] { "costcentre.upsert", "employee.upsert", "employee.terminate", "payroll.posted" })
         {
             var ex = c.RootElement.GetProperty("events").GetProperty(name).GetProperty("example").GetRawText();
             await using var db = f.Factory.Create(t);

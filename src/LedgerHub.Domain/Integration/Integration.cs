@@ -44,3 +44,18 @@ public class OutboxEvent : ITenantOwned
     public string Signature { get; set; } = "";
     public DateTime CreatedUtc { get; set; }
 }
+
+/// <summary>LH-137: one row per PeopleHub payroll run and calculation version that was posted here. Keeps the posting idempotent and links the run to its journal.</summary>
+public class PayrollPosting : ITenantOwned
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid TenantId { get; set; }
+    public string RunId { get; set; } = "";
+    public int CalcVersion { get; set; }
+    public string Period { get; set; } = "";
+    public Guid JournalId { get; set; }
+    public decimal NetPayable { get; set; }
+    public decimal TotalDebit { get; set; }
+    public bool Superseded { get; set; }
+    public DateTime PostedUtc { get; set; }
+}

@@ -1,21 +1,135 @@
 {
-  "version": "1",
-  "envelope": { "id": "string", "type": "string", "data": "object" },
+  "version": "1.1",
+  "envelope": {
+    "id": "string",
+    "type": "string",
+    "data": "object"
+  },
   "events": {
     "employee.upsert": {
-      "required": { "externalId": "string", "code": "string", "nameAr": "string", "nameEn": "string", "hireDate": "date", "basicSalary": "number" },
-      "optional": { "costCentreCode": "string" },
-      "example": { "id": "evt-1", "type": "employee.upsert", "data": { "externalId": "ph-1", "code": "E1", "nameAr": "أحمد", "nameEn": "Ahmed", "hireDate": "2026-01-01", "basicSalary": 8000, "costCentreCode": "CC1" } }
+      "required": {
+        "externalId": "string",
+        "code": "string",
+        "nameAr": "string",
+        "nameEn": "string",
+        "hireDate": "date",
+        "basicSalary": "number"
+      },
+      "optional": {
+        "costCentreCode": "string"
+      },
+      "example": {
+        "id": "evt-1",
+        "type": "employee.upsert",
+        "data": {
+          "externalId": "ph-1",
+          "code": "E1",
+          "nameAr": "أحمد",
+          "nameEn": "Ahmed",
+          "hireDate": "2026-01-01",
+          "basicSalary": 8000,
+          "costCentreCode": "CC1"
+        }
+      }
     },
     "employee.terminate": {
-      "required": { "externalId": "string", "date": "date" },
+      "required": {
+        "externalId": "string",
+        "date": "date"
+      },
       "optional": {},
-      "example": { "id": "evt-2", "type": "employee.terminate", "data": { "externalId": "ph-1", "date": "2026-12-31" } }
+      "example": {
+        "id": "evt-2",
+        "type": "employee.terminate",
+        "data": {
+          "externalId": "ph-1",
+          "date": "2026-12-31"
+        }
+      }
     },
     "costcentre.upsert": {
-      "required": { "code": "string", "nameAr": "string", "nameEn": "string" },
+      "required": {
+        "code": "string",
+        "nameAr": "string",
+        "nameEn": "string"
+      },
       "optional": {},
-      "example": { "id": "evt-3", "type": "costcentre.upsert", "data": { "code": "CC1", "nameAr": "مشروع", "nameEn": "Project" } }
+      "example": {
+        "id": "evt-3",
+        "type": "costcentre.upsert",
+        "data": {
+          "code": "CC1",
+          "nameAr": "مشروع",
+          "nameEn": "Project"
+        }
+      }
+    },
+    "payroll.posted": {
+      "required": {
+        "runId": "string",
+        "period": "month",
+        "calcVersion": "number",
+        "currency": "string",
+        "lines": "array"
+      },
+      "optional": {},
+      "lineRequired": {
+        "component": "string",
+        "amount": "number"
+      },
+      "lineOptional": {
+        "costCentreCode": "string"
+      },
+      "components": [
+        "basic",
+        "allowances",
+        "overtime",
+        "employerInsurance",
+        "employerInsuranceDue",
+        "employeeInsurance",
+        "tax",
+        "advances",
+        "loans",
+        "netPayable"
+      ],
+      "notes": "Debits: basic, allowances, overtime, employerInsurance. Credits: employerInsuranceDue, employeeInsurance, tax, advances, loans, netPayable. Debits must equal credits. A higher calcVersion for the same runId reverses the earlier journal and posts again. Unknown extra fields are ignored.",
+      "example": {
+        "id": "evt-4",
+        "type": "payroll.posted",
+        "data": {
+          "runId": "run-2026-12",
+          "period": "2026-12",
+          "calcVersion": 1,
+          "currency": "EGP",
+          "lines": [
+            {
+              "component": "basic",
+              "amount": 8000,
+              "costCentreCode": "CC1"
+            },
+            {
+              "component": "employerInsurance",
+              "amount": 1500
+            },
+            {
+              "component": "employerInsuranceDue",
+              "amount": 1500
+            },
+            {
+              "component": "employeeInsurance",
+              "amount": 880
+            },
+            {
+              "component": "tax",
+              "amount": 200
+            },
+            {
+              "component": "netPayable",
+              "amount": 6920
+            }
+          ]
+        }
+      }
     }
   }
 }

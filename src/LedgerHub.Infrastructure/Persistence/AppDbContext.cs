@@ -83,6 +83,7 @@ public class AppDbContext : DbContext
     public DbSet<IntegrationLink> IntegrationLinks => Set<IntegrationLink>();
     public DbSet<PairingCode> PairingCodes => Set<PairingCode>();
     public DbSet<WebhookEvent> WebhookEvents => Set<WebhookEvent>();
+    public DbSet<PayrollPosting> PayrollPostings => Set<PayrollPosting>();
     public DbSet<OutboxEvent> OutboxEvents => Set<OutboxEvent>();
 
     protected override void OnModelCreating(ModelBuilder b)
@@ -206,6 +207,7 @@ public class AppDbContext : DbContext
         b.Entity<LoanInstalment>(e => { e.ToTable("loan_instalments"); e.Property(x => x.Amount).HasPrecision(18, 2); });
         b.Entity<IntegrationLink>(e => { e.ToTable("integration_links"); e.HasIndex(x => x.KeyId).IsUnique(); e.HasIndex(x => x.LinkedTenantId); });
         b.Entity<PairingCode>(e => { e.ToTable("pairing_codes"); e.HasIndex(x => x.CodeHash).IsUnique(); });
+        b.Entity<PayrollPosting>(e => { e.ToTable("payroll_postings"); e.Property(x => x.NetPayable).HasPrecision(18, 2); e.Property(x => x.TotalDebit).HasPrecision(18, 2); e.HasIndex(x => new { x.TenantId, x.RunId, x.CalcVersion }).IsUnique(); });
         b.Entity<WebhookEvent>(e => { e.ToTable("webhook_events"); e.HasIndex(x => new { x.TenantId, x.EventId }).IsUnique(); });
         b.Entity<OutboxEvent>(e => e.ToTable("outbox_events"));
     }

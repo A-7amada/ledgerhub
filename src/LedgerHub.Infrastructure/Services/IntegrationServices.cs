@@ -158,6 +158,11 @@ public class IntegrationService
                 c.NameAr = S("nameAr"); c.NameEn = S("nameEn");
                 break;
             }
+            case "payroll.posted":
+            {
+                await new PayrollEventPoster(_f, tenantId).PostAsync(data);
+                return;
+            }
             default: throw new InvalidOperationException($"Unknown event type '{ev.Type}'.");
         }
         await db.SaveChangesAsync();
@@ -176,5 +181,54 @@ public class IntegrationService
         db.OutboxEvents.Add(ev);
         await db.SaveChangesAsync();
         return ev;
+    }
+}
+
+
+/// <summary>LH-137: turns a payroll.posted event from PeopleHub into one balanced journal. Components map to accounts through settings (payroll.map.COMPONENT, defaults below).</summary>
+public class PayrollEventPoster : TenantService
+{
+    /// <summary>component -> (default account, side). Debit side is expense, credit side is liability or receivable reduction.</summary>
+    public static readonly Dictionary<string, (string Account, bool Debit)> Components = new()
+    {
+        ["basic"] = ("5000", true), ["allowances"] = ("5000", true), ["overtime"] = ("5000", true), ["employerInsurance"] = ("5000", true),
+        ["employerInsuranceDue"] = ("2110", false), ["employeeInsurance"] = ("2110", false), ["tax"] = ("2120", false),
+        ["advances"] = ("1300", false), ["loans"] = ("1300", false), ["netPayable"] = ("2100", false),
+    };
+
+    public PayrollEventPoster(TenantDbFactory f, Guid t) : base(f, t) { }
+
+    public async Task PostAsync(System.Text.Json.JsonElement data)
+    {
+        var runId = data.GetProperty("runId").GetString()!;
+        var period = data.GetProperty("period").GetString()!; // yyyy-MM
+        var version = data.GetProperty("calcVersion").GetInt32();
+        var date = DateOnly.ParseExact(period + "-01", "yyyy-MM-dd").AddMonths(1).AddDays(-1);
+        await using var db = Db();
+        if (await db.PayrollPostings.AnyAsync(x => x.RunId == runId && x.CalcVersion == version)) return; // replay
+        var latest = await db.PayrollPostings.Where(x => x.RunId == runId && !x.Superseded).OrderByDescending(x => x.CalcVersion).FirstOrDefaultAsync();
+        if (latest != null && latest.CalcVersion > version) throw new DomainRuleException($"Run {runId} already has a newer calculation version ({latest.CalcVersion}).");
+        var map = await db.TenantSettings.AsNoTracking().Where(x => x.Key.StartsWith("payroll.map.")).ToDictionaryAsync(x => x.Key.Substring("payroll.map.".Length), x => x.Value);
+        var centres = await db.CostCentres.AsNoTracking().ToDictionaryAsync(c => c.Code, c => c.Id);
+        var gl = new LedgerService(F, TenantId);
+        var lines = new List<PostingLine>(); decimal net = 0;
+        foreach (var l in data.GetProperty("lines").EnumerateArray())
+        {
+            var comp = l.GetProperty("component").GetString()!;
+            if (!Components.TryGetValue(comp, out var def)) throw new DomainRuleException($"Payroll component '{comp}' is not mapped.");
+            var amount = l.GetProperty("amount").GetDecimal();
+            if (amount == 0) continue;
+            if (amount < 0) throw new DomainRuleException($"Component '{comp}' has a negative amount.");
+            Guid? cc = l.TryGetProperty("costCentreCode", out var c) && c.GetString() is { } code && centres.TryGetValue(code, out var id) ? id : null;
+            var acct = map.TryGetValue(comp, out var m) ? m : def.Account;
+            lines.Add(def.Debit ? new PostingLine(acct, Money.Round(amount), 0, cc) : new PostingLine(acct, 0, Money.Round(amount), cc));
+            if (comp == "netPayable") net += amount;
+        }
+        if (latest != null) { await gl.ReverseAsync(latest.JournalId, date, $"payroll {runId} v{latest.CalcVersion} corrected"); }
+        var j = await gl.PostAsync(date, $"PeopleHub payroll {period} run {runId} v{version}", lines, "peoplehub_payroll", null);
+        await using var db2 = Db();
+        if (latest != null) { var old = await db2.PayrollPostings.FirstAsync(x => x.Id == latest.Id); old.Superseded = true; }
+        db2.PayrollPostings.Add(new PayrollPosting { TenantId = TenantId, RunId = runId, CalcVersion = version, Period = period, JournalId = j.Id, NetPayable = net, TotalDebit = lines.Sum(x => x.Debit), PostedUtc = DateTime.UtcNow });
+        await db2.SaveChangesAsync();
     }
 }
