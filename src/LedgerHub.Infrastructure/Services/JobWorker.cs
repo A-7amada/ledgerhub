@@ -38,6 +38,8 @@ public class JobWorker : BackgroundService
             var handlers = new Dictionary<string, Func<Job, Task>>
             {
                 ["webhook.process"] = _integration.ProcessHandler(t),
+                ["outbox.publish"] = _integration.OutboxPublishHandler(t),
+                ["outbox.dispatch"] = _integration.OutboxDispatchHandler(t),
                 ["approvals.reminders"] = async _ => await new ApprovalService(_f, t).ProcessRemindersAsync(),
             };
             for (var i = 0; i < 20 && await q.RunNextAsync(handlers); i++) { }

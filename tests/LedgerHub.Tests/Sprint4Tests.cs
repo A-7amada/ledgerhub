@@ -257,7 +257,7 @@ public class IntegrationTests
 
         var now = DateTime.UtcNow.AddMinutes(1);
         var q = new JobQueue(f.Factory, t, () => now);
-        var handlers = new Dictionary<string, Func<LedgerHub.Domain.Workflow.Job, Task>> { ["webhook.process"] = svc.ProcessHandler(t) };
+        var handlers = new Dictionary<string, Func<LedgerHub.Domain.Workflow.Job, Task>> { ["webhook.process"] = svc.ProcessHandler(t), ["outbox.publish"] = svc.OutboxPublishHandler(t), ["outbox.dispatch"] = svc.OutboxDispatchHandler(t) };
         for (var i = 0; i < 12; i++) { await q.RunNextAsync(handlers); now = now.AddHours(1); }
         Assert.Single(await q.DeadLettersAsync());
         await using var db = f.Factory.Create(t);
@@ -277,7 +277,7 @@ public class IntegrationTests
         {
             var b = Body(id, type, data);
             Assert.Equal(WebhookOutcome.Accepted, await svc.ReceiveAsync(link.KeyId, link.ApiKey, Sign.Hmac(link.SigningSecret, b), b));
-            await q.RunNextAsync(handlers);
+            for (var i = 0; i < 3; i++) await q.RunNextAsync(handlers); // the cost centre publish queued an outbox job too
         }
         await Send("a", "employee.upsert", new { externalId = "ph-7", code = "P7", nameAr = "سارة", nameEn = "Sara", hireDate = "2026-02-01", basicSalary = 8000m, costCentreCode = "HQ" });
         await Send("b", "employee.terminate", new { externalId = "ph-7", date = "2026-11-30" });

@@ -179,6 +179,12 @@ app.MapGet("/api/v1/acks", async (HttpRequest req, IntegrationService svc) =>
     var list = await svc.AcksAsync(req.Headers["X-LedgerHub-Key-Id"].ToString(), req.Headers["X-LedgerHub-Key"].ToString(), after);
     return list == null ? Results.Unauthorized() : Results.Ok(list);
 }).RequireRateLimiting("login");
+app.MapGet("/api/v1/outbox", async (HttpRequest req, IntegrationService svc) =>
+{
+    var limit = int.TryParse(req.Query["limit"].ToString(), out var l) ? l : 100;
+    var list = await svc.OutboxAsync(req.Headers["X-LedgerHub-Key-Id"].ToString(), req.Headers["X-LedgerHub-Key"].ToString(), req.Query["after"].ToString(), limit);
+    return list == null ? Results.Unauthorized() : Results.Ok(list);
+}).RequireRateLimiting("login");
 app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();

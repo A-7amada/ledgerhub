@@ -31,6 +31,8 @@ public class OrganizationService : TenantService
         var c = new CostCentre { TenantId = TenantId, Code = code, NameAr = nameAr, NameEn = nameEn, ParentId = parentId };
         db.CostCentres.Add(c);
         await db.SaveChangesAsync();
+        // LH-141: cost centres flow back to PeopleHub through the worker, which signs with the link secret. Unlinked companies queue nothing.
+        await Outbox.QueueAsync(F, TenantId, "costcentre.upsert", new { code = c.Code, nameAr = c.NameAr, nameEn = c.NameEn });
         return c;
     }
 

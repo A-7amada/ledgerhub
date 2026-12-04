@@ -73,6 +73,8 @@ public class LedgerService : TenantService
         if (p == null) { p = new FiscalPeriod { TenantId = TenantId, Year = year, Month = month }; db.FiscalPeriods.Add(p); }
         p.IsClosed = true;
         await db.SaveChangesAsync();
+        // LH-141: tell PeopleHub the period is closed; the worker signs and stores it. Unlinked companies queue nothing.
+        await Outbox.QueueAsync(F, TenantId, "period.closed", new { year, month });
     }
 
     /// <summary>Reopening needs the periods.reopen permission and is audited with a reason.</summary>

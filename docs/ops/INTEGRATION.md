@@ -34,3 +34,14 @@ PeopleHub pulls acks with the same credentials it sends events with:
 - expense claim: debit `expense` (default 5000), credit `expensePayable` (default 2100)
 
 These three components appear on `/Integration/Mapping` next to the payroll components and are stored the same way (`payroll.map.<component>`). A mapped account that is missing from the chart blocks the posting with a message naming the component and the account. A second delivery of the same approval (a new event id with the same business id) does not post twice: the journal description carries the business id and is checked first. The journals appear on `/Integration/Reconciliation` under "Money events from PeopleHub".
+
+## Outbound events (LH-141)
+
+Events flow back to PeopleHub as a signed outbox that PeopleHub pulls:
+
+- Creating a cost centre or closing a fiscal period queues a job (`outbox.publish`). Companies with no active PeopleHub link queue nothing.
+- The worker signs the envelope with the link's signing secret (hex HMAC-SHA256 of the raw payload, same scheme as inbound) and stores it in the outbox. A job that keeps failing retries with backoff and then dead-letters on /Jobs.
+- `GET /api/v1/outbox?after=<cursor>&limit=100` with `X-LedgerHub-Key-Id` and `X-LedgerHub-Key` returns the next page: `id`, `type`, `payload`, `signature`, `createdUtc`, `cursor`. Pass the last `cursor` back as `after` to continue; an empty list means nothing new. A caller whose key is not an active link gets 401.
+- Every pull writes an `outbox.pull` audit row with the page size and cursor, and every queued event writes `outbox.ready` once the worker has signed it.
+
+Event types published today: `costcentre.upsert`, `period.closed`. Projects follow once E14 lands.

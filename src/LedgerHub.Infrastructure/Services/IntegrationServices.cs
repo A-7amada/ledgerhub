@@ -85,6 +85,65 @@ public class IntegrationService
         return (link != null, link?.LastEventUtc, await db.Jobs.CountAsync(j => j.Status == JobStatus.DeadLetter), await db.WebhookEvents.CountAsync());
     }
 
+    /// <summary>LH-141: job handler that turns a queued outbound event into a signed row the other product can pull.</summary>
+    public Func<Job, Task> OutboxPublishHandler(Guid tenantId) => async job =>
+    {
+        using var doc = JsonDocument.Parse(job.Payload);
+        var root = doc.RootElement;
+        await PublishAsync(tenantId, root.GetProperty("type").GetString()!, root.GetProperty("data").Clone());
+    };
+
+    /// <summary>LH-141: signs and stores an outbound event for PeopleHub to pull. Throws when the company is not linked.</summary>
+    public async Task<OutboxEvent> PublishAsync(Guid tenantId, string type, object data)
+    {
+        await using var plat = _f.Create(null, asAppRole: false);
+        var link = await plat.IntegrationLinks.AsNoTracking().FirstOrDefaultAsync(l => l.LinkedTenantId == tenantId && l.Active)
+                   ?? throw new DomainRuleException("This company is not linked.");
+        await using var db = _f.Create(tenantId);
+        var body = JsonSerializer.Serialize(new { id = Guid.NewGuid().ToString("N"), type, data });
+        // Keep the outbound stamps strictly increasing per company, so a pull cursor can never skip or repeat an event.
+        var last = await db.OutboxEvents.OrderByDescending(x => x.CreatedUtc).Select(x => x.CreatedUtc).FirstOrDefaultAsync();
+        var stamp = _now();
+        if (last != default && stamp <= last) stamp = last.AddTicks(1);
+        var ev = new OutboxEvent { TenantId = tenantId, Type = type, Payload = body, Signature = Sign.Hmac(_crypto.Decrypt(link.SigningSecretEnc), body), CreatedUtc = stamp };
+        db.OutboxEvents.Add(ev);
+        await db.SaveChangesAsync();
+        await new JobQueue(_f, tenantId, _now).EnqueueAsync("outbox.dispatch", ev.Id.ToString(), maxAttempts: 3);
+        return ev;
+    }
+
+    /// <summary>Job handler: a queued outbound event is only handed out while the link exists. A broken one retries and then dead-letters.</summary>
+    public Func<Job, Task> OutboxDispatchHandler(Guid tenantId) => async job =>
+    {
+        await using var plat = _f.Create(null, asAppRole: false);
+        _ = await plat.IntegrationLinks.AsNoTracking().FirstOrDefaultAsync(l => l.LinkedTenantId == tenantId && l.Active)
+            ?? throw new InvalidOperationException("No active PeopleHub link, so outbound events cannot be handed out.");
+        await using var db = _f.Create(tenantId);
+        var id = Guid.Parse(job.Payload);
+        var ev = await db.OutboxEvents.FirstOrDefaultAsync(x => x.Id == id) ?? throw new InvalidOperationException($"Outbound event {id} is gone.");
+        db.AuditEntries.Add(new AuditEntry { TenantId = tenantId, Action = "outbox.ready", Entity = "OutboxEvent", EntityId = ev.Id.ToString(), After = JsonSerializer.Serialize(new { type = ev.Type }) });
+        await db.SaveChangesAsync();
+    };
+
+    public record OutboxItem(string Id, string Type, string Payload, string Signature, DateTime CreatedUtc, string Cursor);
+
+    /// <summary>LH-141: PeopleHub pulls signed outbound events with its key, one page at a time. Null means the caller is not a linked company.</summary>
+    public async Task<List<OutboxItem>?> OutboxAsync(string keyId, string apiKey, string? after, int limit = 100)
+    {
+        await using var plat = _f.Create(null, asAppRole: false);
+        var auth = await AuthenticateAsync(plat, keyId, apiKey);
+        if (auth == null) return null;
+        var tenant = auth.Value.link.LinkedTenantId;
+        var afterUtc = DateTime.MinValue;
+        if (!string.IsNullOrEmpty(after) && long.TryParse(after, out var ticks)) afterUtc = new DateTime(ticks, DateTimeKind.Utc);
+        await using var db = _f.Create(tenant);
+        var rows = await db.OutboxEvents.AsNoTracking().Where(x => x.CreatedUtc > afterUtc)
+            .OrderBy(x => x.CreatedUtc).Take(Math.Clamp(limit, 1, 500)).ToListAsync();
+        db.AuditEntries.Add(new AuditEntry { TenantId = tenant, Action = "outbox.pull", Entity = "OutboxEvent", After = JsonSerializer.Serialize(new { count = rows.Count, after = afterUtc }) });
+        await db.SaveChangesAsync();
+        return rows.Select(r => new OutboxItem(r.Id.ToString("N"), r.Type, r.Payload, r.Signature, r.CreatedUtc, r.CreatedUtc.Ticks.ToString())).ToList();
+    }
+
     /// <summary>LH-139: PeopleHub pulls its acks with the same key it sends events with. Null means the caller is not a linked company.</summary>
     public async Task<List<PayrollAckDto>?> AcksAsync(string keyId, string apiKey, DateTime? afterUtc)
     {
@@ -375,5 +434,16 @@ public class EmployeeMoneyEventPoster : TenantService
             cc = (await db.CostCentres.AsNoTracking().FirstOrDefaultAsync(x => x.Code == ccCode))?.Id;
         await new LedgerService(F, TenantId).PostAsync(date, description,
             new[] { new PostingLine(debit, amount, 0, cc), new PostingLine(credit, 0, amount) }, source, null);
+    }
+}
+
+/// <summary>LH-141: queues an outbound event for the worker to sign. A company with no active PeopleHub link queues nothing.</summary>
+public static class Outbox
+{
+    public static async Task QueueAsync(TenantDbFactory f, Guid tenantId, string type, object data, Func<DateTime>? now = null)
+    {
+        await using var plat = f.Create(null, asAppRole: false);
+        if (!await plat.IntegrationLinks.AsNoTracking().AnyAsync(l => l.LinkedTenantId == tenantId && l.Active)) return;
+        await new JobQueue(f, tenantId, now).EnqueueAsync("outbox.publish", JsonSerializer.Serialize(new { type, data }), 3);
     }
 }
