@@ -110,6 +110,46 @@ public class InventoryService : TenantService
         return t;
     }
 
+    /// <summary>Receipt into a batch with an expiry date. Receiving the same batch number again adds to it.</summary>
+    public async Task<StockMove> ReceiveBatchAsync(Guid itemId, Guid warehouseId, DateOnly date, decimal qty, decimal unitCost, string batchNo, DateOnly expiry)
+    {
+        if (string.IsNullOrWhiteSpace(batchNo)) throw new DomainRuleException("Batch number is required.");
+        var move = await ReceiveAsync(itemId, warehouseId, date, qty, unitCost, batchNo);
+        await using var db = Db();
+        var b = await db.StockBatches.FirstOrDefaultAsync(x => x.ItemId == itemId && x.WarehouseId == warehouseId && x.BatchNo == batchNo);
+        if (b == null) db.StockBatches.Add(new StockBatch { TenantId = TenantId, ItemId = itemId, WarehouseId = warehouseId, BatchNo = batchNo, Expiry = expiry, Quantity = qty });
+        else { b.Quantity += qty; if (expiry < b.Expiry) b.Expiry = expiry; }
+        await db.SaveChangesAsync();
+        return move;
+    }
+
+    /// <summary>Issues from batches first-expired-first-out. Expired batches are never picked. Returns the batches used.</summary>
+    public async Task<List<(string BatchNo, decimal Quantity)>> IssueFefoAsync(Guid itemId, Guid warehouseId, DateOnly date, decimal qty, string? reference = null)
+    {
+        if (qty <= 0) throw new DomainRuleException("Issue quantity must be greater than zero.");
+        await using var db = Db();
+        var batches = await db.StockBatches.Where(x => x.ItemId == itemId && x.WarehouseId == warehouseId && x.Quantity > 0 && x.Expiry >= date).OrderBy(x => x.Expiry).ThenBy(x => x.BatchNo).ToListAsync();
+        if (batches.Sum(x => x.Quantity) < qty) throw new DomainRuleException($"Not enough unexpired batch stock: {batches.Sum(x => x.Quantity):0.####} available, {qty:0.####} requested.");
+        var left = qty; var used = new List<(string, decimal)>();
+        foreach (var b in batches)
+        {
+            if (left <= 0) break;
+            var take = Math.Min(b.Quantity, left);
+            b.Quantity -= take; left -= take; used.Add((b.BatchNo, take));
+        }
+        await db.SaveChangesAsync();
+        await IssueAsync(itemId, warehouseId, date, qty, reference ?? string.Join(",", used.Select(u => u.Item1)));
+        return used;
+    }
+
+    /// <summary>Batches that expire within the given number of days (or already have), with stock left.</summary>
+    public async Task<List<StockBatch>> ExpiringAsync(DateOnly today, int withinDays)
+    {
+        await using var db = Db();
+        var limit = today.AddDays(withinDays);
+        return await db.StockBatches.AsNoTracking().Where(x => x.Quantity > 0 && x.Expiry <= limit).OrderBy(x => x.Expiry).ToListAsync();
+    }
+
     /// <summary>Opens a count sheet with the system quantity of every item held in the warehouse.</summary>
     public async Task<Stocktake> StartStocktakeAsync(Guid warehouseId, DateOnly date)
     {

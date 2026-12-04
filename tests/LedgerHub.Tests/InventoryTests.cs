@@ -128,4 +128,22 @@ public class InventoryTests
         Assert.Equal(80m, await db.JournalLines.Where(l => l.AccountId == acc.Id).SumAsync(l => l.Debit - l.Credit));
         await Assert.ThrowsAsync<DomainRuleException>(() => inv.ApproveStocktakeAsync(st.Id, approver));
     }
+
+    // LH-065
+    [Fact]
+    public async Task Batches_T1_fefo_order_T2_expired_not_pickable_and_expiry_alert()
+    {
+        var (f, _, inv, item, wh) = await Setup(); await using var _ = f;
+        await inv.ReceiveBatchAsync(item, wh, D, 5, 10m, "B-LATE", new DateOnly(2027, 6, 30));
+        await inv.ReceiveBatchAsync(item, wh, D, 5, 10m, "B-SOON", new DateOnly(2026, 12, 20));
+        await inv.ReceiveBatchAsync(item, wh, D, 5, 10m, "B-OLD", new DateOnly(2026, 12, 1)); // expired on the issue date
+        var used = await inv.IssueFefoAsync(item, wh, D, 7);
+        Assert.Equal(new[] { ("B-SOON", 5m), ("B-LATE", 2m) }, used.ToArray());
+        var ex = await Assert.ThrowsAsync<DomainRuleException>(() => inv.IssueFefoAsync(item, wh, D, 4)); // only 3 unexpired left, B-OLD is expired
+        Assert.Contains("unexpired", ex.Message);
+        var alert = await inv.ExpiringAsync(D, 30);
+        Assert.Contains(alert, b => b.BatchNo == "B-OLD");
+        Assert.DoesNotContain(alert, b => b.BatchNo == "B-SOON"); // emptied
+        Assert.DoesNotContain(alert, b => b.BatchNo == "B-LATE");
+    }
 }

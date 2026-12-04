@@ -15,4 +15,8 @@ Rule: a story is done only when implemented, tested (written test cases) and dep
 | S8 | Billing and onboarding | E11 plans, bundle entitlements, payments, import, wizard | stories/SPRINT-6-9.md |
 | S9 | Hardening and upgrade | E12 load, security, restore drill, .NET 10 | stories/SPRINT-6-9.md |
 
+| S10-S12 | Expansion (approved by Ahmed Dec 4): S10 serve PeopleHub (inserted before S7), S11 projects, S12 finance depth | E13 completion LH-137..142, E14 LH-096..098, E15 LH-100..103 | stories/EXPANSION-2026-12-04.md |
+
+Decisions (Ahmed, Dec 4): outbound events are pulled by PeopleHub from the signed outbox; S10 runs before S7; manufacturing-light deferred; e-receipt groundwork only.
+
 Cross-cutting acceptance for every story: bilingual AR/EN strings, tenant isolation test, audit entry for changes, permission check, no hard-coded amounts or rates (configurable defaults).

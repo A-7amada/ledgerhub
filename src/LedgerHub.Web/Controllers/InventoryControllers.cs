@@ -24,6 +24,7 @@ public class InventoryController : Controller
         ViewBag.Transfers = await db.StockTransfers.AsNoTracking().Where(t => t.Status == "InTransit").OrderBy(t => t.ShippedDate).ToListAsync();
         ViewBag.Stocktakes = await db.Stocktakes.AsNoTracking().Where(t => t.Status == "Open").OrderBy(t => t.Date).ToListAsync();
         ViewBag.StocktakeLines = await db.StocktakeLines.AsNoTracking().ToListAsync();
+        ViewBag.Expiring = await Svc().ExpiringAsync(DateOnly.FromDateTime(DateTime.UtcNow), 30);
         return View(await Svc().ValuationAsync());
     }
 
@@ -66,4 +67,10 @@ public class InventoryController : Controller
 
     [HttpPost, RequirePermission(Permissions.FinancePost)]
     public Task<IActionResult> ApproveStocktake(Guid id) => Run(() => Svc().ApproveStocktakeAsync(id, _c.UserId!.Value));
+
+    [HttpPost, RequirePermission(Permissions.FinancePost)]
+    public Task<IActionResult> ReceiveBatch(Guid itemId, Guid warehouseId, DateOnly date, decimal qty, decimal unitCost, string batchNo, DateOnly expiry) => Run(() => Svc().ReceiveBatchAsync(itemId, warehouseId, date, qty, unitCost, batchNo, expiry));
+
+    [HttpPost, RequirePermission(Permissions.FinancePost)]
+    public Task<IActionResult> IssueFefo(Guid itemId, Guid warehouseId, DateOnly date, decimal qty) => Run(() => Svc().IssueFefoAsync(itemId, warehouseId, date, qty));
 }

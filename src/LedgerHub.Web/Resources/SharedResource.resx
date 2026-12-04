@@ -136,4 +136,11 @@
 <data name="Count" xml:space="preserve"><value>Count</value></data>
 <data name="ApproveVariance" xml:space="preserve"><value>Approve and post variance</value></data>
 <data name="StartStocktake" xml:space="preserve"><value>Start stocktake</value></data>
+<data name="Batches" xml:space="preserve"><value>Batches and expiry</value></data>
+<data name="ExpiryAlert" xml:space="preserve"><value>Expiring within 30 days or expired:</value></data>
+<data name="BatchHelp" xml:space="preserve"><value>Receive into a batch with an expiry date, or issue first-expired-first-out (expired batches are skipped).</value></data>
+<data name="BatchNo" xml:space="preserve"><value>Batch no.</value></data>
+<data name="Expiry" xml:space="preserve"><value>Expiry date</value></data>
+<data name="ReceiveBatch" xml:space="preserve"><value>Receive batch</value></data>
+<data name="IssueFefo" xml:space="preserve"><value>Issue FEFO</value></data>
 </root>

@@ -136,4 +136,11 @@
 <data name="Count" xml:space="preserve"><value>عدّ</value></data>
 <data name="ApproveVariance" xml:space="preserve"><value>اعتماد وترحيل الفروق</value></data>
 <data name="StartStocktake" xml:space="preserve"><value>بدء جرد</value></data>
+<data name="Batches" xml:space="preserve"><value>الدفعات وتواريخ الانتهاء</value></data>
+<data name="ExpiryAlert" xml:space="preserve"><value>تنتهي خلال 30 يوما أو منتهية:</value></data>
+<data name="BatchHelp" xml:space="preserve"><value>استلام في دفعة بتاريخ انتهاء، أو صرف الأقرب انتهاء أولا (الدفعات المنتهية تُتجاهل).</value></data>
+<data name="BatchNo" xml:space="preserve"><value>رقم الدفعة</value></data>
+<data name="Expiry" xml:space="preserve"><value>تاريخ الانتهاء</value></data>
+<data name="ReceiveBatch" xml:space="preserve"><value>استلام دفعة</value></data>
+<data name="IssueFefo" xml:space="preserve"><value>صرف الأقرب انتهاء</value></data>
 </root>

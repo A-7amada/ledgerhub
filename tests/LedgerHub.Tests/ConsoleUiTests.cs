@@ -240,4 +240,23 @@ public class ConsoleUiTests : IAsyncLifetime
         var self = await c.PostAsync("/Inventory/ApproveStocktake", F(("id", st.Id.ToString())));
         Assert.Contains("cannot approve", await self.Content.ReadAsStringAsync());
     }
+
+    [Fact]
+    public async Task Inventory_screen_batches_fefo_and_expiry_alert()
+    {
+        var c = await Login("admin", "Right-pass-1");
+        FormUrlEncodedContent F(params (string, string)[] kv) => new(kv.Select(x => new KeyValuePair<string, string>(x.Item1, x.Item2)));
+        await c.PostAsync("/Inventory/AddWarehouse", F(("code", "W1"), ("name", "Main")));
+        await c.PostAsync("/Inventory/AddItem", F(("code", "I1"), ("nameEn", "Widget")));
+        await using var db = _f.Factory.Create(_t);
+        var item = (await db.Items.FirstAsync()).Id; var wh = (await db.Warehouses.FirstAsync()).Id;
+        var soon = DateTime.UtcNow.AddDays(5).ToString("yyyy-MM-dd");
+        await c.PostAsync("/Inventory/ReceiveBatch", F(("itemId", item.ToString()), ("warehouseId", wh.ToString()), ("date", "2026-01-01"), ("qty", "5"), ("unitCost", "10"), ("batchNo", "B-SOON"), ("expiry", soon)));
+        await c.PostAsync("/Inventory/ReceiveBatch", F(("itemId", item.ToString()), ("warehouseId", wh.ToString()), ("date", "2026-01-01"), ("qty", "5"), ("unitCost", "10"), ("batchNo", "B-LATE"), ("expiry", "2099-01-01")));
+        var html = await (await c.GetAsync("/Inventory")).Content.ReadAsStringAsync();
+        Assert.Contains("B-SOON", html); Assert.DoesNotContain("B-LATE", html.Substring(html.IndexOf("alert-warning")));
+        await c.PostAsync("/Inventory/IssueFefo", F(("itemId", item.ToString()), ("warehouseId", wh.ToString()), ("date", "2026-01-02"), ("qty", "5")));
+        Assert.Equal(0m, (await db.StockBatches.FirstAsync(b => b.BatchNo == "B-SOON")).Quantity);
+        Assert.Equal(5m, (await db.StockBatches.FirstAsync(b => b.BatchNo == "B-LATE")).Quantity);
+    }
 }

@@ -72,3 +72,15 @@ public class StocktakeLine : ITenantOwned
     public decimal SystemQty { get; set; }
     public decimal? CountedQty { get; set; }
 }
+
+/// <summary>LH-065 batch with an expiry date (optional per item). Quantity is what is left of the batch in that warehouse.</summary>
+public class StockBatch : ITenantOwned
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid TenantId { get; set; }
+    public Guid ItemId { get; set; }
+    public Guid WarehouseId { get; set; }
+    public string BatchNo { get; set; } = "";
+    public DateOnly Expiry { get; set; }
+    public decimal Quantity { get; set; }
+}
