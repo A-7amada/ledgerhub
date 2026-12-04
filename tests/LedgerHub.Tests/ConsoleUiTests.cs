@@ -259,4 +259,16 @@ public class ConsoleUiTests : IAsyncLifetime
         Assert.Equal(0m, (await db.StockBatches.FirstAsync(b => b.BatchNo == "B-SOON")).Quantity);
         Assert.Equal(5m, (await db.StockBatches.FirstAsync(b => b.BatchNo == "B-LATE")).Quantity);
     }
+
+    [Fact]
+    public async Task Mapping_screen_admin_can_change_viewer_gets_403()
+    {
+        var v = await Login("viewer", "Viewer-pass-1");
+        Assert.Equal(HttpStatusCode.Forbidden, (await v.GetAsync("/Integration/Mapping")).StatusCode);
+        var c = await Login("admin", "Right-pass-1");
+        var html = await (await c.GetAsync("/Integration/Mapping")).Content.ReadAsStringAsync();
+        Assert.Contains("netPayable", html);
+        var r = await c.PostAsync("/Integration/SetMapping", new FormUrlEncodedContent(new Dictionary<string, string> { ["component"] = "tax", ["account"] = "5100 Purchases and expenses" }));
+        Assert.Contains("5100 Purchases and expenses\" selected", await r.Content.ReadAsStringAsync());
+    }
 }

@@ -143,4 +143,7 @@
 <data name="Expiry" xml:space="preserve"><value>Expiry date</value></data>
 <data name="ReceiveBatch" xml:space="preserve"><value>Receive batch</value></data>
 <data name="IssueFefo" xml:space="preserve"><value>Issue FEFO</value></data>
+<data name="PayrollMapping" xml:space="preserve"><value>Payroll account mapping</value></data>
+<data name="PayrollMappingHelp" xml:space="preserve"><value>Map each PeopleHub payroll component to an account in your chart. Changes are audited.</value></data>
+<data name="Save" xml:space="preserve"><value>Save</value></data>
 </root>

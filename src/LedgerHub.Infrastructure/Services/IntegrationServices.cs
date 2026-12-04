@@ -52,6 +52,7 @@ public class IntegrationService
         await using var tdb = _f.Create(pc.LinkedTenantId, asAppRole: false);
         tdb.AuditEntries.Add(new AuditEntry { TenantId = pc.LinkedTenantId, Action = "integration.pair", Entity = "IntegrationLink", After = JsonSerializer.Serialize(new { externalCompanyId }) });
         await tdb.SaveChangesAsync();
+        await new PayrollMappingService(_f, pc.LinkedTenantId).EnsureDefaultsAsync();
         return r;
     }
 
@@ -210,6 +211,7 @@ public class PayrollEventPoster : TenantService
         if (latest != null && latest.CalcVersion > version) throw new DomainRuleException($"Run {runId} already has a newer calculation version ({latest.CalcVersion}).");
         var map = await db.TenantSettings.AsNoTracking().Where(x => x.Key.StartsWith("payroll.map.")).ToDictionaryAsync(x => x.Key.Substring("payroll.map.".Length), x => x.Value);
         var centres = await db.CostCentres.AsNoTracking().ToDictionaryAsync(c => c.Code, c => c.Id);
+        var accountCodes = (await db.Accounts.AsNoTracking().Select(a => a.Code).ToListAsync()).ToHashSet();
         var gl = new LedgerService(F, TenantId);
         var lines = new List<PostingLine>(); decimal net = 0;
         foreach (var l in data.GetProperty("lines").EnumerateArray())
@@ -221,6 +223,7 @@ public class PayrollEventPoster : TenantService
             if (amount < 0) throw new DomainRuleException($"Component '{comp}' has a negative amount.");
             Guid? cc = l.TryGetProperty("costCentreCode", out var c) && c.GetString() is { } code && centres.TryGetValue(code, out var id) ? id : null;
             var acct = map.TryGetValue(comp, out var m) ? m : def.Account;
+            if (!accountCodes.Contains(acct)) throw new DomainRuleException($"Payroll component '{comp}' is mapped to account '{acct}', which does not exist in this company's chart.");
             lines.Add(def.Debit ? new PostingLine(acct, Money.Round(amount), 0, cc) : new PostingLine(acct, 0, Money.Round(amount), cc));
             if (comp == "netPayable") net += amount;
         }
@@ -230,5 +233,45 @@ public class PayrollEventPoster : TenantService
         if (latest != null) { var old = await db2.PayrollPostings.FirstAsync(x => x.Id == latest.Id); old.Superseded = true; }
         db2.PayrollPostings.Add(new PayrollPosting { TenantId = TenantId, RunId = runId, CalcVersion = version, Period = period, JournalId = j.Id, NetPayable = net, TotalDebit = lines.Sum(x => x.Debit), PostedUtc = DateTime.UtcNow });
         await db2.SaveChangesAsync();
+    }
+}
+
+
+/// <summary>LH-138: per-company mapping of PeopleHub payroll components to chart accounts. Stored as settings payroll.map.COMPONENT; defaults come from PayrollEventPoster.Components.</summary>
+public class PayrollMappingService : TenantService
+{
+    public const string Prefix = "payroll.map.";
+    public PayrollMappingService(TenantDbFactory f, Guid t, Guid? u = null) : base(f, t, u) { }
+
+    /// <summary>Seeds the default mapping for components that have none. Safe to call repeatedly.</summary>
+    public async Task EnsureDefaultsAsync()
+    {
+        await using var db = Db();
+        var have = (await db.TenantSettings.Where(x => x.Key.StartsWith(Prefix)).Select(x => x.Key).ToListAsync()).ToHashSet();
+        foreach (var (comp, def) in PayrollEventPoster.Components.Where(c => !have.Contains(Prefix + c.Key)))
+            db.TenantSettings.Add(new Domain.Finance.TenantSetting { TenantId = TenantId, Key = Prefix + comp, Value = def.Account });
+        await db.SaveChangesAsync();
+    }
+
+    public async Task<Dictionary<string, string>> GetAsync()
+    {
+        await using var db = Db();
+        var set = await db.TenantSettings.AsNoTracking().Where(x => x.Key.StartsWith(Prefix)).ToDictionaryAsync(x => x.Key.Substring(Prefix.Length), x => x.Value);
+        return PayrollEventPoster.Components.ToDictionary(c => c.Key, c => set.TryGetValue(c.Key, out var v) ? v : c.Value.Account);
+    }
+
+    public async Task SetAsync(string component, string accountCode)
+    {
+        if (!PayrollEventPoster.Components.ContainsKey(component)) throw new DomainRuleException($"Payroll component '{component}' is not mapped.");
+        await using var db = Db();
+        var acc = await db.Accounts.AsNoTracking().FirstOrDefaultAsync(a => a.Code == accountCode);
+        if (acc == null || !acc.IsPosting || !acc.IsActive) throw new DomainRuleException($"Account '{accountCode}' is not an active posting account.");
+        var key = Prefix + component;
+        var row = await db.TenantSettings.FirstOrDefaultAsync(x => x.Key == key);
+        var before = row?.Value ?? PayrollEventPoster.Components[component].Account;
+        if (row == null) db.TenantSettings.Add(new Domain.Finance.TenantSetting { TenantId = TenantId, Key = key, Value = accountCode }); else row.Value = accountCode;
+        db.AuditEntries.Add(new AuditEntry { TenantId = TenantId, UserId = UserId, Action = "payroll.map.update", Entity = "PayrollMapping", EntityId = component,
+            Before = JsonSerializer.Serialize(new { account = before }), After = JsonSerializer.Serialize(new { account = accountCode }) });
+        await db.SaveChangesAsync();
     }
 }

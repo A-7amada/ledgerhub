@@ -143,4 +143,7 @@
 <data name="Expiry" xml:space="preserve"><value>تاريخ الانتهاء</value></data>
 <data name="ReceiveBatch" xml:space="preserve"><value>استلام دفعة</value></data>
 <data name="IssueFefo" xml:space="preserve"><value>صرف الأقرب انتهاء</value></data>
+<data name="PayrollMapping" xml:space="preserve"><value>ربط حسابات الرواتب</value></data>
+<data name="PayrollMappingHelp" xml:space="preserve"><value>اربط كل بند رواتب من PeopleHub بحساب في دليلك. التغييرات مسجلة.</value></data>
+<data name="Save" xml:space="preserve"><value>حفظ</value></data>
 </root>

@@ -1,0 +1,17 @@
+@model Dictionary<string, string>
+@{ ViewData["Title"] = T["PayrollMapping"].Value; var accounts = (List<string>)ViewBag.Accounts; }
+<h2>@T["PayrollMapping"]</h2>
+<p class="text-muted">@T["PayrollMappingHelp"]</p>
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+<table class="table table-sm w-auto">
+    @foreach (var kv in Model)
+    {
+        <tr><td>@kv.Key</td><td>
+            <form method="post" action="/Integration/SetMapping" class="d-flex gap-1">
+                <input type="hidden" name="component" value="@kv.Key" />
+                <select name="account" class="form-select form-select-sm">@foreach (var a in accounts) { <option value="@a" selected="@(a.StartsWith(kv.Value + " "))">@a</option> }</select>
+                <button class="btn btn-sm btn-primary">@T["Save"]</button>
+            </form></td></tr>
+    }
+</table>
+<a href="/Integration">@T["IntegrationTitle"]</a>

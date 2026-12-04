@@ -44,7 +44,7 @@ public class WebhookEndpointTests
             var dup = await c.SendAsync(Req(Sign.Hmac(p.SigningSecret, body)));
             Assert.Equal(HttpStatusCode.OK, dup.StatusCode);
         }
-        finally { Environment.SetEnvironmentVariable("LEDGERHUB_DATA_KEY", null); Environment.SetEnvironmentVariable("LEDGERHUB_WORKER", null); }
+        finally { Environment.SetEnvironmentVariable("LEDGERHUB_DATA_KEY", TestEnv.DataKey); Environment.SetEnvironmentVariable("LEDGERHUB_WORKER", null); }
     }
 }
 
