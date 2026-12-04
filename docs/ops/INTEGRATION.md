@@ -45,3 +45,7 @@ Events flow back to PeopleHub as a signed outbox that PeopleHub pulls:
 - Every pull writes an `outbox.pull` audit row with the page size and cursor, and every queued event writes `outbox.ready` once the worker has signed it.
 
 Event types published today: `costcentre.upsert`, `period.closed`. Projects follow once E14 lands.
+
+## Health page (LH-142)
+
+`/Integration/Health` (same `users.manage` gate as the rest of the integration admin) answers "is the link healthy": last event received, event count, dead letters (red badge when any exist), events per type, and the ack lag for each payroll run in minutes, computed as ack time minus the time the webhook was received.
