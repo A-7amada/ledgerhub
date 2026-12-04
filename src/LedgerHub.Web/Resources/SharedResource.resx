@@ -130,4 +130,10 @@
 <data name="InTransit" xml:space="preserve"><value>In transit</value></data>
 <data name="ShipHelp" xml:space="preserve"><value>Pick the item, source warehouse (first list) and destination (second list).</value></data>
 <data name="Ship" xml:space="preserve"><value>Ship</value></data>
+<data name="Stocktake" xml:space="preserve"><value>Stocktake</value></data>
+<data name="SystemQty" xml:space="preserve"><value>System:</value></data>
+<data name="Counted" xml:space="preserve"><value>Counted:</value></data>
+<data name="Count" xml:space="preserve"><value>Count</value></data>
+<data name="ApproveVariance" xml:space="preserve"><value>Approve and post variance</value></data>
+<data name="StartStocktake" xml:space="preserve"><value>Start stocktake</value></data>
 </root>

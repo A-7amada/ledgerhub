@@ -44,6 +44,26 @@ else
     <div class="col-auto"><input name="qty" type="number" step="0.0001" class="form-control" placeholder="@T["Quantity"]" required /></div>
     <div class="col-auto"><button class="btn btn-outline-primary">@T["Ship"]</button></div>
 </form>
+<h3>@T["Stocktake"]</h3>
+@{ var sts = (List<LedgerHub.Domain.Inventory.Stocktake>)ViewBag.Stocktakes; var slines = (List<LedgerHub.Domain.Inventory.StocktakeLine>)ViewBag.StocktakeLines; }
+@foreach (var st in sts)
+{
+    <div class="mb-3"><strong>@whs.FirstOrDefault(w => w.Id == st.WarehouseId)?.Code @st.Date.ToString("yyyy-MM-dd")</strong>
+    <table class="table table-sm w-auto">
+        @foreach (var l in slines.Where(x => x.StocktakeId == st.Id))
+        {
+            <tr><td>@items.FirstOrDefault(i => i.Id == l.ItemId)?.Code</td><td>@T["SystemQty"] @l.SystemQty.ToString("0.####")</td>
+                <td>@T["Counted"] @(l.CountedQty?.ToString("0.####") ?? "-")</td>
+                <td><form method="post" action="/Inventory/Count" class="d-flex gap-1"><input type="hidden" name="stocktakeId" value="@st.Id" /><input type="hidden" name="itemId" value="@l.ItemId" /><input name="counted" type="number" step="0.0001" class="form-control form-control-sm" required /><button class="btn btn-sm btn-outline-primary">@T["Count"]</button></form></td></tr>
+        }
+    </table>
+    <form method="post" action="/Inventory/ApproveStocktake"><input type="hidden" name="id" value="@st.Id" /><button class="btn btn-sm btn-primary">@T["ApproveVariance"]</button></form></div>
+}
+<form method="post" action="/Inventory/StartStocktake" class="row g-2 mb-4">
+    <div class="col-auto"><select name="warehouseId" class="form-select">@foreach (var w in whs) { <option value="@w.Id">@w.Code</option> }</select></div>
+    <div class="col-auto"><input name="date" type="date" class="form-control" required /></div>
+    <div class="col-auto"><button class="btn btn-outline-primary">@T["StartStocktake"]</button></div>
+</form>
 <h3>@T["AddWarehouse"]</h3>
 <form method="post" asp-action="AddWarehouse" class="row g-2 mb-4">
     <div class="col-auto"><input name="code" class="form-control" placeholder="@T["Code"]" required /></div>

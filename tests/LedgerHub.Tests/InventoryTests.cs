@@ -102,4 +102,30 @@ public class InventoryTests
         await Assert.ThrowsAsync<DomainRuleException>(() => inv.ShipAsync(item, wh, w2, D, 3));
         await Assert.ThrowsAsync<DomainRuleException>(() => inv.ShipAsync(item, wh, wh, D, 1));
     }
+
+    // LH-064
+    [Fact]
+    public async Task Stocktake_T1_variance_posts_adjustment_after_second_user_approves_T2_unapproved_posts_nothing()
+    {
+        var (f, t, _, item, wh) = await Setup(); await using var _ = f;
+        var (_, admin, _) = (t, Guid.NewGuid(), 0);
+        var creator = Guid.NewGuid(); var approver = Guid.NewGuid();
+        var inv = new InventoryService(f.Factory, t, creator);
+        await inv.ReceiveAsync(item, wh, D, 10, 10m);
+        var st = await inv.StartStocktakeAsync(wh, D);
+        await inv.CountAsync(st.Id, item, 8m);
+        await using (var db0 = f.Factory.Create(t))
+        {
+            var acc0 = await db0.Accounts.FirstAsync(a => a.Code == "1400");
+            Assert.Equal(100m, await db0.JournalLines.Where(l => l.AccountId == acc0.Id).SumAsync(l => l.Debit - l.Credit)); // T2: nothing posted yet
+        }
+        await Assert.ThrowsAsync<DomainRuleException>(() => inv.ApproveStocktakeAsync(st.Id, creator));
+        Assert.Equal(1, await new InventoryService(f.Factory, t, approver).ApproveStocktakeAsync(st.Id, approver));
+        var v = Assert.Single(await inv.ValuationAsync());
+        Assert.Equal(8m, v.Quantity); Assert.Equal(80m, v.Value);
+        await using var db = f.Factory.Create(t);
+        var acc = await db.Accounts.FirstAsync(a => a.Code == "1400");
+        Assert.Equal(80m, await db.JournalLines.Where(l => l.AccountId == acc.Id).SumAsync(l => l.Debit - l.Credit));
+        await Assert.ThrowsAsync<DomainRuleException>(() => inv.ApproveStocktakeAsync(st.Id, approver));
+    }
 }

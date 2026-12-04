@@ -50,3 +50,25 @@ public class StockTransfer : ITenantOwned
     public DateOnly? ReceivedDate { get; set; }
     public string Status { get; set; } = "InTransit"; // InTransit, Received
 }
+
+/// <summary>LH-064 stocktake: a count sheet for one warehouse. Variances post only after a second user approves.</summary>
+public class Stocktake : ITenantOwned
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid TenantId { get; set; }
+    public Guid WarehouseId { get; set; }
+    public DateOnly Date { get; set; }
+    public string Status { get; set; } = "Open"; // Open, Approved
+    public Guid? CreatedBy { get; set; }
+    public Guid? ApprovedBy { get; set; }
+}
+
+public class StocktakeLine : ITenantOwned
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid TenantId { get; set; }
+    public Guid StocktakeId { get; set; }
+    public Guid ItemId { get; set; }
+    public decimal SystemQty { get; set; }
+    public decimal? CountedQty { get; set; }
+}

@@ -22,6 +22,8 @@ public class InventoryController : Controller
         ViewBag.Warehouses = await db.Warehouses.AsNoTracking().OrderBy(w => w.Code).ToListAsync();
         ViewBag.Items = await db.Items.AsNoTracking().OrderBy(i => i.Code).ToListAsync();
         ViewBag.Transfers = await db.StockTransfers.AsNoTracking().Where(t => t.Status == "InTransit").OrderBy(t => t.ShippedDate).ToListAsync();
+        ViewBag.Stocktakes = await db.Stocktakes.AsNoTracking().Where(t => t.Status == "Open").OrderBy(t => t.Date).ToListAsync();
+        ViewBag.StocktakeLines = await db.StocktakeLines.AsNoTracking().ToListAsync();
         return View(await Svc().ValuationAsync());
     }
 
@@ -55,4 +57,13 @@ public class InventoryController : Controller
 
     [HttpPost, RequirePermission(Permissions.FinancePost)]
     public Task<IActionResult> ReceiveTransfer(Guid id) => Run(() => Svc().ReceiveTransferAsync(id, DateOnly.FromDateTime(DateTime.UtcNow)));
+
+    [HttpPost, RequirePermission(Permissions.FinancePost)]
+    public Task<IActionResult> StartStocktake(Guid warehouseId, DateOnly date) => Run(() => Svc().StartStocktakeAsync(warehouseId, date));
+
+    [HttpPost, RequirePermission(Permissions.FinancePost)]
+    public Task<IActionResult> Count(Guid stocktakeId, Guid itemId, decimal counted) => Run(() => Svc().CountAsync(stocktakeId, itemId, counted));
+
+    [HttpPost, RequirePermission(Permissions.FinancePost)]
+    public Task<IActionResult> ApproveStocktake(Guid id) => Run(() => Svc().ApproveStocktakeAsync(id, _c.UserId!.Value));
 }

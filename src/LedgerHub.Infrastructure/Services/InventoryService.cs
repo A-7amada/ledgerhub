@@ -110,6 +110,61 @@ public class InventoryService : TenantService
         return t;
     }
 
+    /// <summary>Opens a count sheet with the system quantity of every item held in the warehouse.</summary>
+    public async Task<Stocktake> StartStocktakeAsync(Guid warehouseId, DateOnly date)
+    {
+        await using var db = Db();
+        var st = new Stocktake { TenantId = TenantId, WarehouseId = warehouseId, Date = date, CreatedBy = UserId };
+        db.Stocktakes.Add(st);
+        foreach (var b in await db.StockBalances.Where(x => x.WarehouseId == warehouseId).ToListAsync())
+            db.StocktakeLines.Add(new StocktakeLine { TenantId = TenantId, StocktakeId = st.Id, ItemId = b.ItemId, SystemQty = b.Quantity });
+        await db.SaveChangesAsync();
+        return st;
+    }
+
+    public async Task CountAsync(Guid stocktakeId, Guid itemId, decimal counted)
+    {
+        if (counted < 0) throw new DomainRuleException("Counted quantity cannot be negative.");
+        await using var db = Db();
+        var st = await db.Stocktakes.FirstAsync(x => x.Id == stocktakeId);
+        if (st.Status != "Open") throw new DomainRuleException("This stocktake is closed.");
+        var line = await db.StocktakeLines.FirstOrDefaultAsync(x => x.StocktakeId == stocktakeId && x.ItemId == itemId);
+        if (line == null) { line = new StocktakeLine { TenantId = TenantId, StocktakeId = stocktakeId, ItemId = itemId, SystemQty = 0 }; db.StocktakeLines.Add(line); }
+        line.CountedQty = counted;
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>Second-user approval. Posts one adjustment per counted line with a variance (gain Dr 1400 / Cr 5200, loss the reverse) at average cost.</summary>
+    public async Task<int> ApproveStocktakeAsync(Guid stocktakeId, Guid approverId)
+    {
+        await using var db = Db();
+        var st = await db.Stocktakes.FirstAsync(x => x.Id == stocktakeId);
+        if (st.Status != "Open") throw new DomainRuleException("This stocktake is already approved.");
+        if (st.CreatedBy == approverId) throw new DomainRuleException("The person who started the stocktake cannot approve it.");
+        var lines = await db.StocktakeLines.Where(x => x.StocktakeId == stocktakeId && x.CountedQty != null).ToListAsync();
+        var posted = 0;
+        foreach (var l in lines)
+        {
+            var bal = await Balance(db, l.ItemId, st.WarehouseId);
+            var diff = l.CountedQty!.Value - bal.Quantity;
+            if (diff == 0) continue;
+            var amount = Money.Round(Math.Abs(diff) * bal.AvgCost);
+            var move = new StockMove { TenantId = TenantId, ItemId = l.ItemId, WarehouseId = st.WarehouseId, Date = st.Date, Quantity = diff, UnitCost = bal.AvgCost, Kind = "Stocktake", Reference = st.Id.ToString() };
+            if (amount > 0)
+            {
+                var lines2 = diff > 0 ? new[] { new PostingLine("1400", amount, 0), new PostingLine("5200", 0, amount) }
+                                      : new[] { new PostingLine("5200", amount, 0), new PostingLine("1400", 0, amount) };
+                move.JournalId = (await _gl.PostAsync(st.Date, $"Stocktake adjustment {st.Date:yyyy-MM-dd}", lines2, "stocktake", st.Id)).Id;
+            }
+            bal.Quantity = l.CountedQty.Value;
+            db.StockMoves.Add(move);
+            posted++;
+        }
+        st.Status = "Approved"; st.ApprovedBy = approverId;
+        await db.SaveChangesAsync();
+        return posted;
+    }
+
     private async Task<StockBalance> Balance(AppDbContext db, Guid itemId, Guid wh)
     {
         var b = await db.StockBalances.FirstOrDefaultAsync(x => x.ItemId == itemId && x.WarehouseId == wh);

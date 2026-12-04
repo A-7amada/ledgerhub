@@ -223,4 +223,21 @@ public class ConsoleUiTests : IAsyncLifetime
         html = await (await c.GetAsync("/Inventory")).Content.ReadAsStringAsync();
         Assert.DoesNotContain("IN-TRANSIT", html); Assert.Contains("W2", html);
     }
+
+    [Fact]
+    public async Task Inventory_screen_stocktake_needs_a_second_approver()
+    {
+        var c = await Login("admin", "Right-pass-1");
+        FormUrlEncodedContent F(params (string, string)[] kv) => new(kv.Select(x => new KeyValuePair<string, string>(x.Item1, x.Item2)));
+        await c.PostAsync("/Inventory/AddWarehouse", F(("code", "W1"), ("name", "Main")));
+        await c.PostAsync("/Inventory/AddItem", F(("code", "I1"), ("nameEn", "Widget")));
+        await using var db = _f.Factory.Create(_t);
+        var item = (await db.Items.FirstAsync()).Id; var wh = (await db.Warehouses.FirstAsync()).Id;
+        await c.PostAsync("/Inventory/Receive", F(("itemId", item.ToString()), ("warehouseId", wh.ToString()), ("date", "2026-12-10"), ("qty", "10"), ("unitCost", "10")));
+        await c.PostAsync("/Inventory/StartStocktake", F(("warehouseId", wh.ToString()), ("date", "2026-12-31")));
+        var st = await db.Stocktakes.FirstAsync();
+        await c.PostAsync("/Inventory/Count", F(("stocktakeId", st.Id.ToString()), ("itemId", item.ToString()), ("counted", "9")));
+        var self = await c.PostAsync("/Inventory/ApproveStocktake", F(("id", st.Id.ToString())));
+        Assert.Contains("cannot approve", await self.Content.ReadAsStringAsync());
+    }
 }

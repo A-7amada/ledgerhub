@@ -38,6 +38,8 @@ public class AppDbContext : DbContext
     public DbSet<StockBalance> StockBalances => Set<StockBalance>();
     public DbSet<StockMove> StockMoves => Set<StockMove>();
     public DbSet<StockTransfer> StockTransfers => Set<StockTransfer>();
+    public DbSet<Stocktake> Stocktakes => Set<Stocktake>();
+    public DbSet<StocktakeLine> StocktakeLines => Set<StocktakeLine>();
     public DbSet<Party> Parties => Set<Party>();
     public DbSet<PartyContact> PartyContacts => Set<PartyContact>();
     public DbSet<Currency> Currencies => Set<Currency>();
@@ -161,6 +163,8 @@ public class AppDbContext : DbContext
         b.Entity<StockBalance>(e => { e.ToTable("stock_balances"); e.Property(x => x.Quantity).HasPrecision(18, 4); e.Property(x => x.AvgCost).HasPrecision(18, 6); e.HasIndex(x => new { x.TenantId, x.ItemId, x.WarehouseId }).IsUnique(); });
         b.Entity<StockMove>(e => { e.ToTable("stock_moves"); e.Property(x => x.Quantity).HasPrecision(18, 4); e.Property(x => x.UnitCost).HasPrecision(18, 6); e.HasIndex(x => new { x.TenantId, x.ItemId, x.WarehouseId, x.Date }); });
         b.Entity<StockTransfer>(e => { e.ToTable("stock_transfers"); e.Property(x => x.Quantity).HasPrecision(18, 4); e.Property(x => x.UnitCost).HasPrecision(18, 6); });
+        b.Entity<Stocktake>(e => e.ToTable("stocktakes"));
+        b.Entity<StocktakeLine>(e => { e.ToTable("stocktake_lines"); e.Property(x => x.SystemQty).HasPrecision(18, 4); e.Property(x => x.CountedQty).HasPrecision(18, 4); e.HasIndex(x => x.StocktakeId); });
         b.Entity<Party>(e => { e.ToTable("parties"); e.Property(x => x.CreditLimit).HasPrecision(18, 2); e.HasIndex(x => new { x.TenantId, x.Kind, x.Code }).IsUnique(); });
         b.Entity<PartyContact>(e => e.ToTable("party_contacts"));
         b.Entity<Currency>(e => { e.ToTable("currencies"); e.HasIndex(x => new { x.TenantId, x.Code }).IsUnique(); });

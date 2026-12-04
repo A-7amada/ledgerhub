@@ -130,4 +130,10 @@
 <data name="InTransit" xml:space="preserve"><value>في الطريق</value></data>
 <data name="ShipHelp" xml:space="preserve"><value>اختر الصنف والمخزن المصدر (القائمة الأولى) والوجهة (القائمة الثانية).</value></data>
 <data name="Ship" xml:space="preserve"><value>شحن</value></data>
+<data name="Stocktake" xml:space="preserve"><value>الجرد</value></data>
+<data name="SystemQty" xml:space="preserve"><value>النظام:</value></data>
+<data name="Counted" xml:space="preserve"><value>المعدود:</value></data>
+<data name="Count" xml:space="preserve"><value>عدّ</value></data>
+<data name="ApproveVariance" xml:space="preserve"><value>اعتماد وترحيل الفروق</value></data>
+<data name="StartStocktake" xml:space="preserve"><value>بدء جرد</value></data>
 </root>
