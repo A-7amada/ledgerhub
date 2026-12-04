@@ -21,6 +21,7 @@ public class InventoryController : Controller
         await using var db = _f.Create(_c.TenantId!.Value, _c.UserId);
         ViewBag.Warehouses = await db.Warehouses.AsNoTracking().OrderBy(w => w.Code).ToListAsync();
         ViewBag.Items = await db.Items.AsNoTracking().OrderBy(i => i.Code).ToListAsync();
+        ViewBag.Transfers = await db.StockTransfers.AsNoTracking().Where(t => t.Status == "InTransit").OrderBy(t => t.ShippedDate).ToListAsync();
         return View(await Svc().ValuationAsync());
     }
 
@@ -48,4 +49,10 @@ public class InventoryController : Controller
 
     [HttpPost, RequirePermission(Permissions.FinancePost)]
     public Task<IActionResult> Issue(Guid itemId, Guid warehouseId, DateOnly date, decimal qty) => Run(() => Svc().IssueAsync(itemId, warehouseId, date, qty, "UI"));
+
+    [HttpPost, RequirePermission(Permissions.FinancePost)]
+    public Task<IActionResult> Ship(Guid itemId, Guid warehouseId, Guid toWarehouseId, DateOnly date, decimal qty) => Run(() => Svc().ShipAsync(itemId, warehouseId, toWarehouseId, date, qty));
+
+    [HttpPost, RequirePermission(Permissions.FinancePost)]
+    public Task<IActionResult> ReceiveTransfer(Guid id) => Run(() => Svc().ReceiveTransferAsync(id, DateOnly.FromDateTime(DateTime.UtcNow)));
 }

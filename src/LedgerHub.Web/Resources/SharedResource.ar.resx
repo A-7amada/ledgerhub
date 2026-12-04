@@ -126,4 +126,8 @@
 <data name="AddWarehouse" xml:space="preserve"><value>إضافة مخزن</value></data>
 <data name="AddItem" xml:space="preserve"><value>إضافة صنف</value></data>
 <data name="NavInventory" xml:space="preserve"><value>المخزون</value></data>
+<data name="Transfers" xml:space="preserve"><value>التحويل بين المخازن</value></data>
+<data name="InTransit" xml:space="preserve"><value>في الطريق</value></data>
+<data name="ShipHelp" xml:space="preserve"><value>اختر الصنف والمخزن المصدر (القائمة الأولى) والوجهة (القائمة الثانية).</value></data>
+<data name="Ship" xml:space="preserve"><value>شحن</value></data>
 </root>

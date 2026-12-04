@@ -77,6 +77,39 @@ public class InventoryService : TenantService
         return move;
     }
 
+    /// <summary>Ships goods out of a warehouse at its average cost. No ledger entry: the value stays in 1400 while in transit.</summary>
+    public async Task<StockTransfer> ShipAsync(Guid itemId, Guid fromWh, Guid toWh, DateOnly date, decimal qty)
+    {
+        if (qty <= 0) throw new DomainRuleException("Transfer quantity must be greater than zero.");
+        if (fromWh == toWh) throw new DomainRuleException("Source and destination warehouse must differ.");
+        await using var db = Db();
+        var bal = await Balance(db, itemId, fromWh);
+        var allow = (await db.TenantSettings.AsNoTracking().FirstOrDefaultAsync(x => x.Key == AllowNegativeKey))?.Value == "true";
+        if (!allow && bal.Quantity < qty) throw new DomainRuleException($"Insufficient stock: {bal.Quantity:0.####} on hand, {qty:0.####} requested.");
+        bal.Quantity -= qty;
+        var t = new StockTransfer { TenantId = TenantId, ItemId = itemId, FromWarehouseId = fromWh, ToWarehouseId = toWh, Quantity = qty, UnitCost = bal.AvgCost, ShippedDate = date };
+        db.StockTransfers.Add(t);
+        db.StockMoves.Add(new StockMove { TenantId = TenantId, ItemId = itemId, WarehouseId = fromWh, Date = date, Quantity = -qty, UnitCost = bal.AvgCost, Kind = "TransferOut", Reference = t.Id.ToString() });
+        await db.SaveChangesAsync();
+        return t;
+    }
+
+    /// <summary>Receives a transfer into the destination, recalculating its average with the carried cost. Once only.</summary>
+    public async Task<StockTransfer> ReceiveTransferAsync(Guid transferId, DateOnly date)
+    {
+        await using var db = Db();
+        var t = await db.StockTransfers.FirstAsync(x => x.Id == transferId);
+        if (t.Status != "InTransit") throw new DomainRuleException("This transfer was already received.");
+        var bal = await Balance(db, t.ItemId, t.ToWarehouseId);
+        var newQty = bal.Quantity + t.Quantity;
+        bal.AvgCost = bal.Quantity <= 0 ? t.UnitCost : Math.Round((bal.Quantity * bal.AvgCost + t.Quantity * t.UnitCost) / newQty, 6);
+        bal.Quantity = newQty;
+        t.Status = "Received"; t.ReceivedDate = date;
+        db.StockMoves.Add(new StockMove { TenantId = TenantId, ItemId = t.ItemId, WarehouseId = t.ToWarehouseId, Date = date, Quantity = t.Quantity, UnitCost = t.UnitCost, Kind = "TransferIn", Reference = t.Id.ToString() });
+        await db.SaveChangesAsync();
+        return t;
+    }
+
     private async Task<StockBalance> Balance(AppDbContext db, Guid itemId, Guid wh)
     {
         var b = await db.StockBalances.FirstOrDefaultAsync(x => x.ItemId == itemId && x.WarehouseId == wh);
@@ -93,6 +126,9 @@ public class InventoryService : TenantService
                           where b.Quantity != 0
                           orderby i.Code, w.Code
                           select new { i.Code, W = w.Code, b.Quantity, b.AvgCost }).ToListAsync();
-        return rows.Select(r => new ValuationRow(r.Code, r.W, r.Quantity, r.AvgCost, Money.Round(r.Quantity * r.AvgCost))).ToList();
+        var list = rows.Select(r => new ValuationRow(r.Code, r.W, r.Quantity, r.AvgCost, Money.Round(r.Quantity * r.AvgCost))).ToList();
+        var transit = await (from t in db.StockTransfers.AsNoTracking() join i in db.Items on t.ItemId equals i.Id where t.Status == "InTransit" select new { i.Code, t.Quantity, t.UnitCost }).ToListAsync();
+        list.AddRange(transit.Select(t => new ValuationRow(t.Code, "IN-TRANSIT", t.Quantity, t.UnitCost, Money.Round(t.Quantity * t.UnitCost))));
+        return list;
     }
 }

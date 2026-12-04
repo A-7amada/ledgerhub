@@ -126,4 +126,8 @@
 <data name="AddWarehouse" xml:space="preserve"><value>Add warehouse</value></data>
 <data name="AddItem" xml:space="preserve"><value>Add item</value></data>
 <data name="NavInventory" xml:space="preserve"><value>Inventory</value></data>
+<data name="Transfers" xml:space="preserve"><value>Transfers between warehouses</value></data>
+<data name="InTransit" xml:space="preserve"><value>In transit</value></data>
+<data name="ShipHelp" xml:space="preserve"><value>Pick the item, source warehouse (first list) and destination (second list).</value></data>
+<data name="Ship" xml:space="preserve"><value>Ship</value></data>
 </root>

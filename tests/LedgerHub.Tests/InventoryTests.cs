@@ -68,4 +68,38 @@ public class InventoryTests
         await using var db = f.Factory.Create(t);
         foreach (var c in new[] { "1400", "2010", "5200" }) Assert.True(await db.Accounts.AnyAsync(a => a.Code == c));
     }
+
+    // LH-066
+    [Fact]
+    public async Task Transfer_goes_in_transit_then_receive_completes_and_value_still_ties_to_gl()
+    {
+        var (f, t, inv, item, wh) = await Setup(); await using var _ = f;
+        var w2 = (await inv.AddWarehouseAsync("W2", "Branch")).Id;
+        await inv.ReceiveAsync(item, wh, D, 10, 10m);
+        var tr = await inv.ShipAsync(item, wh, w2, D, 4);
+        Assert.Equal("InTransit", tr.Status);
+        var mid = await inv.ValuationAsync();
+        Assert.Contains(mid, r => r.WarehouseCode == "IN-TRANSIT" && r.Quantity == 4m);
+        Assert.Equal(100m, mid.Sum(r => r.Value));
+        await inv.ReceiveTransferAsync(tr.Id, D);
+        var end = await inv.ValuationAsync();
+        Assert.DoesNotContain(end, r => r.WarehouseCode == "IN-TRANSIT");
+        Assert.Equal(4m, end.Single(r => r.WarehouseCode == "W2").Quantity);
+        Assert.Equal(10m, end.Single(r => r.WarehouseCode == "W2").AvgCost);
+        Assert.Equal(100m, end.Sum(r => r.Value));
+        await using var db = f.Factory.Create(t);
+        var acc = await db.Accounts.FirstAsync(a => a.Code == "1400");
+        Assert.Equal(100m, await db.JournalLines.Where(l => l.AccountId == acc.Id).SumAsync(l => l.Debit - l.Credit));
+        await Assert.ThrowsAsync<DomainRuleException>(() => inv.ReceiveTransferAsync(tr.Id, D));
+    }
+
+    [Fact]
+    public async Task Transfer_more_than_on_hand_or_to_same_warehouse_is_refused()
+    {
+        var (f, _, inv, item, wh) = await Setup(); await using var _ = f;
+        var w2 = (await inv.AddWarehouseAsync("W2", "Branch")).Id;
+        await inv.ReceiveAsync(item, wh, D, 2, 10m);
+        await Assert.ThrowsAsync<DomainRuleException>(() => inv.ShipAsync(item, wh, w2, D, 3));
+        await Assert.ThrowsAsync<DomainRuleException>(() => inv.ShipAsync(item, wh, wh, D, 1));
+    }
 }

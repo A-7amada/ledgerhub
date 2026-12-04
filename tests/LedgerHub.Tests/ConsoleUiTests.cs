@@ -203,4 +203,24 @@ public class ConsoleUiTests : IAsyncLifetime
         var bad = await c.PostAsync("/Inventory/Issue", F(("itemId", item.ToString()), ("warehouseId", wh.ToString()), ("date", "2026-12-10"), ("qty", "99")));
         Assert.Contains("Insufficient stock", await bad.Content.ReadAsStringAsync());
     }
+
+    [Fact]
+    public async Task Inventory_screen_ships_and_receives_a_transfer()
+    {
+        var c = await Login("admin", "Right-pass-1");
+        FormUrlEncodedContent F(params (string, string)[] kv) => new(kv.Select(x => new KeyValuePair<string, string>(x.Item1, x.Item2)));
+        await c.PostAsync("/Inventory/AddWarehouse", F(("code", "W1"), ("name", "Main")));
+        await c.PostAsync("/Inventory/AddWarehouse", F(("code", "W2"), ("name", "Branch")));
+        await c.PostAsync("/Inventory/AddItem", F(("code", "I1"), ("nameEn", "Widget")));
+        await using var db = _f.Factory.Create(_t);
+        var item = (await db.Items.FirstAsync()).Id; var w1 = (await db.Warehouses.FirstAsync(w => w.Code == "W1")).Id; var w2 = (await db.Warehouses.FirstAsync(w => w.Code == "W2")).Id;
+        await c.PostAsync("/Inventory/Receive", F(("itemId", item.ToString()), ("warehouseId", w1.ToString()), ("date", "2026-12-10"), ("qty", "10"), ("unitCost", "10")));
+        await c.PostAsync("/Inventory/Ship", F(("itemId", item.ToString()), ("warehouseId", w1.ToString()), ("toWarehouseId", w2.ToString()), ("date", "2026-12-10"), ("qty", "4")));
+        var html = await (await c.GetAsync("/Inventory")).Content.ReadAsStringAsync();
+        Assert.Contains("IN-TRANSIT", html);
+        var tr = await db.StockTransfers.FirstAsync();
+        await c.PostAsync("/Inventory/ReceiveTransfer", F(("id", tr.Id.ToString())));
+        html = await (await c.GetAsync("/Inventory")).Content.ReadAsStringAsync();
+        Assert.DoesNotContain("IN-TRANSIT", html); Assert.Contains("W2", html);
+    }
 }
