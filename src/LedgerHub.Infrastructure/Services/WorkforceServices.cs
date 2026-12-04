@@ -425,3 +425,25 @@ public class PayrollService : TenantService
         throw new DomainRuleException("Create a new draft run for a recalculation.");
     }
 }
+
+public record LabourCostRow(int Year, int Month, Guid? CostCentreId, decimal Basic, decimal Allowances, decimal Overtime, decimal EmployerInsurance, decimal Total);
+
+/// <summary>LH-045. Labour cost from approved payroll runs, per month and cost centre. Total = gross + employer insurance, the same amount the payroll journal debits to salary expense.</summary>
+public class LabourCostService : TenantService
+{
+    public LabourCostService(TenantDbFactory f, Guid t, Guid? u = null) : base(f, t, u) { }
+
+    public async Task<List<LabourCostRow>> ReportAsync(int fromYear, int fromMonth, int toYear, int toMonth, Guid? costCentreId = null)
+    {
+        await using var db = Db();
+        int a = fromYear * 12 + fromMonth, b = toYear * 12 + toMonth;
+        var rows = await (from l in db.PayrollLines.AsNoTracking()
+                          join r in db.PayrollRuns.AsNoTracking() on l.RunId equals r.Id
+                          where r.Status == "Approved" && r.Year * 12 + r.Month >= a && r.Year * 12 + r.Month <= b
+                                && (costCentreId == null || l.CostCentreId == costCentreId)
+                          select new { r.Year, r.Month, l.CostCentreId, l.Basic, l.Allowances, l.Overtime, l.EmployerInsurance, l.Gross }).ToListAsync();
+        return rows.GroupBy(x => new { x.Year, x.Month, x.CostCentreId }).OrderBy(g => g.Key.Year).ThenBy(g => g.Key.Month)
+            .Select(g => new LabourCostRow(g.Key.Year, g.Key.Month, g.Key.CostCentreId, g.Sum(x => x.Basic), g.Sum(x => x.Allowances),
+                g.Sum(x => x.Overtime), g.Sum(x => x.EmployerInsurance), g.Sum(x => x.Gross + x.EmployerInsurance))).ToList();
+    }
+}

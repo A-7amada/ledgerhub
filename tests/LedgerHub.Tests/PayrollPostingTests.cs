@@ -69,4 +69,21 @@ public class PayrollPostingTests
         var again = await p.PostToLedgerAsync(run);
         Assert.NotNull(again);
     }
+
+    [Fact]
+    public async Task LH045_T1_labour_cost_equals_journal_expense_T2_filter_by_cost_centre()
+    {
+        var (f, t, run, a, b) = await Setup(); await using var _f = f;
+        var j = await new PayrollService(f.Factory, t).PostToLedgerAsync(run);
+        var all = await new LabourCostService(f.Factory, t).ReportAsync(2026, 12, 2026, 12);
+        await using var db = f.Factory.Create(t);
+        var expense = await (from jl in db.JournalLines join ac in db.Accounts on jl.AccountId equals ac.Id
+                             where jl.JournalId == j.Id && ac.Code == "5000" select jl.Debit).SumAsync();
+        Assert.Equal(expense, all.Sum(r => r.Total));
+        Assert.Equal(2, all.Count);
+        var onlyA = await new LabourCostService(f.Factory, t).ReportAsync(2026, 12, 2026, 12, a);
+        Assert.Single(onlyA);
+        Assert.Equal(a, onlyA[0].CostCentreId);
+        Assert.Empty(await new LabourCostService(f.Factory, t).ReportAsync(2027, 1, 2027, 3));
+    }
 }
