@@ -10,3 +10,17 @@
 8. Payroll account mapping (LH-138): each company maps the ten payroll components to accounts in its own chart on `/Integration/Mapping`. Opening the page needs `users.manage` (like the rest of the integration admin); saving needs `settings.manage`. Defaults are seeded when a pairing is created: basic, allowances, overtime and employerInsurance to 5000; employerInsuranceDue and employeeInsurance to 2110; tax to 2120; advances and loans to 1300; netPayable to 2100. Mappings are tenant settings under `payroll.map.<component>`, so no migration is needed. Every change writes an audit entry `payroll.map.update` naming the component and the before/after account. If a mapped account is missing from the chart, the payroll event is refused with a message naming the component and the account instead of posting to a missing account.
 
 Required env: `LEDGERHUB_DATA_KEY` (base64, 32 bytes). Without it the integration endpoints and the job worker stay off. Never commit it.
+
+## Acks and reconciliation (LH-139)
+
+Every `payroll.posted` event that posts leaves an ack: the event id, the journal id, the PeopleHub declared debit total (the sum of the debit-side component amounts as sent), the posted journal total, and the time. Replays do not create a second ack.
+
+PeopleHub pulls acks with the same credentials it sends events with:
+
+    GET /api/v1/acks?after=2026-12-04T21:00:00Z
+    X-LedgerHub-Key-Id: <key id>
+    X-LedgerHub-Key: <api key>
+
+`after` is optional and exclusive on the ack time. A caller whose key is not an active link gets 401. Each row: `runId`, `calcVersion`, `period`, `eventId`, `journalId`, `netPayable`, `peopleHubTotal`, `postedTotal`, `status`, `superseded`, `ackedUtc`. `status` is `green` when the two totals agree within half a cent, `red` when they do not, and `unknown` for rows posted before acks existed.
+
+`/Integration/Reconciliation` shows the same rows in the UI (opening it needs `users.manage`, like the rest of the integration admin).

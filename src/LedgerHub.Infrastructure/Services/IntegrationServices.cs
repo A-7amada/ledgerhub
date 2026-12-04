@@ -85,6 +85,15 @@ public class IntegrationService
         return (link != null, link?.LastEventUtc, await db.Jobs.CountAsync(j => j.Status == JobStatus.DeadLetter), await db.WebhookEvents.CountAsync());
     }
 
+    /// <summary>LH-139: PeopleHub pulls its acks with the same key it sends events with. Null means the caller is not a linked company.</summary>
+    public async Task<List<PayrollAckDto>?> AcksAsync(string keyId, string apiKey, DateTime? afterUtc)
+    {
+        await using var plat = _f.Create(null, asAppRole: false);
+        var auth = await AuthenticateAsync(plat, keyId, apiKey);
+        if (auth == null) return null;
+        return await new PayrollReconciliationService(_f, auth.Value.link.LinkedTenantId).AcksAsync(afterUtc);
+    }
+
     private async Task<(IntegrationLink link, string secret)?> AuthenticateAsync(AppDbContext plat, string keyId, string apiKey)
     {
         var link = await plat.IntegrationLinks.FirstOrDefaultAsync(l => l.KeyId == keyId && l.Active);
@@ -161,7 +170,7 @@ public class IntegrationService
             }
             case "payroll.posted":
             {
-                await new PayrollEventPoster(_f, tenantId).PostAsync(data);
+                await new PayrollEventPoster(_f, tenantId).PostAsync(data, ev.EventId);
                 return;
             }
             default: throw new InvalidOperationException($"Unknown event type '{ev.Type}'.");
@@ -199,7 +208,7 @@ public class PayrollEventPoster : TenantService
 
     public PayrollEventPoster(TenantDbFactory f, Guid t) : base(f, t) { }
 
-    public async Task PostAsync(System.Text.Json.JsonElement data)
+    public async Task PostAsync(System.Text.Json.JsonElement data, string eventId = "")
     {
         var runId = data.GetProperty("runId").GetString()!;
         var period = data.GetProperty("period").GetString()!; // yyyy-MM
@@ -213,7 +222,7 @@ public class PayrollEventPoster : TenantService
         var centres = await db.CostCentres.AsNoTracking().ToDictionaryAsync(c => c.Code, c => c.Id);
         var accountCodes = (await db.Accounts.AsNoTracking().Select(a => a.Code).ToListAsync()).ToHashSet();
         var gl = new LedgerService(F, TenantId);
-        var lines = new List<PostingLine>(); decimal net = 0;
+        var lines = new List<PostingLine>(); decimal net = 0, peopleHubTotal = 0;
         foreach (var l in data.GetProperty("lines").EnumerateArray())
         {
             var comp = l.GetProperty("component").GetString()!;
@@ -224,6 +233,7 @@ public class PayrollEventPoster : TenantService
             Guid? cc = l.TryGetProperty("costCentreCode", out var c) && c.GetString() is { } code && centres.TryGetValue(code, out var id) ? id : null;
             var acct = map.TryGetValue(comp, out var m) ? m : def.Account;
             if (!accountCodes.Contains(acct)) throw new DomainRuleException($"Payroll component '{comp}' is mapped to account '{acct}', which does not exist in this company's chart.");
+            if (def.Debit) peopleHubTotal += amount; // LH-139: PeopleHub's own debit total, before our per-line rounding
             lines.Add(def.Debit ? new PostingLine(acct, Money.Round(amount), 0, cc) : new PostingLine(acct, 0, Money.Round(amount), cc));
             if (comp == "netPayable") net += amount;
         }
@@ -231,7 +241,7 @@ public class PayrollEventPoster : TenantService
         var j = await gl.PostAsync(date, $"PeopleHub payroll {period} run {runId} v{version}", lines, "peoplehub_payroll", null);
         await using var db2 = Db();
         if (latest != null) { var old = await db2.PayrollPostings.FirstAsync(x => x.Id == latest.Id); old.Superseded = true; }
-        db2.PayrollPostings.Add(new PayrollPosting { TenantId = TenantId, RunId = runId, CalcVersion = version, Period = period, JournalId = j.Id, NetPayable = net, TotalDebit = lines.Sum(x => x.Debit), PostedUtc = DateTime.UtcNow });
+        db2.PayrollPostings.Add(new PayrollPosting { TenantId = TenantId, RunId = runId, CalcVersion = version, Period = period, JournalId = j.Id, NetPayable = net, TotalDebit = lines.Sum(x => x.Debit), EventId = eventId, PeopleHubTotal = peopleHubTotal, PostedUtc = DateTime.UtcNow });
         await db2.SaveChangesAsync();
     }
 }
@@ -273,5 +283,26 @@ public class PayrollMappingService : TenantService
         db.AuditEntries.Add(new AuditEntry { TenantId = TenantId, UserId = UserId, Action = "payroll.map.update", Entity = "PayrollMapping", EntityId = component,
             Before = JsonSerializer.Serialize(new { account = before }), After = JsonSerializer.Serialize(new { account = accountCode }) });
         await db.SaveChangesAsync();
+    }
+}
+
+/// <summary>LH-139: an ack is the stored posting for a payroll run - event id, journal, both totals, time. Green when PeopleHub's declared total and the posted journal total agree.</summary>
+public record PayrollAckDto(string RunId, int CalcVersion, string Period, string EventId, Guid JournalId, decimal NetPayable,
+    decimal PeopleHubTotal, decimal PostedTotal, string Status, bool Superseded, DateTime AckedUtc);
+
+public class PayrollReconciliationService : TenantService
+{
+    public const decimal Tolerance = 0.005m;
+    public PayrollReconciliationService(TenantDbFactory f, Guid t, Guid? u = null) : base(f, t, u) { }
+
+    public async Task<List<PayrollAckDto>> AcksAsync(DateTime? afterUtc = null, int limit = 500)
+    {
+        await using var db = Db();
+        var q = db.PayrollPostings.AsNoTracking();
+        if (afterUtc is { } a) q = q.Where(x => x.PostedUtc > a);
+        var rows = await q.OrderBy(x => x.PostedUtc).ThenBy(x => x.RunId).Take(limit).ToListAsync();
+        return rows.Select(r => new PayrollAckDto(r.RunId, r.CalcVersion, r.Period, r.EventId, r.JournalId, r.NetPayable, r.PeopleHubTotal, r.TotalDebit,
+            string.IsNullOrEmpty(r.EventId) ? "unknown" : (Math.Abs(r.PeopleHubTotal - r.TotalDebit) <= Tolerance ? "green" : "red"),
+            r.Superseded, r.PostedUtc)).ToList();
     }
 }

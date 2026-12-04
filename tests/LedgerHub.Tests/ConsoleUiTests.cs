@@ -271,4 +271,24 @@ public class ConsoleUiTests : IAsyncLifetime
         var r = await c.PostAsync("/Integration/SetMapping", new FormUrlEncodedContent(new Dictionary<string, string> { ["component"] = "tax", ["account"] = "5100 Purchases and expenses" }));
         Assert.Contains("5100 Purchases and expenses\" selected", await r.Content.ReadAsStringAsync());
     }
+
+    [Fact]
+    public async Task Reconciliation_screen_shows_green_and_red_and_viewer_gets_403()
+    {
+        var v = await Login("viewer", "Viewer-pass-1");
+        Assert.Equal(HttpStatusCode.Forbidden, (await v.GetAsync("/Integration/Reconciliation")).StatusCode);
+        async Task Post(string runId, string ev, params (string C, decimal A)[] lines)
+        {
+            var json = System.Text.Json.JsonSerializer.Serialize(new { runId, period = "2026-12", calcVersion = 1, currency = "EGP",
+                lines = lines.Select(l => new { component = l.C, amount = l.A }).ToArray() });
+            using var d = System.Text.Json.JsonDocument.Parse(json);
+            await new PayrollEventPoster(_f.Factory, _t).PostAsync(d.RootElement.Clone(), ev);
+        }
+        await Post("run-ok", "ev-ok", ("basic", 1000m), ("netPayable", 1000m));
+        await Post("run-bad", "ev-bad", ("basic", 100.004m), ("allowances", 100.004m), ("overtime", 100.004m), ("netPayable", 300.004m));
+        var c = await Login("admin", "Right-pass-1");
+        var html = await c.GetStringAsync("/Integration/Reconciliation");
+        Assert.Contains("run-ok", html); Assert.Contains("run-bad", html);
+        Assert.Contains("bg-success", html); Assert.Contains("bg-danger", html);
+    }
 }

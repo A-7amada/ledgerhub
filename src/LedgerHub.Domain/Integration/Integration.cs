@@ -57,5 +57,8 @@ public class PayrollPosting : ITenantOwned
     public decimal NetPayable { get; set; }
     public decimal TotalDebit { get; set; }
     public bool Superseded { get; set; }
+    /// <summary>LH-139: the PeopleHub event this ack answers, and what PeopleHub declared as its debit total before our rounding.</summary>
+    public string EventId { get; set; } = "";
+    public decimal PeopleHubTotal { get; set; }
     public DateTime PostedUtc { get; set; }
 }

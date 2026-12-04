@@ -47,6 +47,10 @@ public class IntegrationController : Controller
         return View(await svc.GetAsync());
     }
 
+    /// <summary>LH-139: every payroll run with what PeopleHub declared next to what was posted here.</summary>
+    public async Task<IActionResult> Reconciliation()
+        => View(await new PayrollReconciliationService(_f, _c.TenantId!.Value, _c.UserId).AcksAsync());
+
     [HttpPost, RequirePermission(Permissions.SettingsManage)]
     public async Task<IActionResult> SetMapping(string component, string account)
     {

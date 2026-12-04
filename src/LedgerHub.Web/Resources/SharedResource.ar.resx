@@ -146,4 +146,17 @@
 <data name="PayrollMapping" xml:space="preserve"><value>ربط حسابات الرواتب</value></data>
 <data name="PayrollMappingHelp" xml:space="preserve"><value>اربط كل بند رواتب من PeopleHub بحساب في دليلك. التغييرات مسجلة.</value></data>
 <data name="Save" xml:space="preserve"><value>حفظ</value></data>
+  <data name="Reconciliation" xml:space="preserve"><value>مطابقة الرواتب</value></data>
+  <data name="ReconciliationHelp" xml:space="preserve"><value>كل دورة رواتب: ما أعلنه PeopleHub مقابل ما تم ترحيله هنا. الأخضر يعني التطابق، والأحمر يعني وجود فرق، والرمادي يعني دورة أقدم من الإقرارات.</value></data>
+  <data name="RecRun" xml:space="preserve"><value>الدورة</value></data>
+  <data name="RecVersion" xml:space="preserve"><value>الإصدار</value></data>
+  <data name="RecPeriod" xml:space="preserve"><value>الفترة</value></data>
+  <data name="RecPeopleHubTotal" xml:space="preserve"><value>إجمالي PeopleHub</value></data>
+  <data name="RecPostedTotal" xml:space="preserve"><value>الإجمالي المرحّل</value></data>
+  <data name="RecDifference" xml:space="preserve"><value>الفرق</value></data>
+  <data name="RecStatus" xml:space="preserve"><value>الحالة</value></data>
+  <data name="RecAgrees" xml:space="preserve"><value>مطابق</value></data>
+  <data name="RecMismatch" xml:space="preserve"><value>غير مطابق</value></data>
+  <data name="RecNoAck" xml:space="preserve"><value>لا يوجد إقرار</value></data>
+  <data name="RecAckedUtc" xml:space="preserve"><value>وقت الإقرار (UTC)</value></data>
 </root>

@@ -171,6 +171,14 @@ app.MapPost("/api/v1/webhooks", async (HttpRequest req, IntegrationService svc) 
         _ => Results.Unauthorized(),
     };
 }).RequireRateLimiting("login");
+app.MapGet("/api/v1/acks", async (HttpRequest req, IntegrationService svc) =>
+{
+    DateTime? after = null;
+    if (DateTime.TryParse(req.Query["after"].ToString(), System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out var a)) after = a;
+    var list = await svc.AcksAsync(req.Headers["X-LedgerHub-Key-Id"].ToString(), req.Headers["X-LedgerHub-Key"].ToString(), after);
+    return list == null ? Results.Unauthorized() : Results.Ok(list);
+}).RequireRateLimiting("login");
 app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();

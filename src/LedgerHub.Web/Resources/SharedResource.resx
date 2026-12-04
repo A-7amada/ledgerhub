@@ -146,4 +146,17 @@
 <data name="PayrollMapping" xml:space="preserve"><value>Payroll account mapping</value></data>
 <data name="PayrollMappingHelp" xml:space="preserve"><value>Map each PeopleHub payroll component to an account in your chart. Changes are audited.</value></data>
 <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Reconciliation" xml:space="preserve"><value>Payroll reconciliation</value></data>
+  <data name="ReconciliationHelp" xml:space="preserve"><value>Each payroll run: what PeopleHub declared against what was posted here. Green means they agree, red means they do not, grey means the run predates acks.</value></data>
+  <data name="RecRun" xml:space="preserve"><value>Run</value></data>
+  <data name="RecVersion" xml:space="preserve"><value>Version</value></data>
+  <data name="RecPeriod" xml:space="preserve"><value>Period</value></data>
+  <data name="RecPeopleHubTotal" xml:space="preserve"><value>PeopleHub total</value></data>
+  <data name="RecPostedTotal" xml:space="preserve"><value>Posted total</value></data>
+  <data name="RecDifference" xml:space="preserve"><value>Difference</value></data>
+  <data name="RecStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="RecAgrees" xml:space="preserve"><value>agrees</value></data>
+  <data name="RecMismatch" xml:space="preserve"><value>mismatch</value></data>
+  <data name="RecNoAck" xml:space="preserve"><value>no ack</value></data>
+  <data name="RecAckedUtc" xml:space="preserve"><value>Acked (UTC)</value></data>
 </root>

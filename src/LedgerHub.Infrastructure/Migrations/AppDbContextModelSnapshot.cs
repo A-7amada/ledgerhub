@@ -421,6 +421,11 @@ namespace LedgerHub.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("calc_version");
 
+                    b.Property<string>("EventId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("event_id");
+
                     b.Property<Guid>("JournalId")
                         .HasColumnType("uuid")
                         .HasColumnName("journal_id");
@@ -429,6 +434,10 @@ namespace LedgerHub.Infrastructure.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)")
                         .HasColumnName("net_payable");
+
+                    b.Property<decimal>("PeopleHubTotal")
+                        .HasColumnType("numeric")
+                        .HasColumnName("people_hub_total");
 
                     b.Property<string>("Period")
                         .IsRequired()

@@ -1,0 +1,29 @@
+@model List<LedgerHub.Infrastructure.Services.PayrollAckDto>
+@{ ViewData["Title"] = T["Reconciliation"].Value; }
+<h2>@T["Reconciliation"]</h2>
+<p class="text-muted">@T["ReconciliationHelp"]</p>
+<table class="table table-sm">
+    <tr>
+        <th>@T["RecRun"]</th><th>@T["RecVersion"]</th><th>@T["RecPeriod"]</th>
+        <th>@T["RecPeopleHubTotal"]</th><th>@T["RecPostedTotal"]</th><th>@T["RecDifference"]</th>
+        <th>@T["RecStatus"]</th><th>@T["RecAckedUtc"]</th>
+    </tr>
+    @foreach (var a in Model)
+    {
+        <tr>
+            <td>@a.RunId</td>
+            <td>@a.CalcVersion</td>
+            <td>@a.Period</td>
+            <td>@a.PeopleHubTotal.ToString("N2")</td>
+            <td>@a.PostedTotal.ToString("N2")</td>
+            <td>@((a.PeopleHubTotal - a.PostedTotal).ToString("N2"))</td>
+            <td>
+                @if (a.Status == "green") { <span class="badge bg-success">@T["RecAgrees"]</span> }
+                else if (a.Status == "red") { <span class="badge bg-danger">@T["RecMismatch"]</span> }
+                else { <span class="badge bg-secondary">@T["RecNoAck"]</span> }
+            </td>
+            <td>@a.AckedUtc.ToString("u")</td>
+        </tr>
+    }
+</table>
+<a href="/Integration">@T["IntegrationTitle"]</a>
