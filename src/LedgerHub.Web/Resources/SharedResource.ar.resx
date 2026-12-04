@@ -164,4 +164,6 @@
   <data name="RecDescription" xml:space="preserve"><value>القيد</value></data>
   <data name="RecAmount" xml:space="preserve"><value>المبلغ</value></data>
   <data name="RecJournal" xml:space="preserve"><value>رقم القيد</value></data>
+  <data name="ClosePeriod" xml:space="preserve"><value>إقفال الفترة</value></data>
+  <data name="PeriodClosed" xml:space="preserve"><value>تم إقفال الفترة:</value></data>
 </root>

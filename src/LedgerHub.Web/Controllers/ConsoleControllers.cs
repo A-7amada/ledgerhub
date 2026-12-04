@@ -24,6 +24,16 @@ public class FinanceController : Controller
         return View(rows);
     }
 
+    /// <summary>LH-031/LH-141: closing a period shuts the month for posting and tells PeopleHub through the outbox.</summary>
+    [HttpPost, RequirePermission(Permissions.SettingsManage)]
+    public async Task<IActionResult> ClosePeriod(int year, int month)
+    {
+        if (year is < 2000 or > 2100 || month is < 1 or > 12) return RedirectToAction(nameof(TrialBalance));
+        await new LedgerService(_f, _c.TenantId!.Value, _c.UserId).ClosePeriodAsync(year, month);
+        TempData["Closed"] = $"{year}-{month:00}";
+        return RedirectToAction(nameof(TrialBalance));
+    }
+
     public async Task<IActionResult> Journals()
     {
         await using var db = _f.Create(_c.TenantId!.Value, _c.UserId);

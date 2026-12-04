@@ -164,4 +164,6 @@
   <data name="RecDescription" xml:space="preserve"><value>Journal</value></data>
   <data name="RecAmount" xml:space="preserve"><value>Amount</value></data>
   <data name="RecJournal" xml:space="preserve"><value>Journal id</value></data>
+  <data name="ClosePeriod" xml:space="preserve"><value>Close period</value></data>
+  <data name="PeriodClosed" xml:space="preserve"><value>Period closed:</value></data>
 </root>

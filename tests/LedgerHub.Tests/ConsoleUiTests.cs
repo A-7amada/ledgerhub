@@ -273,6 +273,21 @@ public class ConsoleUiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Trial_balance_screen_closes_a_period_and_viewer_gets_403()
+    {
+        var v = await Login("viewer", "Viewer-pass-1");
+        var body = new FormUrlEncodedContent(new Dictionary<string, string> { ["year"] = "2026", ["month"] = "1" });
+        Assert.Equal(HttpStatusCode.Forbidden, (await v.PostAsync("/Finance/ClosePeriod", body)).StatusCode);
+        var a = await Login("admin", "Right-pass-1");
+        var r = await a.PostAsync("/Finance/ClosePeriod", new FormUrlEncodedContent(new Dictionary<string, string> { ["year"] = "2026", ["month"] = "1" }));
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        await using var db = _f.Factory.Create(_t);
+        Assert.True((await db.FiscalPeriods.FirstAsync(p => p.Year == 2026 && p.Month == 1)).IsClosed);
+        var html = await a.GetStringAsync("/Finance/TrialBalance?from=2026-01-01&to=2026-01-31");
+        Assert.Contains("Close period", html);
+    }
+
+    [Fact]
     public async Task Reconciliation_screen_shows_green_and_red_and_viewer_gets_403()
     {
         var v = await Login("viewer", "Viewer-pass-1");

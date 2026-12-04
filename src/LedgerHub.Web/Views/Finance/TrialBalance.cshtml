@@ -7,6 +7,12 @@
     <div class="col-auto"><button class="btn btn-primary">@T["Show"]</button></div>
     <div class="col-auto"><a class="btn btn-outline-secondary" href="/Finance/TrialBalanceCsv?from=@ViewBag.From.ToString("yyyy-MM-dd")&to=@ViewBag.To.ToString("yyyy-MM-dd")">@T["ExportCsv"]</a></div>
 </form>
+@if (TempData["Closed"] is string closed) { <div class="alert alert-success">@T["PeriodClosed"] @closed</div> }
+<form method="post" action="/Finance/ClosePeriod" class="row g-2 mb-3">
+    <div class="col-auto"><input type="number" name="year" value="@DateTime.UtcNow.Year" class="form-control" aria-label="@T["Year"]" /></div>
+    <div class="col-auto"><input type="number" name="month" min="1" max="12" value="@DateTime.UtcNow.Month" class="form-control" aria-label="@T["Month"]" /></div>
+    <div class="col-auto"><button class="btn btn-outline-danger">@T["ClosePeriod"]</button></div>
+</form>
 <table class="table table-sm" id="tb">
     <thead><tr><th>@T["Account"]</th><th>@T["Name"]</th><th class="text-end">@T["Debit"]</th><th class="text-end">@T["Credit"]</th></tr></thead>
     <tbody>
