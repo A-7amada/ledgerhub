@@ -17,7 +17,7 @@ Legend: done = implemented, tested, deployed. Docs-only counts only for document
 | S1 | LH-012 roles and page permissions | in progress (Dec 2): 403 for missing permission, denial audited (T1, T2) via web test; no admin UI for editing roles yet; not deployed |
 | S1 | LH-013 platform admin | in progress (Dec 2): create company seeds roles, chart, approval defaults (T1); suspend blocks login (T2); audited (T3); no hard delete; service level only, no UI; not deployed |
 | S1 | LH-014 plans and quotas | in progress (Dec 2): band limit blocks and plan change lifts (T1, T2) at service level; employees do not exist until S4, so the hook is not wired to a screen; not deployed |
-| S1 | LH-015 audit log | in progress (Dec 2): before/after on update (T1), append-only for app role (T2); not deployed |
+| S1 | LH-015 audit log | **Done (Dec 4)**: events with user, tenant, time and append-only (tests); /Audit screen live on staging. Evidence: qa admin sees 6 permission.denied rows from the earlier viewer 403s, viewer gets 403 on /Audit. |
 | S2 | LH-020 org and cost centres | implemented and tested (Dec 3): T1, T2, T3 pass; service level, no UI yet; deploy pending |
 | S2 | LH-021 chart of accounts | implemented and tested (Dec 3): seed count, group accounts block posting, uniqueness; service level, no UI yet |
 | S2 | LH-022 items and tax | implemented and tested (Dec 3): unit conversion, invalid factor, dated tax rates; no UI yet |
@@ -65,3 +65,6 @@ Priority: PeopleHub closes first, LedgerHub runs in parallel.
 - Lockout: five wrong passwords at 13:50, then the correct password was refused (no session, 401 on pages). After the 15 min window the correct password signed in. Lockout is live.
 - Audit: permission.denied rows are written by the same code path (tests cover it). No live read of the audit table yet, since there is no audit screen. Audit stays open until an audit viewer page exists.
 - Bug found by this check and fixed: the QA seed picked the Viewer role across tenants (first run gave 403 everywhere).
+
+## Live evidence, Dec 4 12:44 (staging, qa admin)
+- /Audit?kind=permission.denied returned 200 with 6 permission.denied rows, in the qa company only. LH-015 closed.
