@@ -47,6 +47,10 @@ public class IntegrationController : Controller
         return View(await svc.GetAsync());
     }
 
+    /// <summary>LH-142: link health in one place.</summary>
+    public async Task<IActionResult> Health()
+        => View(await new IntegrationHealthService(_f, _c.TenantId!.Value, _c.UserId).GetAsync());
+
     /// <summary>LH-139: every payroll run with what PeopleHub declared next to what was posted here.</summary>
     public async Task<IActionResult> Reconciliation()
     {

@@ -166,4 +166,12 @@
   <data name="RecJournal" xml:space="preserve"><value>رقم القيد</value></data>
   <data name="ClosePeriod" xml:space="preserve"><value>إقفال الفترة</value></data>
   <data name="PeriodClosed" xml:space="preserve"><value>تم إقفال الفترة:</value></data>
+  <data name="IntegrationHealth" xml:space="preserve"><value>حالة التكامل</value></data>
+  <data name="HealthLastEvent" xml:space="preserve"><value>آخر حدث مستلم (UTC)</value></data>
+  <data name="HealthDeadLetters" xml:space="preserve"><value>الرسائل الميتة</value></data>
+  <data name="HealthEvents" xml:space="preserve"><value>الأحداث المستلمة</value></data>
+  <data name="HealthByType" xml:space="preserve"><value>الأحداث حسب النوع</value></data>
+  <data name="HealthAckLag" xml:space="preserve"><value>زمن الإقرار (دقائق)</value></data>
+  <data name="HealthNoEvents" xml:space="preserve"><value>لا توجد أحداث مستلمة بعد</value></data>
+  <data name="HealthRun" xml:space="preserve"><value>دورة الرواتب</value></data>
 </root>

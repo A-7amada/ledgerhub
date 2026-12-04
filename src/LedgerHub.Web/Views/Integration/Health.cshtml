@@ -1,0 +1,24 @@
+@model LedgerHub.Infrastructure.Services.IntegrationHealth
+@{ ViewData["Title"] = T["IntegrationHealth"].Value; }
+<h2>@T["IntegrationHealth"]</h2>
+<table class="table table-sm w-auto">
+    <tr><th>@T["HealthLastEvent"]</th><td>@(Model.LastEventUtc?.ToString("u") ?? T["HealthNoEvents"].Value)</td></tr>
+    <tr><th>@T["HealthEvents"]</th><td>@Model.EventCount</td></tr>
+    <tr><th>@T["HealthDeadLetters"]</th><td>
+        @if (Model.DeadLetters > 0) { <span class="badge bg-danger">@Model.DeadLetters</span> } else { <span class="badge bg-success">0</span> }
+    </td></tr>
+</table>
+<h3>@T["HealthByType"]</h3>
+<table class="table table-sm w-auto">
+    <tr><th>@T["RecSource"]</th><th>@T["HealthEvents"]</th></tr>
+    @foreach (var t in Model.ByType) { <tr><td>@t.Type</td><td>@t.Count</td></tr> }
+</table>
+<h3>@T["HealthAckLag"]</h3>
+<table class="table table-sm w-auto">
+    <tr><th>@T["HealthRun"]</th><th>@T["RecVersion"]</th><th>@T["RecStatus"]</th><th>@T["HealthAckLag"]</th><th>@T["RecAckedUtc"]</th></tr>
+    @foreach (var a in Model.Acks)
+    {
+        <tr><td>@a.RunId</td><td>@a.CalcVersion</td><td>@a.Status</td><td>@(a.LagMinutes?.ToString("N1") ?? "-")</td><td>@a.AckedUtc.ToString("u")</td></tr>
+    }
+</table>
+<a href="/Integration">@T["IntegrationTitle"]</a>

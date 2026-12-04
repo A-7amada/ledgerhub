@@ -449,3 +449,26 @@ public static class Outbox
         await new JobQueue(f, tenantId, now).EnqueueAsync("outbox.publish", JsonSerializer.Serialize(new { type, data }), 3);
     }
 }
+
+/// <summary>LH-142: one page that answers "is the PeopleHub link healthy" - last event age, dead letters, events per type, and how long each payroll run took to ack.</summary>
+public record IntegrationTypeCount(string Type, int Count);
+public record IntegrationAckLag(string RunId, int CalcVersion, string Status, decimal? LagMinutes, DateTime AckedUtc);
+public record IntegrationHealth(DateTime? LastEventUtc, int DeadLetters, int EventCount, List<IntegrationTypeCount> ByType, List<IntegrationAckLag> Acks);
+
+public class IntegrationHealthService : TenantService
+{
+    public IntegrationHealthService(TenantDbFactory f, Guid t, Guid? u = null) : base(f, t, u) { }
+
+    public async Task<IntegrationHealth> GetAsync()
+    {
+        await using var db = Db();
+        var events = await db.WebhookEvents.AsNoTracking().Select(e => new { e.Type, e.EventId, e.ReceivedUtc }).ToListAsync();
+        var byType = events.GroupBy(e => e.Type).Select(g => new IntegrationTypeCount(g.Key, g.Count())).OrderByDescending(x => x.Count).ToList();
+        var dead = await db.Jobs.CountAsync(j => j.Status == JobStatus.DeadLetter);
+        var received = events.Where(e => !string.IsNullOrEmpty(e.EventId)).GroupBy(e => e.EventId).ToDictionary(g => g.Key, g => g.Min(x => x.ReceivedUtc));
+        var acks = await new PayrollReconciliationService(F, TenantId).AcksAsync(null, 50);
+        var lag = acks.Select(a => new IntegrationAckLag(a.RunId, a.CalcVersion, a.Status,
+            received.TryGetValue(a.EventId ?? "", out var sent) ? (decimal)Math.Round((a.AckedUtc - sent).TotalMinutes, 1) : null, a.AckedUtc)).ToList();
+        return new IntegrationHealth(events.Count == 0 ? null : events.Max(e => e.ReceivedUtc), dead, events.Count, byType, lag);
+    }
+}

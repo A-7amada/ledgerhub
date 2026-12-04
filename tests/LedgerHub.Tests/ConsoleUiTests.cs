@@ -308,5 +308,8 @@ public class ConsoleUiTests : IAsyncLifetime
         Assert.Contains("run-ok", html); Assert.Contains("run-bad", html);
         Assert.Contains("bg-success", html); Assert.Contains("bg-danger", html);
         Assert.Contains("peoplehub_expense", html); // LH-140 money events show on the same screen
+        Assert.Equal(HttpStatusCode.Forbidden, (await v.GetAsync("/Integration/Health")).StatusCode);
+        var health = await c.GetStringAsync("/Integration/Health");
+        Assert.Contains("Integration health", health);
     }
 }

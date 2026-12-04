@@ -166,4 +166,12 @@
   <data name="RecJournal" xml:space="preserve"><value>Journal id</value></data>
   <data name="ClosePeriod" xml:space="preserve"><value>Close period</value></data>
   <data name="PeriodClosed" xml:space="preserve"><value>Period closed:</value></data>
+  <data name="IntegrationHealth" xml:space="preserve"><value>Integration health</value></data>
+  <data name="HealthLastEvent" xml:space="preserve"><value>Last event received (UTC)</value></data>
+  <data name="HealthDeadLetters" xml:space="preserve"><value>Dead letters</value></data>
+  <data name="HealthEvents" xml:space="preserve"><value>Events received</value></data>
+  <data name="HealthByType" xml:space="preserve"><value>Events by type</value></data>
+  <data name="HealthAckLag" xml:space="preserve"><value>Ack lag (minutes)</value></data>
+  <data name="HealthNoEvents" xml:space="preserve"><value>No events received yet</value></data>
+  <data name="HealthRun" xml:space="preserve"><value>Payroll run</value></data>
 </root>
