@@ -54,6 +54,7 @@ Priority: PeopleHub closes first, LedgerHub runs in parallel.
 | S1 | LH-015 audit log | audit viewer screen /Audit added (Dec 4, tested, deploy pending): filter by action, admin only, viewer 403. Live check pending |
 | S5 | LH-051 e-invoice builder and signing | implemented and tested (Dec 4): deterministic JSON, golden file, local RSA signature verifies, 5-decimal rounding. EXPERIMENTAL: layout is our reading of the public ETA SDK and is not validated on ETA preprod (needs a registered taxpayer); real signing needs the taxpayer certificate token. Not Done |
 | S5 | LH-054 item coding GS1/EGS | implemented and tested (Dec 4): a line without a valid code blocks the build. No screen to enter codes yet. Not Done |
+| S4/S5 | UI slice 2: /Employees, /Payroll, /Payroll/Labour | implemented and tested (Dec 4, 101 tests): add employee, prepare run, approve (preparer blocked), post to ledger, labour cost table, viewer 403. Live check pending deploy. Leave, attendance, loans and integration admin screens still missing |
 
 ## Live evidence, Dec 3 13:44 (staging, commit with login page)
 - Sign-in page /Account/Login works; demo admin signs in (vault login, company 'demo').

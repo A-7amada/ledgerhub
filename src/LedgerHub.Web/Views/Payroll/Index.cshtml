@@ -1,0 +1,30 @@
+@model List<LedgerHub.Domain.Workforce.PayrollRun>
+@{ ViewData["Title"] = T["Payroll"].Value; var totals = (Dictionary<Guid, (int N, decimal Gross, decimal Net)>)ViewData["Totals"]!; }
+<h2>@T["Payroll"]</h2>
+<p class="text-muted">@T["PayrollExperimental"]</p>
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+<form method="post" asp-action="Prepare" class="row g-2 mb-3">
+    <div class="col-auto"><input name="year" type="number" class="form-control" placeholder="@T["Year"]" required /></div>
+    <div class="col-auto"><input name="month" type="number" min="1" max="12" class="form-control" placeholder="@T["Month"]" required /></div>
+    <div class="col-auto"><button class="btn btn-primary" type="submit">@T["PrepareRun"]</button></div>
+</form>
+<p><a href="/Payroll/Labour">@T["LabourCost"]</a></p>
+@if (Model.Count == 0) { <p class="text-muted">@T["NoRuns"]</p> }
+else
+{
+<table class="table table-sm">
+    <thead><tr><th>@T["Period"]</th><th>@T["Status"]</th><th class="text-end">@T["Employees"]</th><th class="text-end">@T["Gross"]</th><th class="text-end">@T["Net"]</th><th>@T["Ledger"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var r in Model)
+    {
+        var t = totals.TryGetValue(r.Id, out var x) ? x : (0, 0m, 0m);
+        <tr><td>@r.Year-@r.Month.ToString("00")</td><td>@r.Status</td><td class="text-end">@t.Item1</td><td class="text-end">@t.Item2.ToString("N2")</td><td class="text-end">@t.Item3.ToString("N2")</td>
+        <td>@(r.JournalId != null ? T["Posted"].Value : "-")</td>
+        <td>
+        @if (r.Status != "Approved") { <form method="post" asp-action="Approve" class="d-inline"><input type="hidden" name="id" value="@r.Id" /><button class="btn btn-sm btn-success">@T["Approve"]</button></form> }
+        else if (r.JournalId == null) { <form method="post" asp-action="Post" class="d-inline"><input type="hidden" name="id" value="@r.Id" /><button class="btn btn-sm btn-outline-primary">@T["PostToLedger"]</button></form> }
+        </td></tr>
+    }
+    </tbody>
+</table>
+}

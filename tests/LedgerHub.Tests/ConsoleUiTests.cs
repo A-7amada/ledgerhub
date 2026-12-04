@@ -95,4 +95,36 @@ public class ConsoleUiTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, r.StatusCode);
         Assert.Contains("permission.denied", await r.Content.ReadAsStringAsync());
     }
+
+    [Fact]
+    public async Task Employees_and_payroll_screens_prepare_approve_post_and_report()
+    {
+        Environment.SetEnvironmentVariable("LEDGERHUB_DATA_KEY", Convert.ToBase64String(new byte[32]));
+        await using (var db = _f.Factory.Create(_t))
+        {
+            var adminRole = await db.Roles.FirstAsync(r => r.Name == "Admin");
+            db.Users.Add(new AppUser { TenantId = _t, UserName = "boss", Email = "b@x.com", RoleId = adminRole.Id, PasswordHash = PasswordHasher.Hash("Boss-pass-1") });
+            await db.SaveChangesAsync();
+        }
+        var a = await Login("admin", "Right-pass-1");
+        Task<HttpResponseMessage> Post(HttpClient c, string url, params (string, string)[] kv) =>
+            c.PostAsync(url, new FormUrlEncodedContent(kv.ToDictionary(x => x.Item1, x => x.Item2)));
+        Assert.Equal(HttpStatusCode.OK, (await a.GetAsync("/Employees")).StatusCode);
+        await Post(a, "/Employees/Add", ("code", "E1"), ("nameEn", "Ahmed"), ("nameAr", "أحمد"), ("hire", "2026-01-01"), ("basic", "8000"));
+        Assert.Contains("E1", await a.GetStringAsync("/Employees"));
+        await Post(a, "/Payroll/Prepare", ("year", "2026"), ("month", "12"));
+        var page = await a.GetStringAsync("/Payroll");
+        Assert.Contains("2026-12", page); Assert.Contains("Draft", page);
+        // preparer cannot approve: the error is shown
+        var id = System.Text.RegularExpressions.Regex.Match(page, "name=\"id\" value=\"([0-9a-f-]{36})\"").Groups[1].Value;
+        var denied = await Post(a, "/Payroll/Approve", ("id", id)); // redirect is followed, so the message is on this response
+        Assert.Contains("cannot approve", System.Net.WebUtility.HtmlDecode(await denied.Content.ReadAsStringAsync()));
+        var b = await Login("boss", "Boss-pass-1");
+        await Post(b, "/Payroll/Approve", ("id", id));
+        await Post(b, "/Payroll/Post", ("id", id));
+        Assert.Contains("Posted", await b.GetStringAsync("/Payroll"));
+        Assert.Contains("2026-12", await b.GetStringAsync("/Payroll/Labour?year=2026"));
+        var v = await Login("viewer", "Viewer-pass-1");
+        Assert.Equal(HttpStatusCode.Forbidden, (await Post(v, "/Payroll/Prepare", ("year", "2027"), ("month", "1"))).StatusCode);
+    }
 }

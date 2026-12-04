@@ -50,4 +50,34 @@
 <data name="AuditUser" xml:space="preserve"><value>المستخدم</value></data>
 <data name="NoAuditEntries" xml:space="preserve"><value>لا توجد سجلات.</value></data>
 <data name="NavAudit" xml:space="preserve"><value>المراجعة</value></data>
+<data name="Employees" xml:space="preserve"><value>الموظفون</value></data>
+<data name="NoEmployees" xml:space="preserve"><value>لا يوجد موظفون بعد.</value></data>
+<data name="Code" xml:space="preserve"><value>الكود</value></data>
+<data name="NameEn" xml:space="preserve"><value>الاسم (إنجليزي)</value></data>
+<data name="NameAr" xml:space="preserve"><value>الاسم (عربي)</value></data>
+<data name="HireDate" xml:space="preserve"><value>تاريخ التعيين</value></data>
+<data name="BasicSalary" xml:space="preserve"><value>الأساسي</value></data>
+<data name="AddEmployee" xml:space="preserve"><value>إضافة موظف</value></data>
+<data name="Add" xml:space="preserve"><value>إضافة</value></data>
+<data name="Payroll" xml:space="preserve"><value>الرواتب</value></data>
+<data name="PayrollExperimental" xml:space="preserve"><value>معدلات الرواتب تجريبية وغير معتمدة قانونياً.</value></data>
+<data name="Year" xml:space="preserve"><value>السنة</value></data>
+<data name="Month" xml:space="preserve"><value>الشهر</value></data>
+<data name="PrepareRun" xml:space="preserve"><value>تجهيز مسير</value></data>
+<data name="LabourCost" xml:space="preserve"><value>تكلفة العمالة</value></data>
+<data name="NoRuns" xml:space="preserve"><value>لا توجد مسيرات.</value></data>
+<data name="Period" xml:space="preserve"><value>الفترة</value></data>
+<data name="Status" xml:space="preserve"><value>الحالة</value></data>
+<data name="Gross" xml:space="preserve"><value>الإجمالي</value></data>
+<data name="Net" xml:space="preserve"><value>الصافي</value></data>
+<data name="Ledger" xml:space="preserve"><value>الدفتر</value></data>
+<data name="Posted" xml:space="preserve"><value>مرحّل</value></data>
+<data name="PostToLedger" xml:space="preserve"><value>ترحيل إلى الدفتر</value></data>
+<data name="CostCentre" xml:space="preserve"><value>مركز التكلفة</value></data>
+<data name="Basic" xml:space="preserve"><value>الأساسي</value></data>
+<data name="Allowances" xml:space="preserve"><value>البدلات</value></data>
+<data name="Overtime" xml:space="preserve"><value>الإضافي</value></data>
+<data name="EmployerInsurance" xml:space="preserve"><value>تأمين صاحب العمل</value></data>
+<data name="NavEmployees" xml:space="preserve"><value>الموظفون</value></data>
+<data name="NavPayroll" xml:space="preserve"><value>الرواتب</value></data>
 </root>

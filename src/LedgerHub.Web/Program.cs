@@ -121,6 +121,19 @@ if (Environment.GetEnvironmentVariable("LEDGERHUB_SEED_QA_COMPANY") is { Length:
         var u = db.Users.FirstOrDefault(x => x.TenantId == tid && x.UserName == "viewer");
         if (u != null && u.RoleId != role.Id) { u.RoleId = role.Id; await db.SaveChangesAsync(); }
     }
+
+    // Optional second admin ("boss") so two-person checks (preparer cannot approve) can run live.
+    if (Environment.GetEnvironmentVariable("LEDGERHUB_SEED_QA_APPROVER_PASSWORD") is { Length: > 0 } qaBossPw)
+    {
+        var tid = plat.Tenants.First(t => t.ShortName == qaCo.ToLower()).Id;
+        using var db = f.Create(tid, asAppRole: false);
+        if (!db.Users.Any(x => x.TenantId == tid && x.UserName == "boss"))
+        {
+            var adminRole = db.Roles.First(r => r.TenantId == tid && r.Name == "Admin");
+            db.Users.Add(new LedgerHub.Domain.Identity.AppUser { TenantId = tid, UserName = "boss", Email = "boss@ledgerhub.invalid", RoleId = adminRole.Id, PasswordHash = LedgerHub.Infrastructure.Services.PasswordHasher.Hash(qaBossPw) });
+            await db.SaveChangesAsync();
+        }
+    }
 }
 
 app.UseStaticFiles();

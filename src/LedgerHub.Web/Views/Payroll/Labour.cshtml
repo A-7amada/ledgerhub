@@ -1,0 +1,13 @@
+@model List<LedgerHub.Infrastructure.Services.LabourCostRow>
+@{ ViewData["Title"] = T["LabourCost"].Value; }
+<h2>@T["LabourCost"]</h2>
+@if (Model.Count == 0) { <p class="text-muted">@T["NoRuns"]</p> }
+else
+{
+<table class="table table-sm">
+    <thead><tr><th>@T["Period"]</th><th>@T["CostCentre"]</th><th class="text-end">@T["Basic"]</th><th class="text-end">@T["Allowances"]</th><th class="text-end">@T["Overtime"]</th><th class="text-end">@T["EmployerInsurance"]</th><th class="text-end">@T["Total"]</th></tr></thead>
+    <tbody>
+    @foreach (var r in Model) { <tr><td>@r.Year-@r.Month.ToString("00")</td><td>@(r.CostCentreId?.ToString()[..8] ?? "-")</td><td class="text-end">@r.Basic.ToString("N2")</td><td class="text-end">@r.Allowances.ToString("N2")</td><td class="text-end">@r.Overtime.ToString("N2")</td><td class="text-end">@r.EmployerInsurance.ToString("N2")</td><td class="text-end">@r.Total.ToString("N2")</td></tr> }
+    </tbody>
+</table>
+}
