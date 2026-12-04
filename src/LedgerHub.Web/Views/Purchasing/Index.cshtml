@@ -1,0 +1,62 @@
+@{
+    ViewData["Title"] = T["Purchasing"].Value;
+    var requests = (List<LedgerHub.Domain.Ledger.PurchaseRequest>)ViewBag.Requests;
+    var orders = (List<LedgerHub.Domain.Ledger.PurchaseOrder>)ViewBag.Orders;
+    var suppliers = (List<LedgerHub.Domain.Master.Party>)ViewBag.Suppliers;
+    var items = (List<LedgerHub.Domain.Master.Item>)ViewBag.Items;
+    var whs = (List<LedgerHub.Domain.Inventory.Warehouse>)ViewBag.Warehouses;
+    var names = (Dictionary<Guid, string>)ViewBag.Names;
+}
+<h2>@T["Purchasing"]</h2>
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+@if (TempData["Ok"] is string ok) { <div class="alert alert-success">@T["Saved"] @ok</div> }
+<p class="text-muted">@T["PurchasingHint"] @(((decimal)ViewBag.Tolerance).ToString("0.##"))% / @(((decimal)ViewBag.MatchTolerance).ToString("N2")).</p>
+
+<h3>@T["PurchaseRequests"]</h3>
+@if (requests.Count == 0) { <p class="text-muted">@T["NoPurchaseRequests"]</p> }
+else
+{
+<table class="table table-sm">
+    <thead><tr><th>@T["Number"]</th><th>@T["Date"]</th><th class="text-end">@T["Total"]</th><th>@T["Status"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var r in requests)
+    {
+        <tr><td>@r.Number</td><td>@r.Date.ToString("yyyy-MM-dd")</td><td class="text-end">@r.Total.ToString("N2")</td><td>@r.Status</td>
+            <td class="d-flex gap-1">
+                @if (r.Status == "Draft") { <form method="post" asp-action="SubmitRequest"><input type="hidden" name="id" value="@r.Id" /><button class="btn btn-sm btn-outline-primary">@T["SubmitRequest"]</button></form> }
+                @if (r.Status == "PendingApproval") { <form method="post" asp-action="PostApprovedRequest"><input type="hidden" name="id" value="@r.Id" /><button class="btn btn-sm btn-outline-primary">@T["PostApproved"]</button></form> }
+                @if (r.Status == "Approved") { <form method="post" asp-action="MakeOrder" class="d-flex gap-1"><input type="hidden" name="id" value="@r.Id" /><select name="supplierId" class="form-select form-select-sm">@foreach (var s in suppliers) { <option value="@s.Id">@s.Code @s.Name</option> }</select><button class="btn btn-sm btn-primary">@T["MakePurchaseOrder"]</button></form> }
+            </td></tr>
+    }
+    </tbody>
+</table>
+}
+
+<h3>@T["PurchaseOrders"]</h3>
+@if (orders.Count == 0) { <p class="text-muted">@T["NoPurchaseOrders"]</p> }
+else
+{
+<table class="table table-sm">
+    <thead><tr><th>@T["Number"]</th><th>@T["Supplier"]</th><th>@T["Date"]</th><th class="text-end">@T["Total"]</th><th>@T["Status"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var o in orders)
+    {
+        <tr><td>@o.Number</td><td>@(names.TryGetValue(o.SupplierId, out var n) ? n : "")</td><td>@o.Date.ToString("yyyy-MM-dd")</td>
+            <td class="text-end">@o.Total.ToString("N2")</td><td>@o.Status</td>
+            <td><a class="btn btn-sm btn-outline-secondary" href="/Purchasing/Order/@o.Id">@T["OpenOrder"]</a></td></tr>
+    }
+    </tbody>
+</table>
+}
+
+<h3>@T["NewPurchaseRequest"]</h3>
+<form method="post" asp-action="CreateRequest" class="row g-2 mb-4">
+    <div class="col-auto"><input name="date" type="date" class="form-control" required /></div>
+    <div class="col-auto"><select name="itemId" class="form-select">@foreach (var it in items) { <option value="@it.Id">@it.Code</option> }</select></div>
+    <div class="col-auto"><select name="warehouseId" class="form-select">@foreach (var w in whs) { <option value="@w.Id">@w.Code</option> }</select></div>
+    <div class="col-auto"><input name="description" class="form-control" placeholder="@T["Description"]" /></div>
+    <div class="col-auto"><input name="qty" type="number" step="0.0001" value="1" class="form-control" placeholder="@T["Quantity"]" required /></div>
+    <div class="col-auto"><input name="unitPrice" type="number" step="0.01" value="0" class="form-control" placeholder="@T["UnitPrice"]" required /></div>
+    <div class="col-auto"><input name="taxPct" type="number" step="0.01" value="14" class="form-control" title="@T["TaxPct"]" /></div>
+    <div class="col-auto"><button class="btn btn-primary" type="submit">@T["CreateRequest"]</button></div>
+</form>

@@ -215,4 +215,28 @@
   <data name="DiscountPct" xml:space="preserve"><value>الخصم %</value></data>
   <data name="Limit" xml:space="preserve"><value>الحد</value></data>
   <data name="Saved" xml:space="preserve"><value>تم الحفظ</value></data>
+  <data name="NavPurchasing" xml:space="preserve"><value>المشتريات</value></data>
+  <data name="Purchasing" xml:space="preserve"><value>المشتريات: الطلبات وأوامر الشراء والاستلام والفواتير</value></data>
+  <data name="PurchasingHint" xml:space="preserve"><value>الاستلام محدود بنسبة السماح، والفاتورة تُطابَق بما وصل فعلاً. سماح الاستلام / سماح المطابقة:</value></data>
+  <data name="PurchaseRequests" xml:space="preserve"><value>طلبات الشراء</value></data>
+  <data name="PurchaseOrders" xml:space="preserve"><value>أوامر الشراء</value></data>
+  <data name="NewPurchaseRequest" xml:space="preserve"><value>طلب شراء جديد</value></data>
+  <data name="CreateRequest" xml:space="preserve"><value>إنشاء طلب</value></data>
+  <data name="SubmitRequest" xml:space="preserve"><value>إرسال للاعتماد</value></data>
+  <data name="MakePurchaseOrder" xml:space="preserve"><value>إنشاء أمر شراء</value></data>
+  <data name="NoPurchaseRequests" xml:space="preserve"><value>لا توجد طلبات شراء بعد</value></data>
+  <data name="NoPurchaseOrders" xml:space="preserve"><value>لا توجد أوامر شراء بعد</value></data>
+  <data name="PurchaseOrderDetail" xml:space="preserve"><value>أمر شراء</value></data>
+  <data name="ReceiveQty" xml:space="preserve"><value>المستلم الآن</value></data>
+  <data name="Received" xml:space="preserve"><value>المستلم</value></data>
+  <data name="Receipts" xml:space="preserve"><value>إذون الاستلام</value></data>
+  <data name="Bills" xml:space="preserve"><value>الفواتير</value></data>
+  <data name="Bill" xml:space="preserve"><value>فاتورة الاستلام</value></data>
+  <data name="PostBill" xml:space="preserve"><value>تسجيل الفاتورة</value></data>
+  <data name="Supplier" xml:space="preserve"><value>المورد</value></data>
+  <data name="SupplierInvoiceNo" xml:space="preserve"><value>رقم فاتورة المورد</value></data>
+  <data name="BilledNet" xml:space="preserve"><value>صافي الفاتورة (اختياري)</value></data>
+  <data name="MatchStatus" xml:space="preserve"><value>المطابقة</value></data>
+  <data name="Withholding" xml:space="preserve"><value>الخصم والإضافة %</value></data>
+  <data name="BackToPurchasing" xml:space="preserve"><value>عودة إلى المشتريات</value></data>
 </root>

@@ -215,4 +215,28 @@
   <data name="DiscountPct" xml:space="preserve"><value>Discount %</value></data>
   <data name="Limit" xml:space="preserve"><value>limit</value></data>
   <data name="Saved" xml:space="preserve"><value>Saved</value></data>
+  <data name="NavPurchasing" xml:space="preserve"><value>Purchasing</value></data>
+  <data name="Purchasing" xml:space="preserve"><value>Purchasing: requests, orders, receipts and bills</value></data>
+  <data name="PurchasingHint" xml:space="preserve"><value>A receipt is capped by the receipt tolerance and a bill is matched against what arrived. Receipt tolerance / match tolerance:</value></data>
+  <data name="PurchaseRequests" xml:space="preserve"><value>Purchase requests</value></data>
+  <data name="PurchaseOrders" xml:space="preserve"><value>Purchase orders</value></data>
+  <data name="NewPurchaseRequest" xml:space="preserve"><value>New purchase request</value></data>
+  <data name="CreateRequest" xml:space="preserve"><value>Create request</value></data>
+  <data name="SubmitRequest" xml:space="preserve"><value>Submit for approval</value></data>
+  <data name="MakePurchaseOrder" xml:space="preserve"><value>Make purchase order</value></data>
+  <data name="NoPurchaseRequests" xml:space="preserve"><value>No purchase requests yet</value></data>
+  <data name="NoPurchaseOrders" xml:space="preserve"><value>No purchase orders yet</value></data>
+  <data name="PurchaseOrderDetail" xml:space="preserve"><value>Purchase order</value></data>
+  <data name="ReceiveQty" xml:space="preserve"><value>Receive now</value></data>
+  <data name="Received" xml:space="preserve"><value>Received</value></data>
+  <data name="Receipts" xml:space="preserve"><value>Receipts</value></data>
+  <data name="Bills" xml:space="preserve"><value>Bills</value></data>
+  <data name="Bill" xml:space="preserve"><value>Bill the receipt</value></data>
+  <data name="PostBill" xml:space="preserve"><value>Post bill</value></data>
+  <data name="Supplier" xml:space="preserve"><value>Supplier</value></data>
+  <data name="SupplierInvoiceNo" xml:space="preserve"><value>Supplier invoice no.</value></data>
+  <data name="BilledNet" xml:space="preserve"><value>Billed net (optional)</value></data>
+  <data name="MatchStatus" xml:space="preserve"><value>Match</value></data>
+  <data name="Withholding" xml:space="preserve"><value>Withholding %</value></data>
+  <data name="BackToPurchasing" xml:space="preserve"><value>Back to purchasing</value></data>
 </root>
