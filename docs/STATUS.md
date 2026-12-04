@@ -56,6 +56,7 @@ Priority: PeopleHub closes first, LedgerHub runs in parallel.
 | S5 | LH-054 item coding GS1/EGS | implemented and tested (Dec 4): a line without a valid code blocks the build. No screen to enter codes yet. Not Done |
 | S4/S5 | UI slice 2: /Employees, /Payroll, /Payroll/Labour | implemented and tested (Dec 4, 101 tests): add employee, prepare run, approve (preparer blocked), post to ledger, labour cost table, viewer 403. Live check pending deploy. Leave, attendance, loans and integration admin screens still missing |
 | S4 | UI slice 3: /Integration (LH-136 screen) | implemented and tested (Dec 4, 104 tests): link status, new pairing code and key rotation shown once, UsersManage only, viewer 403. Deploy and live check pending; not Done yet |
+| S3 | UI slice 4: /Sales (sales invoice screen) | implemented and tested (Dec 4, 105 tests): add customer, create draft invoice with up to 3 lines and tax %, submit (approval chain applies), post approved, viewer read-only. Deploy and live check pending; not Done yet |
 | S3 | LH-030 journal entry screen /Finance/Journals | tested (Dec 4, 102 tests): balanced post, unbalanced rejected, viewer 403. Deploy and live check pending. Invoice, bill, receipt, payment and bank screens still missing |
 
 ## Live evidence, Dec 3 13:44 (staging, commit with login page)

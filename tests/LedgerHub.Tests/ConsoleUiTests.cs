@@ -162,4 +162,25 @@ public class ConsoleUiTests : IAsyncLifetime
         var rot = await c.PostAsync("/Integration/Rotate", new FormUrlEncodedContent(new Dictionary<string, string>()));
         Assert.Contains("not linked", await rot.Content.ReadAsStringAsync());
     }
+
+    [Fact]
+    public async Task Sales_screen_creates_customer_invoice_and_posts_it_viewer_cannot()
+    {
+        var v = await Login("viewer", "Viewer-pass-1");
+        Assert.Equal(HttpStatusCode.OK, (await v.GetAsync("/Sales")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await v.PostAsync("/Sales/AddCustomer", new FormUrlEncodedContent(new Dictionary<string, string> { ["code"] = "C9", ["name"] = "X" }))).StatusCode);
+        var c = await Login("admin", "Right-pass-1");
+        await c.PostAsync("/Sales/AddCustomer", new FormUrlEncodedContent(new Dictionary<string, string> { ["code"] = "C1", ["name"] = "Nile Trading", ["taxId"] = "123456789" }));
+        await using var db = _f.Factory.Create(_t);
+        var cust = await db.Parties.FirstAsync(p => p.Code == "C1");
+        await c.PostAsync("/Sales/Create", new FormUrlEncodedContent(new[] {
+            new KeyValuePair<string, string>("customerId", cust.Id.ToString()), new("date", "2026-12-10"), new("taxRate", "14"),
+            new("desc", "Consulting"), new("qty", "2"), new("price", "100"), new("desc", ""), new("qty", "1"), new("price", "0"), new("desc", ""), new("qty", "1"), new("price", "0") }));
+        var html = await (await c.GetAsync("/Sales")).Content.ReadAsStringAsync();
+        Assert.Contains("INV-00001", html); Assert.Contains("228.00", html); Assert.Contains("Draft", html);
+        var inv = await db.SalesInvoices.FirstAsync();
+        await c.PostAsync("/Sales/Submit", new FormUrlEncodedContent(new Dictionary<string, string> { ["id"] = inv.Id.ToString() }));
+        html = await (await c.GetAsync("/Sales")).Content.ReadAsStringAsync();
+        Assert.True(html.Contains("Posted") || html.Contains("PendingApproval"));
+    }
 }

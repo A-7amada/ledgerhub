@@ -87,6 +87,30 @@
 <data name="NoJournals" xml:space="preserve"><value>لا توجد قيود بعد.</value></data>
 <data name="Date" xml:space="preserve"><value>التاريخ</value></data>
 <data name="NavJournals" xml:space="preserve"><value>القيود</value></data>
-<data name="IntegrationTitle" xml:space="preserve"><value>التكامل</value></data>\n<data name="IntegrationLinked" xml:space="preserve"><value>مرتبط بـ PeopleHub</value></data>\n<data name="IntegrationLastEvent" xml:space="preserve"><value>آخر حدث (UTC)</value></data>\n<data name="IntegrationEvents" xml:space="preserve"><value>الأحداث المستلمة</value></data>\n<data name="IntegrationCodeOnce" xml:space="preserve"><value>رمز الربط (يظهر مرة واحدة):</value></data>\n<data name="IntegrationRotatedOnce" xml:space="preserve"><value>بيانات اعتماد جديدة (تظهر مرة واحدة، والقديمة توقفت):</value></data>\n<data name="IntegrationNewCode" xml:space="preserve"><value>رمز ربط جديد</value></data>\n<data name="IntegrationRotate" xml:space="preserve"><value>تدوير المفتاح</value></data>\n<data name="NavIntegration" xml:space="preserve"><value>التكامل</value></data>\n<data name="Yes" xml:space="preserve"><value>نعم</value></data>
+<data name="IntegrationTitle" xml:space="preserve"><value>التكامل</value></data>
+<data name="IntegrationLinked" xml:space="preserve"><value>مرتبط بـ PeopleHub</value></data>
+<data name="IntegrationLastEvent" xml:space="preserve"><value>آخر حدث (UTC)</value></data>
+<data name="IntegrationEvents" xml:space="preserve"><value>الأحداث المستلمة</value></data>
+<data name="IntegrationCodeOnce" xml:space="preserve"><value>رمز الربط (يظهر مرة واحدة):</value></data>
+<data name="IntegrationRotatedOnce" xml:space="preserve"><value>بيانات اعتماد جديدة (تظهر مرة واحدة، والقديمة توقفت):</value></data>
+<data name="IntegrationNewCode" xml:space="preserve"><value>رمز ربط جديد</value></data>
+<data name="IntegrationRotate" xml:space="preserve"><value>تدوير المفتاح</value></data>
+<data name="NavIntegration" xml:space="preserve"><value>التكامل</value></data>
+<data name="Yes" xml:space="preserve"><value>نعم</value></data>
 <data name="No" xml:space="preserve"><value>لا</value></data>
+<data name="SalesInvoices" xml:space="preserve"><value>فواتير المبيعات</value></data>
+<data name="NoInvoices" xml:space="preserve"><value>لا توجد فواتير بعد.</value></data>
+<data name="Number" xml:space="preserve"><value>الرقم</value></data>
+<data name="Customer" xml:space="preserve"><value>العميل</value></data>
+<data name="Tax" xml:space="preserve"><value>الضريبة</value></data>
+<data name="Submit" xml:space="preserve"><value>إرسال</value></data>
+<data name="PostApproved" xml:space="preserve"><value>ترحيل المعتمد</value></data>
+<data name="NewInvoice" xml:space="preserve"><value>فاتورة جديدة</value></data>
+<data name="TaxPct" xml:space="preserve"><value>نسبة الضريبة</value></data>
+<data name="Quantity" xml:space="preserve"><value>الكمية</value></data>
+<data name="UnitPrice" xml:space="preserve"><value>سعر الوحدة</value></data>
+<data name="CreateDraft" xml:space="preserve"><value>إنشاء مسودة</value></data>
+<data name="AddCustomer" xml:space="preserve"><value>إضافة عميل</value></data>
+<data name="TaxId" xml:space="preserve"><value>الرقم الضريبي</value></data>
+<data name="NavSales" xml:space="preserve"><value>المبيعات</value></data>
 </root>

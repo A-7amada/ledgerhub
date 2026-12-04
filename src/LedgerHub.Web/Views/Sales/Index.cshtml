@@ -1,0 +1,44 @@
+@model List<LedgerHub.Domain.Ledger.SalesInvoice>
+@{ ViewData["Title"] = T["SalesInvoices"].Value; var names = (Dictionary<Guid, string>)ViewBag.Names; var customers = (List<LedgerHub.Domain.Master.Party>)ViewBag.Customers; }
+<h2>@T["SalesInvoices"]</h2>
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+@if (Model.Count == 0) { <p class="text-muted">@T["NoInvoices"]</p> }
+else
+{
+<table class="table table-sm">
+    <thead><tr><th>@T["Number"]</th><th>@T["Customer"]</th><th>@T["Date"]</th><th class="text-end">@T["Net"]</th><th class="text-end">@T["Tax"]</th><th class="text-end">@T["Total"]</th><th>@T["Status"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var i in Model)
+    {
+        <tr><td>@i.Number</td><td>@(names.TryGetValue(i.CustomerId, out var n) ? n : "")</td><td>@i.Date.ToString("yyyy-MM-dd")</td>
+            <td class="text-end">@i.Net.ToString("N2")</td><td class="text-end">@i.Tax.ToString("N2")</td><td class="text-end">@i.Total.ToString("N2")</td><td>@i.Status</td>
+            <td>
+            @if (i.Status == "Draft") { <form method="post" asp-action="Submit"><input type="hidden" name="id" value="@i.Id" /><button class="btn btn-sm btn-primary">@T["Submit"]</button></form> }
+            @if (i.Status == "PendingApproval") { <form method="post" asp-action="PostApproved"><input type="hidden" name="id" value="@i.Id" /><button class="btn btn-sm btn-outline-primary">@T["PostApproved"]</button></form> }
+            </td></tr>
+    }
+    </tbody>
+</table>
+}
+<h3>@T["NewInvoice"]</h3>
+<form method="post" asp-action="Create" class="row g-2 mb-4">
+    <div class="col-auto"><select name="customerId" class="form-select" required>@foreach (var c in customers) { <option value="@c.Id">@c.Code @c.Name</option> }</select></div>
+    <div class="col-auto"><input name="date" type="date" class="form-control" required /></div>
+    <div class="col-auto"><input name="taxRate" type="number" step="0.01" value="14" class="form-control" title="@T["TaxPct"]" /></div>
+    @for (var k = 0; k < 3; k++)
+    {
+        <div class="w-100"></div>
+        <div class="col-auto"><input name="desc" class="form-control" placeholder="@T["Description"]" /></div>
+        <div class="col-auto"><input name="qty" type="number" step="0.01" value="1" class="form-control" placeholder="@T["Quantity"]" /></div>
+        <div class="col-auto"><input name="price" type="number" step="0.01" value="0" class="form-control" placeholder="@T["UnitPrice"]" /></div>
+    }
+    <div class="w-100"></div>
+    <div class="col-auto"><button class="btn btn-primary" type="submit">@T["CreateDraft"]</button></div>
+</form>
+<h3>@T["AddCustomer"]</h3>
+<form method="post" asp-action="AddCustomer" class="row g-2">
+    <div class="col-auto"><input name="code" class="form-control" placeholder="@T["Code"]" required /></div>
+    <div class="col-auto"><input name="name" class="form-control" placeholder="@T["Name"]" required /></div>
+    <div class="col-auto"><input name="taxId" class="form-control" placeholder="@T["TaxId"]" /></div>
+    <div class="col-auto"><button class="btn btn-primary" type="submit">@T["Add"]</button></div>
+</form>

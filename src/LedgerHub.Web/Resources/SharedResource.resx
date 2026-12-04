@@ -87,6 +87,30 @@
 <data name="NoJournals" xml:space="preserve"><value>No journals yet.</value></data>
 <data name="Date" xml:space="preserve"><value>Date</value></data>
 <data name="NavJournals" xml:space="preserve"><value>Journals</value></data>
-<data name="IntegrationTitle" xml:space="preserve"><value>Integration</value></data>\n<data name="IntegrationLinked" xml:space="preserve"><value>Linked to PeopleHub</value></data>\n<data name="IntegrationLastEvent" xml:space="preserve"><value>Last event (UTC)</value></data>\n<data name="IntegrationEvents" xml:space="preserve"><value>Events received</value></data>\n<data name="IntegrationCodeOnce" xml:space="preserve"><value>Pairing code (shown once):</value></data>\n<data name="IntegrationRotatedOnce" xml:space="preserve"><value>New credentials (shown once, the old ones stopped working):</value></data>\n<data name="IntegrationNewCode" xml:space="preserve"><value>New pairing code</value></data>\n<data name="IntegrationRotate" xml:space="preserve"><value>Rotate key</value></data>\n<data name="NavIntegration" xml:space="preserve"><value>Integration</value></data>\n<data name="Yes" xml:space="preserve"><value>Yes</value></data>
+<data name="IntegrationTitle" xml:space="preserve"><value>Integration</value></data>
+<data name="IntegrationLinked" xml:space="preserve"><value>Linked to PeopleHub</value></data>
+<data name="IntegrationLastEvent" xml:space="preserve"><value>Last event (UTC)</value></data>
+<data name="IntegrationEvents" xml:space="preserve"><value>Events received</value></data>
+<data name="IntegrationCodeOnce" xml:space="preserve"><value>Pairing code (shown once):</value></data>
+<data name="IntegrationRotatedOnce" xml:space="preserve"><value>New credentials (shown once, the old ones stopped working):</value></data>
+<data name="IntegrationNewCode" xml:space="preserve"><value>New pairing code</value></data>
+<data name="IntegrationRotate" xml:space="preserve"><value>Rotate key</value></data>
+<data name="NavIntegration" xml:space="preserve"><value>Integration</value></data>
+<data name="Yes" xml:space="preserve"><value>Yes</value></data>
 <data name="No" xml:space="preserve"><value>No</value></data>
+<data name="SalesInvoices" xml:space="preserve"><value>Sales invoices</value></data>
+<data name="NoInvoices" xml:space="preserve"><value>No invoices yet.</value></data>
+<data name="Number" xml:space="preserve"><value>Number</value></data>
+<data name="Customer" xml:space="preserve"><value>Customer</value></data>
+<data name="Tax" xml:space="preserve"><value>Tax</value></data>
+<data name="Submit" xml:space="preserve"><value>Submit</value></data>
+<data name="PostApproved" xml:space="preserve"><value>Post approved</value></data>
+<data name="NewInvoice" xml:space="preserve"><value>New invoice</value></data>
+<data name="TaxPct" xml:space="preserve"><value>Tax %</value></data>
+<data name="Quantity" xml:space="preserve"><value>Quantity</value></data>
+<data name="UnitPrice" xml:space="preserve"><value>Unit price</value></data>
+<data name="CreateDraft" xml:space="preserve"><value>Create draft</value></data>
+<data name="AddCustomer" xml:space="preserve"><value>Add customer</value></data>
+<data name="TaxId" xml:space="preserve"><value>Tax ID</value></data>
+<data name="NavSales" xml:space="preserve"><value>Sales</value></data>
 </root>
