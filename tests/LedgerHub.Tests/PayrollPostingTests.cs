@@ -86,4 +86,20 @@ public class PayrollPostingTests
         Assert.Equal(a, onlyA[0].CostCentreId);
         Assert.Empty(await new LabourCostService(f.Factory, t).ReportAsync(2027, 1, 2027, 3));
     }
+
+    [Fact]
+    public async Task Upgrade_adds_missing_accounts_per_company_even_when_another_company_has_them()
+    {
+        await using var f = new S4Fixture();
+        var (a, _, _) = await f.Company("alpha"); var (b, _, _) = await f.Company("beta");
+        await using (var db = f.Factory.Create(b, asAppRole: false))
+        {
+            db.Accounts.RemoveRange(db.Accounts.Where(x => x.TenantId == b && x.Code == "2110"));
+            await db.SaveChangesAsync();
+        }
+        await new PlatformService(f.Factory).UpgradeCompanyAsync(b);
+        await using var chk = f.Factory.Create(b, asAppRole: false);
+        Assert.Equal(1, await chk.Accounts.CountAsync(x => x.TenantId == b && x.Code == "2110"));
+        Assert.Equal(1, await chk.Accounts.CountAsync(x => x.TenantId == a && x.Code == "2110"));
+    }
 }

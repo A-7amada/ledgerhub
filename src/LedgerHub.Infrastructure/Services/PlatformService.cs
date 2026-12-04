@@ -115,7 +115,7 @@ public class PlatformService
     public async Task UpgradeCompanyAsync(Guid tenantId)
     {
         await using var db = _f.Create(tenantId, asAppRole: false);
-        var accounts = await db.Accounts.ToListAsync();
+        var accounts = await db.Accounts.Where(a => a.TenantId == tenantId).ToListAsync();
         var groups = new Dictionary<char, Guid>();
         foreach (var g in GroupTemplate)
         {
@@ -127,14 +127,14 @@ public class PlatformService
             db.Accounts.Add(new Account { TenantId = tenantId, Code = a.Code, NameAr = a.Ar, NameEn = a.En, Type = a.Type, ParentId = groups[a.Code[0]] });
         foreach (var a in accounts.Where(a => a.ParentId == null && a.IsPosting && a.Code.Length > 1 && groups.ContainsKey(a.Code[0])))
             a.ParentId = groups[a.Code[0]];
-        var admin = await db.Roles.FirstOrDefaultAsync(r => r.Name == "Admin");
+        var admin = await db.Roles.FirstOrDefaultAsync(r => r.TenantId == tenantId && r.Name == "Admin");
         if (admin != null)
         {
-            var have = await db.RolePermissions.Where(p => p.RoleId == admin.Id).Select(p => p.Permission).ToListAsync();
+            var have = await db.RolePermissions.Where(p => p.TenantId == tenantId && p.RoleId == admin.Id).Select(p => p.Permission).ToListAsync();
             foreach (var p in Permissions.All.Where(p => !have.Contains(p)))
                 db.RolePermissions.Add(new RolePermission { TenantId = tenantId, RoleId = admin.Id, Permission = p });
         }
-        foreach (var kv in ApprovalDefaults.Where(kv => !db.TenantSettings.Any(s => s.Key == kv.Key)))
+        foreach (var kv in ApprovalDefaults.Where(kv => !db.TenantSettings.Any(s => s.TenantId == tenantId && s.Key == kv.Key)))
             db.TenantSettings.Add(new TenantSetting { TenantId = tenantId, Key = kv.Key, Value = kv.Value });
         await db.SaveChangesAsync();
     }
