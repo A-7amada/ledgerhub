@@ -26,4 +26,15 @@
         </tr>
     }
 </table>
+@if (ViewBag.Money is List<LedgerHub.Infrastructure.Services.MoneyEventRow> money && money.Count > 0)
+{
+    <h3>@T["RecMoneyEvents"]</h3>
+    <table class="table table-sm">
+        <tr><th>@T["RecSource"]</th><th>@T["RecDescription"]</th><th>@T["RecAmount"]</th><th>@T["RecJournal"]</th><th>@T["RecAckedUtc"]</th></tr>
+        @foreach (var m in money)
+        {
+            <tr><td>@m.SourceType</td><td>@m.Description</td><td>@m.Amount.ToString("N2")</td><td>@m.JournalId</td><td>@m.PostedUtc.ToString("u")</td></tr>
+        }
+    </table>
+}
 <a href="/Integration">@T["IntegrationTitle"]</a>

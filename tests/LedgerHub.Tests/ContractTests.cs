@@ -72,7 +72,7 @@ public class ContractTests
         var (t, _, _) = await f.Company("contract");
         var svc = new LedgerHub.Infrastructure.Services.IntegrationService(f.Factory, f.Crypto);
         var handler = svc.ProcessHandler(t);
-        foreach (var name in new[] { "costcentre.upsert", "employee.upsert", "employee.terminate", "payroll.posted" })
+        foreach (var name in c.RootElement.GetProperty("events").EnumerateObject().Select(e => e.Name))
         {
             var ex = c.RootElement.GetProperty("events").GetProperty(name).GetProperty("example").GetRawText();
             await using var db = f.Factory.Create(t);

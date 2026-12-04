@@ -159,4 +159,9 @@
   <data name="RecMismatch" xml:space="preserve"><value>mismatch</value></data>
   <data name="RecNoAck" xml:space="preserve"><value>no ack</value></data>
   <data name="RecAckedUtc" xml:space="preserve"><value>Acked (UTC)</value></data>
+  <data name="RecMoneyEvents" xml:space="preserve"><value>Money events from PeopleHub</value></data>
+  <data name="RecSource" xml:space="preserve"><value>Event</value></data>
+  <data name="RecDescription" xml:space="preserve"><value>Journal</value></data>
+  <data name="RecAmount" xml:space="preserve"><value>Amount</value></data>
+  <data name="RecJournal" xml:space="preserve"><value>Journal id</value></data>
 </root>

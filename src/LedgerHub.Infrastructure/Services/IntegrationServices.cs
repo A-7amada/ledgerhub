@@ -173,6 +173,13 @@ public class IntegrationService
                 await new PayrollEventPoster(_f, tenantId).PostAsync(data, ev.EventId);
                 return;
             }
+            case "advance.approved":
+            case "loan.approved":
+            case "expense.approved":
+            {
+                await new EmployeeMoneyEventPoster(_f, tenantId).PostAsync(ev.Type, data);
+                return;
+            }
             default: throw new InvalidOperationException($"Unknown event type '{ev.Type}'.");
         }
         await db.SaveChangesAsync();
@@ -251,6 +258,10 @@ public class PayrollEventPoster : TenantService
 public class PayrollMappingService : TenantService
 {
     public const string Prefix = "payroll.map.";
+
+    /// <summary>Payroll components plus the money-event components (LH-140), so one screen and one set of settings cover both.</summary>
+    public static Dictionary<string, (string Account, bool Debit)> AllComponents() =>
+        PayrollEventPoster.Components.Concat(EmployeeMoneyEventPoster.ExtraComponents).ToDictionary(x => x.Key, x => x.Value);
     public PayrollMappingService(TenantDbFactory f, Guid t, Guid? u = null) : base(f, t, u) { }
 
     /// <summary>Seeds the default mapping for components that have none. Safe to call repeatedly.</summary>
@@ -258,7 +269,7 @@ public class PayrollMappingService : TenantService
     {
         await using var db = Db();
         var have = (await db.TenantSettings.Where(x => x.Key.StartsWith(Prefix)).Select(x => x.Key).ToListAsync()).ToHashSet();
-        foreach (var (comp, def) in PayrollEventPoster.Components.Where(c => !have.Contains(Prefix + c.Key)))
+        foreach (var (comp, def) in AllComponents().Where(c => !have.Contains(Prefix + c.Key)))
             db.TenantSettings.Add(new Domain.Finance.TenantSetting { TenantId = TenantId, Key = Prefix + comp, Value = def.Account });
         await db.SaveChangesAsync();
     }
@@ -267,12 +278,12 @@ public class PayrollMappingService : TenantService
     {
         await using var db = Db();
         var set = await db.TenantSettings.AsNoTracking().Where(x => x.Key.StartsWith(Prefix)).ToDictionaryAsync(x => x.Key.Substring(Prefix.Length), x => x.Value);
-        return PayrollEventPoster.Components.ToDictionary(c => c.Key, c => set.TryGetValue(c.Key, out var v) ? v : c.Value.Account);
+        return AllComponents().ToDictionary(c => c.Key, c => set.TryGetValue(c.Key, out var v) ? v : c.Value.Account);
     }
 
     public async Task SetAsync(string component, string accountCode)
     {
-        if (!PayrollEventPoster.Components.ContainsKey(component)) throw new DomainRuleException($"Payroll component '{component}' is not mapped.");
+        if (!AllComponents().ContainsKey(component)) throw new DomainRuleException($"Payroll component '{component}' is not mapped.");
         await using var db = Db();
         var acc = await db.Accounts.AsNoTracking().FirstOrDefaultAsync(a => a.Code == accountCode);
         if (acc == null || !acc.IsPosting || !acc.IsActive) throw new DomainRuleException($"Account '{accountCode}' is not an active posting account.");
@@ -295,6 +306,19 @@ public class PayrollReconciliationService : TenantService
     public const decimal Tolerance = 0.005m;
     public PayrollReconciliationService(TenantDbFactory f, Guid t, Guid? u = null) : base(f, t, u) { }
 
+    /// <summary>LH-140: the approved advances, loans and expense claims PeopleHub has posted here.</summary>
+    public async Task<List<MoneyEventRow>> MoneyEventsAsync(int limit = 50)
+    {
+        await using var db = Db();
+        var journals = await db.Journals.AsNoTracking()
+            .Where(j => j.SourceType != null && j.SourceType.StartsWith("peoplehub_") && j.SourceType != "peoplehub_payroll")
+            .OrderByDescending(j => j.PostedUtc).Take(limit).ToListAsync();
+        var ids = journals.Select(j => j.Id).ToList();
+        var sums = await db.JournalLines.AsNoTracking().Where(l => ids.Contains(l.JournalId))
+            .GroupBy(l => l.JournalId).Select(g => new { g.Key, Amount = g.Sum(x => x.Debit) }).ToDictionaryAsync(x => x.Key, x => x.Amount);
+        return journals.Select(j => new MoneyEventRow(j.SourceType!, j.Description, sums.TryGetValue(j.Id, out var a) ? a : 0m, j.Id, j.PostedUtc)).ToList();
+    }
+
     public async Task<List<PayrollAckDto>> AcksAsync(DateTime? afterUtc = null, int limit = 500)
     {
         await using var db = Db();
@@ -304,5 +328,52 @@ public class PayrollReconciliationService : TenantService
         return rows.Select(r => new PayrollAckDto(r.RunId, r.CalcVersion, r.Period, r.EventId, r.JournalId, r.NetPayable, r.PeopleHubTotal, r.TotalDebit,
             string.IsNullOrEmpty(r.EventId) ? "unknown" : (Math.Abs(r.PeopleHubTotal - r.TotalDebit) <= Tolerance ? "green" : "red"),
             r.Superseded, r.PostedUtc)).ToList();
+    }
+}
+
+/// <summary>LH-140: an approved advance, loan or expense claim from PeopleHub posts one journal, using the same account mapping as payroll.</summary>
+public record MoneyEventRow(string SourceType, string Description, decimal Amount, Guid JournalId, DateTime PostedUtc);
+
+public class EmployeeMoneyEventPoster : TenantService
+{
+    /// <summary>Money-event only components: where the money left the bank, and the expense side of a claim.</summary>
+    public static readonly Dictionary<string, (string Account, bool Debit)> ExtraComponents = new()
+    {
+        ["settlement"] = ("1010", false), ["expense"] = ("5000", true), ["expensePayable"] = ("2100", false),
+    };
+
+    public EmployeeMoneyEventPoster(TenantDbFactory f, Guid t) : base(f, t) { }
+
+    public async Task PostAsync(string type, System.Text.Json.JsonElement data)
+    {
+        var (debitComp, creditComp, idField, label, source) = type switch
+        {
+            "advance.approved" => ("advances", "settlement", "advanceId", "advance", "peoplehub_advance"),
+            "loan.approved" => ("loans", "settlement", "loanId", "loan", "peoplehub_loan"),
+            "expense.approved" => ("expense", "expensePayable", "claimId", "expense claim", "peoplehub_expense"),
+            _ => throw new DomainRuleException($"Event type '{type}' does not post a money journal."),
+        };
+        var externalId = data.GetProperty(idField).GetString()!;
+        var amount = Money.Round(data.GetProperty("amount").GetDecimal());
+        if (amount <= 0) throw new DomainRuleException($"{label} '{externalId}' has a non-positive amount.");
+        var date = data.TryGetProperty("approvedOn", out var d) && d.GetString() is { } s && DateOnly.TryParseExact(s, "yyyy-MM-dd", out var parsed)
+            ? parsed : DateOnly.FromDateTime(DateTime.UtcNow);
+        var description = $"PeopleHub {label} {externalId} approved";
+        await using var db = Db();
+        // A second delivery of the same approval (new event id, same business id) must not post twice.
+        if (await db.Journals.AnyAsync(j => j.SourceType == source && j.Description == description)) return;
+        var map = await db.TenantSettings.AsNoTracking().Where(x => x.Key.StartsWith(PayrollMappingService.Prefix))
+            .ToDictionaryAsync(x => x.Key.Substring(PayrollMappingService.Prefix.Length), x => x.Value);
+        var codes = (await db.Accounts.AsNoTracking().Select(a => a.Code).ToListAsync()).ToHashSet();
+        string Acct(string comp) => map.TryGetValue(comp, out var m) ? m
+            : PayrollEventPoster.Components.TryGetValue(comp, out var c) ? c.Account : ExtraComponents[comp].Account;
+        var debit = Acct(debitComp); var credit = Acct(creditComp);
+        if (!codes.Contains(debit)) throw new DomainRuleException($"Money event component '{debitComp}' is mapped to account '{debit}', which does not exist in this company's chart.");
+        if (!codes.Contains(credit)) throw new DomainRuleException($"Money event component '{creditComp}' is mapped to account '{credit}', which does not exist in this company's chart.");
+        Guid? cc = null;
+        if (data.TryGetProperty("costCentreCode", out var c3) && c3.GetString() is { } ccCode)
+            cc = (await db.CostCentres.AsNoTracking().FirstOrDefaultAsync(x => x.Code == ccCode))?.Id;
+        await new LedgerService(F, TenantId).PostAsync(date, description,
+            new[] { new PostingLine(debit, amount, 0, cc), new PostingLine(credit, 0, amount) }, source, null);
     }
 }

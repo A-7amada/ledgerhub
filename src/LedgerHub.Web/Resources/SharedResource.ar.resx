@@ -159,4 +159,9 @@
   <data name="RecMismatch" xml:space="preserve"><value>غير مطابق</value></data>
   <data name="RecNoAck" xml:space="preserve"><value>لا يوجد إقرار</value></data>
   <data name="RecAckedUtc" xml:space="preserve"><value>وقت الإقرار (UTC)</value></data>
+  <data name="RecMoneyEvents" xml:space="preserve"><value>حركات مالية من PeopleHub</value></data>
+  <data name="RecSource" xml:space="preserve"><value>الحدث</value></data>
+  <data name="RecDescription" xml:space="preserve"><value>القيد</value></data>
+  <data name="RecAmount" xml:space="preserve"><value>المبلغ</value></data>
+  <data name="RecJournal" xml:space="preserve"><value>رقم القيد</value></data>
 </root>

@@ -9,3 +9,6 @@ Rules:
 
 ## v1.1 (S10)
 Adds `payroll.posted` (LH-137). Backward compatible: v1 events are unchanged. The handler ignores unknown extra fields, so PeopleHub can add fields without a new version.
+
+## v1.2 (S10, LH-140)
+Adds `advance.approved`, `loan.approved` and `expense.approved`. Backward compatible: nothing in v1.1 changed. Each carries a business id (`advanceId`, `loanId`, `claimId`), the employee's external id, the amount and the currency, with `approvedOn`, `category` and `costCentreCode` optional. PeopleHub's copy of this file must be refreshed to v1.2 before it sends these types.

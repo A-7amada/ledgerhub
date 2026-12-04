@@ -286,9 +286,12 @@ public class ConsoleUiTests : IAsyncLifetime
         }
         await Post("run-ok", "ev-ok", ("basic", 1000m), ("netPayable", 1000m));
         await Post("run-bad", "ev-bad", ("basic", 100.004m), ("allowances", 100.004m), ("overtime", 100.004m), ("netPayable", 300.004m));
+        using (var d = System.Text.Json.JsonDocument.Parse("{\"claimId\":\"EXP-SCREEN\",\"employeeExternalId\":\"ph-1\",\"amount\":75,\"currency\":\"EGP\"}"))
+            await new EmployeeMoneyEventPoster(_f.Factory, _t).PostAsync("expense.approved", d.RootElement.Clone());
         var c = await Login("admin", "Right-pass-1");
         var html = await c.GetStringAsync("/Integration/Reconciliation");
         Assert.Contains("run-ok", html); Assert.Contains("run-bad", html);
         Assert.Contains("bg-success", html); Assert.Contains("bg-danger", html);
+        Assert.Contains("peoplehub_expense", html); // LH-140 money events show on the same screen
     }
 }

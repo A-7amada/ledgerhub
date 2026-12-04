@@ -3,7 +3,7 @@
 1. A LedgerHub admin creates a one-time pairing code (valid 24 hours). The service stores only its hash.
 2. PeopleHub calls `POST /api/v1/pair` with `{ "code": "...", "companyId": "..." }` and receives `keyId`, `apiKey` and `signingSecret` once. Only hashes and an encrypted secret are stored.
 3. PeopleHub sends events to `POST /api/v1/webhooks` with headers `X-LedgerHub-Key-Id`, `X-LedgerHub-Key` and `X-LedgerHub-Signature` (hex HMAC-SHA256 of the raw body with the signing secret). Body: `{ "id": "unique-event-id", "type": "...", "data": { ... } }`.
-4. Event types: `employee.upsert`, `employee.terminate`, `costcentre.upsert`, `payroll.posted` (contract v1.1 in `docs/contracts/v1/events.json`). Unknown types fail, retry with backoff, then go to the dead-letter list.
+4. Event types: `employee.upsert`, `employee.terminate`, `costcentre.upsert`, `payroll.posted`, `advance.approved`, `loan.approved`, `expense.approved` (contract v1.2 in `docs/contracts/v1/events.json`). Unknown types fail, retry with backoff, then go to the dead-letter list.
 5. Duplicate event ids are ignored (HTTP 200 with `duplicate: true`). Bad key or signature gives 401.
 6. Cost centres created here are written to a signed outbox for PeopleHub to pull. The pull endpoint is not built yet.
 7. Rotating the key makes the old key and secret stop working immediately.
@@ -24,3 +24,13 @@ PeopleHub pulls acks with the same credentials it sends events with:
 `after` is optional and exclusive on the ack time. A caller whose key is not an active link gets 401. Each row: `runId`, `calcVersion`, `period`, `eventId`, `journalId`, `netPayable`, `peopleHubTotal`, `postedTotal`, `status`, `superseded`, `ackedUtc`. `status` is `green` when the two totals agree within half a cent, `red` when they do not, and `unknown` for rows posted before acks existed.
 
 `/Integration/Reconciliation` shows the same rows in the UI (opening it needs `users.manage`, like the rest of the integration admin).
+
+## Money events (LH-140)
+
+`advance.approved`, `loan.approved` and `expense.approved` each post one journal on the date in `approvedOn` (today when it is missing):
+
+- advance: debit `advances` (default 1300 Employee loans), credit `settlement` (default 1010 Bank)
+- loan: debit `loans` (default 1300), credit `settlement` (default 1010)
+- expense claim: debit `expense` (default 5000), credit `expensePayable` (default 2100)
+
+These three components appear on `/Integration/Mapping` next to the payroll components and are stored the same way (`payroll.map.<component>`). A mapped account that is missing from the chart blocks the posting with a message naming the component and the account. A second delivery of the same approval (a new event id with the same business id) does not post twice: the journal description carries the business id and is checked first. The journals appear on `/Integration/Reconciliation` under "Money events from PeopleHub".

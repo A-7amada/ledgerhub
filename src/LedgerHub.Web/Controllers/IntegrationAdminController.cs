@@ -49,7 +49,11 @@ public class IntegrationController : Controller
 
     /// <summary>LH-139: every payroll run with what PeopleHub declared next to what was posted here.</summary>
     public async Task<IActionResult> Reconciliation()
-        => View(await new PayrollReconciliationService(_f, _c.TenantId!.Value, _c.UserId).AcksAsync());
+    {
+        var svc = new PayrollReconciliationService(_f, _c.TenantId!.Value, _c.UserId);
+        ViewBag.Money = await svc.MoneyEventsAsync();
+        return View(await svc.AcksAsync());
+    }
 
     [HttpPost, RequirePermission(Permissions.SettingsManage)]
     public async Task<IActionResult> SetMapping(string component, string account)
