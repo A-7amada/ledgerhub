@@ -84,6 +84,12 @@ public class AppDbContext : DbContext
     public DbSet<PairingCode> PairingCodes => Set<PairingCode>();
     public DbSet<WebhookEvent> WebhookEvents => Set<WebhookEvent>();
     public DbSet<PayrollPosting> PayrollPostings => Set<PayrollPosting>();
+    public DbSet<PurchaseRequest> PurchaseRequests => Set<PurchaseRequest>();
+    public DbSet<PurchaseRequestLine> PurchaseRequestLines => Set<PurchaseRequestLine>();
+    public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
+    public DbSet<PurchaseOrderLine> PurchaseOrderLines => Set<PurchaseOrderLine>();
+    public DbSet<GoodsReceipt> GoodsReceipts => Set<GoodsReceipt>();
+    public DbSet<GoodsReceiptLine> GoodsReceiptLines => Set<GoodsReceiptLine>();
     public DbSet<PriceList> PriceLists => Set<PriceList>();
     public DbSet<PriceListLine> PriceListLines => Set<PriceListLine>();
     public DbSet<Quote> Quotes => Set<Quote>();
@@ -218,6 +224,12 @@ public class AppDbContext : DbContext
         b.Entity<IntegrationLink>(e => { e.ToTable("integration_links"); e.HasIndex(x => x.KeyId).IsUnique(); e.HasIndex(x => x.LinkedTenantId); });
         b.Entity<PairingCode>(e => { e.ToTable("pairing_codes"); e.HasIndex(x => x.CodeHash).IsUnique(); });
         b.Entity<PayrollPosting>(e => { e.ToTable("payroll_postings"); e.Property(x => x.NetPayable).HasPrecision(18, 2); e.Property(x => x.TotalDebit).HasPrecision(18, 2); e.HasIndex(x => new { x.TenantId, x.RunId, x.CalcVersion }).IsUnique(); });
+        b.Entity<PurchaseRequest>(e => { e.ToTable("purchase_requests"); e.Property(x => x.Total).HasPrecision(18, 2); e.HasIndex(x => new { x.TenantId, x.Number }).IsUnique(); });
+        b.Entity<PurchaseRequestLine>(e => { e.ToTable("purchase_request_lines"); e.Property(x => x.Quantity).HasPrecision(18, 4); e.Property(x => x.UnitPrice).HasPrecision(18, 4); e.Property(x => x.TaxRate).HasPrecision(9, 6); e.HasIndex(x => new { x.TenantId, x.RequestId }); });
+        b.Entity<PurchaseOrder>(e => { e.ToTable("purchase_orders"); e.Property(x => x.Net).HasPrecision(18, 2); e.Property(x => x.Tax).HasPrecision(18, 2); e.Property(x => x.Total).HasPrecision(18, 2); e.HasIndex(x => new { x.TenantId, x.Number }).IsUnique(); });
+        b.Entity<PurchaseOrderLine>(e => { e.ToTable("purchase_order_lines"); e.Property(x => x.Quantity).HasPrecision(18, 4); e.Property(x => x.UnitPrice).HasPrecision(18, 4); e.Property(x => x.TaxRate).HasPrecision(9, 6); e.Property(x => x.ReceivedQty).HasPrecision(18, 4); e.Property(x => x.BilledQty).HasPrecision(18, 4); e.HasIndex(x => new { x.TenantId, x.OrderId }); });
+        b.Entity<GoodsReceipt>(e => { e.ToTable("goods_receipts"); e.HasIndex(x => new { x.TenantId, x.Number }).IsUnique(); });
+        b.Entity<GoodsReceiptLine>(e => { e.ToTable("goods_receipt_lines"); e.Property(x => x.Quantity).HasPrecision(18, 4); e.HasIndex(x => new { x.TenantId, x.ReceiptId }); });
         b.Entity<PriceList>(e => { e.ToTable("price_lists"); e.HasIndex(x => new { x.TenantId, x.Name }); });
         b.Entity<PriceListLine>(e => { e.ToTable("price_list_lines"); e.Property(x => x.UnitPrice).HasPrecision(18, 4); e.HasIndex(x => new { x.TenantId, x.PriceListId, x.ItemId }).IsUnique(); });
         b.Entity<Quote>(e => { e.ToTable("quotes"); e.Property(x => x.Net).HasPrecision(18, 2); e.Property(x => x.Tax).HasPrecision(18, 2); e.Property(x => x.Total).HasPrecision(18, 2); e.HasIndex(x => new { x.TenantId, x.Number }).IsUnique(); });
