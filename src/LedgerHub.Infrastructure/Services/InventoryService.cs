@@ -55,6 +55,50 @@ public class InventoryService : TenantService
         return move;
     }
 
+    /// <summary>LH-063: goods coming back from a customer. Adds the quantity at its cost and posts Dr 1400 / Cr 5200, reversing the cost of the sale.</summary>
+    public async Task<StockMove> ReturnInAsync(Guid itemId, Guid warehouseId, DateOnly date, decimal qty, decimal unitCost, string? reference = null)
+    {
+        if (qty <= 0) throw new DomainRuleException("Return quantity must be greater than zero.");
+        await using var db = Db();
+        var bal = await Balance(db, itemId, warehouseId);
+        // A zero cost means "value it at the current average", which is what a customer return is worth on the shelf.
+        var cost = unitCost > 0 ? unitCost : bal.AvgCost;
+        var newQty = bal.Quantity + qty;
+        bal.AvgCost = bal.Quantity <= 0 ? cost : Math.Round((bal.Quantity * bal.AvgCost + qty * cost) / newQty, 6);
+        bal.Quantity = newQty;
+        var amount = Money.Round(qty * cost);
+        var move = new StockMove { TenantId = TenantId, ItemId = itemId, WarehouseId = warehouseId, Date = date, Quantity = qty, UnitCost = cost, Kind = "SalesReturn", Reference = reference };
+        if (amount > 0)
+        {
+            var j = await _gl.PostAsync(date, $"Sales return {reference}".Trim(), new[] { new PostingLine("1400", amount, 0), new PostingLine("5200", 0, amount) }, "stock_move", move.Id);
+            move.JournalId = j.Id;
+        }
+        db.StockMoves.Add(move);
+        await db.SaveChangesAsync();
+        return move;
+    }
+
+    /// <summary>LH-063: goods going back to a supplier. Removes the quantity at the average cost and posts Dr 5200 / Cr 1400.</summary>
+    public async Task<StockMove> ReturnOutAsync(Guid itemId, Guid warehouseId, DateOnly date, decimal qty, string? reference = null)
+    {
+        if (qty <= 0) throw new DomainRuleException("Return quantity must be greater than zero.");
+        await using var db = Db();
+        var bal = await Balance(db, itemId, warehouseId);
+        if (bal.Quantity < qty) throw new DomainRuleException($"Insufficient stock: {bal.Quantity:0.####} on hand, {qty:0.####} requested.");
+        var cost = bal.AvgCost;
+        bal.Quantity -= qty;
+        var amount = Money.Round(qty * cost);
+        var move = new StockMove { TenantId = TenantId, ItemId = itemId, WarehouseId = warehouseId, Date = date, Quantity = -qty, UnitCost = cost, Kind = "PurchaseReturn", Reference = reference };
+        if (amount > 0)
+        {
+            var j = await _gl.PostAsync(date, $"Purchase return {reference}".Trim(), new[] { new PostingLine("5200", amount, 0), new PostingLine("1400", 0, amount) }, "stock_move", move.Id);
+            move.JournalId = j.Id;
+        }
+        db.StockMoves.Add(move);
+        await db.SaveChangesAsync();
+        return move;
+    }
+
     /// <summary>Issue at the current average cost. Blocked when it would drive stock below zero, unless the setting allows it. Posts Dr 5200 / Cr 1400.</summary>
     public async Task<StockMove> IssueAsync(Guid itemId, Guid warehouseId, DateOnly date, decimal qty, string? reference = null)
     {

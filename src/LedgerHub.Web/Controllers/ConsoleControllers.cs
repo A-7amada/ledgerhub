@@ -57,6 +57,45 @@ public class FinanceController : Controller
         return RedirectToAction(nameof(Journals));
     }
 
+    /// <summary>LH-063 returns and credit notes: a sales return takes goods back against a posted invoice, a purchase return sends them back against a supplier bill.</summary>
+    public async Task<IActionResult> Returns()
+    {
+        await using var db = _f.Create(_c.TenantId!.Value, _c.UserId);
+        ViewBag.Invoices = await db.SalesInvoices.AsNoTracking().Where(i => i.Status == "Posted").OrderByDescending(i => i.Number).Take(50).ToListAsync();
+        ViewBag.Bills = await db.SupplierBills.AsNoTracking().OrderByDescending(b => b.Date).Take(50).ToListAsync();
+        ViewBag.Items = await db.Items.AsNoTracking().OrderBy(i => i.Code).Take(200).ToListAsync();
+        ViewBag.Warehouses = await db.Warehouses.AsNoTracking().OrderBy(w => w.Code).ToListAsync();
+        ViewBag.Names = await db.SalesInvoices.AsNoTracking().Select(i => new { i.Id, i.Number }).ToDictionaryAsync(x => x.Id, x => x.Number);
+        ViewBag.BillNames = await db.SupplierBills.AsNoTracking().Select(b => new { b.Id, b.SupplierInvoiceNo }).ToDictionaryAsync(x => x.Id, x => x.SupplierInvoiceNo);
+        return View(await db.ReturnDocuments.AsNoTracking().OrderByDescending(r => r.CreatedUtc).Take(50).ToListAsync());
+    }
+
+    [HttpPost, RequirePermission(Permissions.FinancePost)]
+    public async Task<IActionResult> SalesReturn(Guid documentId, DateOnly date, string? reason, Guid? itemId, Guid? warehouseId, decimal qty, decimal unitPrice, decimal taxRate)
+    {
+        try
+        {
+            var doc = await new ReturnService(_f, _c.TenantId!.Value, _c.UserId)
+                .SalesReturnAsync(documentId, date, reason ?? "", new[] { new ReturnService.Line(itemId, warehouseId, qty, unitPrice, taxRate) });
+            TempData["Ok"] = doc.Number;
+        }
+        catch (DomainRuleException ex) { TempData["Error"] = ex.Message; }
+        return RedirectToAction(nameof(Returns));
+    }
+
+    [HttpPost, RequirePermission(Permissions.FinancePost)]
+    public async Task<IActionResult> PurchaseReturn(Guid documentId, DateOnly date, string? reason, Guid? itemId, Guid? warehouseId, decimal qty, decimal unitPrice, decimal taxRate)
+    {
+        try
+        {
+            var doc = await new ReturnService(_f, _c.TenantId!.Value, _c.UserId)
+                .PurchaseReturnAsync(documentId, date, reason ?? "", new[] { new ReturnService.Line(itemId, warehouseId, qty, unitPrice, taxRate) });
+            TempData["Ok"] = doc.Number;
+        }
+        catch (DomainRuleException ex) { TempData["Error"] = ex.Message; }
+        return RedirectToAction(nameof(Returns));
+    }
+
     public async Task<IActionResult> TrialBalanceCsv(DateOnly from, DateOnly to)
     {
         var rows = await new ReportService(_f, _c.TenantId!.Value, _c.UserId).TrialBalanceAsync(from, to);

@@ -174,4 +174,14 @@
   <data name="HealthAckLag" xml:space="preserve"><value>زمن الإقرار (دقائق)</value></data>
   <data name="HealthNoEvents" xml:space="preserve"><value>لا توجد أحداث مستلمة بعد</value></data>
   <data name="HealthRun" xml:space="preserve"><value>دورة الرواتب</value></data>
+  <data name="NavReturns" xml:space="preserve"><value>المرتجعات</value></data>
+  <data name="Returns" xml:space="preserve"><value>المرتجعات وإشعارات الدائن</value></data>
+  <data name="NoReturns" xml:space="preserve"><value>لا توجد مرتجعات بعد</value></data>
+  <data name="ReturnKind" xml:space="preserve"><value>النوع</value></data>
+  <data name="ReturnSource" xml:space="preserve"><value>مقابل</value></data>
+  <data name="SalesReturn" xml:space="preserve"><value>مرتجع بيع</value></data>
+  <data name="PurchaseReturn" xml:space="preserve"><value>مرتجع شراء</value></data>
+  <data name="ReturnHint" xml:space="preserve"><value>كل مرتجع يسجل قيد عكسي خاص به ويحرك البضاعة بالتكلفة. مرتجع البيع يعيد المخزون ويخصم من رصيد العميل، ومرتجع الشراء يخرج المخزون ويخفض المستحق للمورد.</value></data>
+  <data name="ReturnSaved" xml:space="preserve"><value>تم تسجيل المرتجع:</value></data>
+  <data name="ReturnTax" xml:space="preserve"><value>الضريبة</value></data>
 </root>
