@@ -80,4 +80,11 @@
 <data name="EmployerInsurance" xml:space="preserve"><value>Employer insurance</value></data>
 <data name="NavEmployees" xml:space="preserve"><value>Employees</value></data>
 <data name="NavPayroll" xml:space="preserve"><value>Payroll</value></data>
+<data name="Journals" xml:space="preserve"><value>Journals</value></data>
+<data name="JournalPosted" xml:space="preserve"><value>Journal posted</value></data>
+<data name="Description" xml:space="preserve"><value>Description</value></data>
+<data name="PostJournal" xml:space="preserve"><value>Post journal</value></data>
+<data name="NoJournals" xml:space="preserve"><value>No journals yet.</value></data>
+<data name="Date" xml:space="preserve"><value>Date</value></data>
+<data name="NavJournals" xml:space="preserve"><value>Journals</value></data>
 </root>

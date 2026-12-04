@@ -80,4 +80,11 @@
 <data name="EmployerInsurance" xml:space="preserve"><value>تأمين صاحب العمل</value></data>
 <data name="NavEmployees" xml:space="preserve"><value>الموظفون</value></data>
 <data name="NavPayroll" xml:space="preserve"><value>الرواتب</value></data>
+<data name="Journals" xml:space="preserve"><value>القيود</value></data>
+<data name="JournalPosted" xml:space="preserve"><value>تم ترحيل القيد</value></data>
+<data name="Description" xml:space="preserve"><value>البيان</value></data>
+<data name="PostJournal" xml:space="preserve"><value>ترحيل القيد</value></data>
+<data name="NoJournals" xml:space="preserve"><value>لا توجد قيود بعد.</value></data>
+<data name="Date" xml:space="preserve"><value>التاريخ</value></data>
+<data name="NavJournals" xml:space="preserve"><value>القيود</value></data>
 </root>

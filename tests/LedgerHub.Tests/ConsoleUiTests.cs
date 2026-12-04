@@ -127,4 +127,23 @@ public class ConsoleUiTests : IAsyncLifetime
         var v = await Login("viewer", "Viewer-pass-1");
         Assert.Equal(HttpStatusCode.Forbidden, (await Post(v, "/Payroll/Prepare", ("year", "2027"), ("month", "1"))).StatusCode);
     }
+
+    [Fact]
+    public async Task Journal_screen_posts_balanced_entry_rejects_unbalanced_and_viewer_cannot_post()
+    {
+        var a = await Login("admin", "Right-pass-1");
+        Task<HttpResponseMessage> Send(HttpClient c, string d1, string d2) => c.PostAsync("/Finance/PostJournal", new FormUrlEncodedContent(new[]
+        {
+            new KeyValuePair<string, string>("date", "2026-12-12"), new("description", "Opening"),
+            new("code", "1000 Cash"), new("debit", d1), new("credit", "0"),
+            new("code", "3000 Equity"), new("debit", "0"), new("credit", d2),
+        }));
+        var bad = await Send(a, "100", "90");
+        Assert.Contains("does not balance", await bad.Content.ReadAsStringAsync());
+        var ok = await Send(a, "100", "100");
+        Assert.Contains("Journal posted", await ok.Content.ReadAsStringAsync());
+        Assert.Contains("Opening", await a.GetStringAsync("/Finance/Journals"));
+        var v = await Login("viewer", "Viewer-pass-1");
+        Assert.Equal(HttpStatusCode.Forbidden, (await Send(v, "100", "100")).StatusCode);
+    }
 }

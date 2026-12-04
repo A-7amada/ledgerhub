@@ -24,6 +24,29 @@ public class FinanceController : Controller
         return View(rows);
     }
 
+    public async Task<IActionResult> Journals()
+    {
+        await using var db = _f.Create(_c.TenantId!.Value, _c.UserId);
+        ViewBag.Accounts = await db.Accounts.AsNoTracking().Where(a => a.IsPosting && a.IsActive).OrderBy(a => a.Code).Select(a => a.Code + " " + a.NameEn).ToListAsync();
+        return View(await db.Journals.AsNoTracking().OrderByDescending(j => j.Number).Take(50).ToListAsync());
+    }
+
+    [HttpPost, RequirePermission(Permissions.FinancePost)]
+    public async Task<IActionResult> PostJournal(DateOnly date, string description, string[] code, decimal[] debit, decimal[] credit)
+    {
+        try
+        {
+            var lines = new List<PostingLine>();
+            for (var i = 0; i < code.Length; i++)
+                if (!string.IsNullOrWhiteSpace(code[i]))
+                    lines.Add(new PostingLine(code[i].Trim().Split(' ')[0], i < debit.Length ? debit[i] : 0, i < credit.Length ? credit[i] : 0));
+            var j = await new LedgerService(_f, _c.TenantId!.Value, _c.UserId).PostAsync(date, description ?? "", lines, "Manual");
+            TempData["Ok"] = j.Number.ToString();
+        }
+        catch (DomainRuleException ex) { TempData["Error"] = ex.Message; }
+        return RedirectToAction(nameof(Journals));
+    }
+
     public async Task<IActionResult> TrialBalanceCsv(DateOnly from, DateOnly to)
     {
         var rows = await new ReportService(_f, _c.TenantId!.Value, _c.UserId).TrialBalanceAsync(from, to);
