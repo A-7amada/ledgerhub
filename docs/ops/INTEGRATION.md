@@ -3,9 +3,10 @@
 1. A LedgerHub admin creates a one-time pairing code (valid 24 hours). The service stores only its hash.
 2. PeopleHub calls `POST /api/v1/pair` with `{ "code": "...", "companyId": "..." }` and receives `keyId`, `apiKey` and `signingSecret` once. Only hashes and an encrypted secret are stored.
 3. PeopleHub sends events to `POST /api/v1/webhooks` with headers `X-LedgerHub-Key-Id`, `X-LedgerHub-Key` and `X-LedgerHub-Signature` (hex HMAC-SHA256 of the raw body with the signing secret). Body: `{ "id": "unique-event-id", "type": "...", "data": { ... } }`.
-4. Event types: `employee.upsert`, `employee.terminate`, `costcentre.upsert`. Unknown types fail, retry with backoff, then go to the dead-letter list.
+4. Event types: `employee.upsert`, `employee.terminate`, `costcentre.upsert`, `payroll.posted` (contract v1.1 in `docs/contracts/v1/events.json`). Unknown types fail, retry with backoff, then go to the dead-letter list.
 5. Duplicate event ids are ignored (HTTP 200 with `duplicate: true`). Bad key or signature gives 401.
 6. Cost centres created here are written to a signed outbox for PeopleHub to pull. The pull endpoint is not built yet.
 7. Rotating the key makes the old key and secret stop working immediately.
+8. Payroll account mapping (LH-138): each company maps the ten payroll components to accounts in its own chart on `/Integration/Mapping`. Opening the page needs `users.manage` (like the rest of the integration admin); saving needs `settings.manage`. Defaults are seeded when a pairing is created: basic, allowances, overtime and employerInsurance to 5000; employerInsuranceDue and employeeInsurance to 2110; tax to 2120; advances and loans to 1300; netPayable to 2100. Mappings are tenant settings under `payroll.map.<component>`, so no migration is needed. Every change writes an audit entry `payroll.map.update` naming the component and the before/after account. If a mapped account is missing from the chart, the payroll event is refused with a message naming the component and the account instead of posting to a missing account.
 
 Required env: `LEDGERHUB_DATA_KEY` (base64, 32 bytes). Without it the integration endpoints and the job worker stay off. Never commit it.
