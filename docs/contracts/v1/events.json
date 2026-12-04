@@ -1,0 +1,21 @@
+{
+  "version": "1",
+  "envelope": { "id": "string", "type": "string", "data": "object" },
+  "events": {
+    "employee.upsert": {
+      "required": { "externalId": "string", "code": "string", "nameAr": "string", "nameEn": "string", "hireDate": "date", "basicSalary": "number" },
+      "optional": { "costCentreCode": "string" },
+      "example": { "id": "evt-1", "type": "employee.upsert", "data": { "externalId": "ph-1", "code": "E1", "nameAr": "أحمد", "nameEn": "Ahmed", "hireDate": "2026-01-01", "basicSalary": 8000, "costCentreCode": "CC1" } }
+    },
+    "employee.terminate": {
+      "required": { "externalId": "string", "date": "date" },
+      "optional": {},
+      "example": { "id": "evt-2", "type": "employee.terminate", "data": { "externalId": "ph-1", "date": "2026-12-31" } }
+    },
+    "costcentre.upsert": {
+      "required": { "code": "string", "nameAr": "string", "nameEn": "string" },
+      "optional": {},
+      "example": { "id": "evt-3", "type": "costcentre.upsert", "data": { "code": "CC1", "nameAr": "مشروع", "nameEn": "Project" } }
+    }
+  }
+}
