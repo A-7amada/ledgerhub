@@ -184,4 +184,35 @@
   <data name="ReturnHint" xml:space="preserve"><value>A return posts its own reversal journal and moves the goods at cost. A sales return brings stock back in and credits the customer; a purchase return sends stock out and reduces what we owe the supplier.</value></data>
   <data name="ReturnSaved" xml:space="preserve"><value>Return posted:</value></data>
   <data name="ReturnTax" xml:space="preserve"><value>Tax</value></data>
+  <data name="NavTrade" xml:space="preserve"><value>Trade</value></data>
+  <data name="Trade" xml:space="preserve"><value>Quotes, orders and deliveries</value></data>
+  <data name="TradeHint" xml:space="preserve"><value>Quote, send, order, deliver and invoice. A discount over the limit goes to the approval chain. Order discount limit:</value></data>
+  <data name="Quotes" xml:space="preserve"><value>Quotes</value></data>
+  <data name="Orders" xml:space="preserve"><value>Orders</value></data>
+  <data name="NewQuote" xml:space="preserve"><value>New quote</value></data>
+  <data name="CreateQuote" xml:space="preserve"><value>Create quote</value></data>
+  <data name="SendQuote" xml:space="preserve"><value>Send</value></data>
+  <data name="AcceptQuote" xml:space="preserve"><value>Accept</value></data>
+  <data name="MakeOrder" xml:space="preserve"><value>Make order</value></data>
+  <data name="OpenOrder" xml:space="preserve"><value>Open</value></data>
+  <data name="ValidUntil" xml:space="preserve"><value>Valid until</value></data>
+  <data name="NoQuotes" xml:space="preserve"><value>No quotes yet</value></data>
+  <data name="NoOrders" xml:space="preserve"><value>No orders yet</value></data>
+  <data name="OrderDetail" xml:space="preserve"><value>Sales order</value></data>
+  <data name="Deliver" xml:space="preserve"><value>Deliver</value></data>
+  <data name="DeliverQty" xml:space="preserve"><value>Deliver now</value></data>
+  <data name="Delivered" xml:space="preserve"><value>Delivered</value></data>
+  <data name="Invoiced" xml:space="preserve"><value>Invoiced</value></data>
+  <data name="ConfirmOrder" xml:space="preserve"><value>Confirm order</value></data>
+  <data name="SetDiscount" xml:space="preserve"><value>Set discount</value></data>
+  <data name="Invoice" xml:space="preserve"><value>Invoice delivered</value></data>
+  <data name="Deliveries" xml:space="preserve"><value>Deliveries</value></data>
+  <data name="BackToTrade" xml:space="preserve"><value>Back to trade</value></data>
+  <data name="PriceLists" xml:space="preserve"><value>Price lists</value></data>
+  <data name="AddPriceList" xml:space="preserve"><value>Add price list</value></data>
+  <data name="ValidFrom" xml:space="preserve"><value>From</value></data>
+  <data name="ValidTo" xml:space="preserve"><value>To</value></data>
+  <data name="DiscountPct" xml:space="preserve"><value>Discount %</value></data>
+  <data name="Limit" xml:space="preserve"><value>limit</value></data>
+  <data name="Saved" xml:space="preserve"><value>Saved</value></data>
 </root>

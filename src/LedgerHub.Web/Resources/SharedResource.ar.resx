@@ -184,4 +184,35 @@
   <data name="ReturnHint" xml:space="preserve"><value>كل مرتجع يسجل قيد عكسي خاص به ويحرك البضاعة بالتكلفة. مرتجع البيع يعيد المخزون ويخصم من رصيد العميل، ومرتجع الشراء يخرج المخزون ويخفض المستحق للمورد.</value></data>
   <data name="ReturnSaved" xml:space="preserve"><value>تم تسجيل المرتجع:</value></data>
   <data name="ReturnTax" xml:space="preserve"><value>الضريبة</value></data>
+  <data name="NavTrade" xml:space="preserve"><value>المبيعات والتسليم</value></data>
+  <data name="Trade" xml:space="preserve"><value>عروض الأسعار والطلبات والتسليم</value></data>
+  <data name="TradeHint" xml:space="preserve"><value>اعرض السعر، أرسله، حوّله إلى طلب، سلّم، ثم أصدر الفاتورة. أي خصم يتجاوز الحد يذهب إلى سلسلة الموافقات. حد خصم الطلب:</value></data>
+  <data name="Quotes" xml:space="preserve"><value>عروض الأسعار</value></data>
+  <data name="Orders" xml:space="preserve"><value>طلبات البيع</value></data>
+  <data name="NewQuote" xml:space="preserve"><value>عرض سعر جديد</value></data>
+  <data name="CreateQuote" xml:space="preserve"><value>إنشاء عرض سعر</value></data>
+  <data name="SendQuote" xml:space="preserve"><value>إرسال</value></data>
+  <data name="AcceptQuote" xml:space="preserve"><value>قبول</value></data>
+  <data name="MakeOrder" xml:space="preserve"><value>تحويل إلى طلب</value></data>
+  <data name="OpenOrder" xml:space="preserve"><value>فتح</value></data>
+  <data name="ValidUntil" xml:space="preserve"><value>صالح حتى</value></data>
+  <data name="NoQuotes" xml:space="preserve"><value>لا توجد عروض أسعار بعد</value></data>
+  <data name="NoOrders" xml:space="preserve"><value>لا توجد طلبات بعد</value></data>
+  <data name="OrderDetail" xml:space="preserve"><value>طلب بيع</value></data>
+  <data name="Deliver" xml:space="preserve"><value>تسليم</value></data>
+  <data name="DeliverQty" xml:space="preserve"><value>الكمية المسلَّمة الآن</value></data>
+  <data name="Delivered" xml:space="preserve"><value>المسلَّم</value></data>
+  <data name="Invoiced" xml:space="preserve"><value>المفوتر</value></data>
+  <data name="ConfirmOrder" xml:space="preserve"><value>تأكيد الطلب</value></data>
+  <data name="SetDiscount" xml:space="preserve"><value>تحديد الخصم</value></data>
+  <data name="Invoice" xml:space="preserve"><value>فاتورة المسلَّم</value></data>
+  <data name="Deliveries" xml:space="preserve"><value>إذون التسليم</value></data>
+  <data name="BackToTrade" xml:space="preserve"><value>عودة إلى المبيعات والتسليم</value></data>
+  <data name="PriceLists" xml:space="preserve"><value>قوائم الأسعار</value></data>
+  <data name="AddPriceList" xml:space="preserve"><value>إضافة قائمة أسعار</value></data>
+  <data name="ValidFrom" xml:space="preserve"><value>من</value></data>
+  <data name="ValidTo" xml:space="preserve"><value>إلى</value></data>
+  <data name="DiscountPct" xml:space="preserve"><value>الخصم %</value></data>
+  <data name="Limit" xml:space="preserve"><value>الحد</value></data>
+  <data name="Saved" xml:space="preserve"><value>تم الحفظ</value></data>
 </root>

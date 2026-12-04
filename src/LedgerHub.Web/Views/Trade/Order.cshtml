@@ -1,0 +1,47 @@
+@model LedgerHub.Domain.Ledger.SalesOrder
+@{
+    ViewData["Title"] = T["OrderDetail"].Value;
+    var lines = (List<LedgerHub.Domain.Ledger.SalesOrderLine>)ViewBag.Lines;
+    var deliveries = (List<LedgerHub.Domain.Ledger.DeliveryNote>)ViewBag.Deliveries;
+    var limit = (decimal)ViewBag.DiscountLimit;
+    var today = DateTime.UtcNow.ToString("yyyy-MM-dd");
+}
+<h2>@T["OrderDetail"] @Model.Number</h2>
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+@if (TempData["Ok"] is string ok) { <div class="alert alert-success">@T["Saved"] @ok</div> }
+<p>@T["Customer"]: @ViewBag.Customer &middot; @Model.Date.ToString("yyyy-MM-dd") &middot; @T["Status"]: <strong>@Model.Status</strong>
+   &middot; @T["DiscountPct"]: @Model.DiscountPct.ToString("0.##") (@T["Limit"] @limit.ToString("0.##")) &middot; @T["Total"]: @Model.Total.ToString("N2")</p>
+
+<form method="post" asp-action="Deliver">
+    <input type="hidden" name="orderId" value="@Model.Id" />
+    <input type="hidden" name="date" value="@today" />
+    <table class="table table-sm">
+        <thead><tr><th>@T["Description"]</th><th class="text-end">@T["Quantity"]</th><th class="text-end">@T["UnitPrice"]</th><th class="text-end">@T["Net"]</th><th class="text-end">@T["Delivered"]</th><th class="text-end">@T["Invoiced"]</th><th class="text-end">@T["DeliverQty"]</th></tr></thead>
+        <tbody>
+        @foreach (var l in lines)
+        {
+            <tr><td>@l.Description</td><td class="text-end">@l.Quantity.ToString("0.####")</td><td class="text-end">@l.UnitPrice.ToString("N2")</td>
+                <td class="text-end">@l.Net.ToString("N2")</td><td class="text-end">@l.DeliveredQty.ToString("0.####")</td><td class="text-end">@l.InvoicedQty.ToString("0.####")</td>
+                <td class="text-end"><input type="hidden" name="lineId" value="@l.Id" /><input name="qty" type="number" step="0.0001" value="0" class="form-control form-control-sm" /></td></tr>
+        }
+        </tbody>
+    </table>
+    <div class="mb-4"><button class="btn btn-primary" type="submit">@T["Deliver"]</button></div>
+</form>
+
+<div class="d-flex gap-2 mb-4">
+    @if (Model.Status == "Draft")
+    {
+        <form method="post" asp-action="SetDiscount" class="d-flex gap-1"><input type="hidden" name="orderId" value="@Model.Id" /><input name="discountPct" type="number" step="0.01" value="@Model.DiscountPct" class="form-control form-control-sm" /><button class="btn btn-sm btn-outline-primary">@T["SetDiscount"]</button></form>
+        <form method="post" asp-action="Confirm"><input type="hidden" name="orderId" value="@Model.Id" /><button class="btn btn-sm btn-primary">@T["ConfirmOrder"]</button></form>
+    }
+    @if (Model.Status == "PendingApproval") { <form method="post" asp-action="PostApproved"><input type="hidden" name="orderId" value="@Model.Id" /><button class="btn btn-sm btn-outline-primary">@T["PostApproved"]</button></form> }
+    @if (Model.Status is "Confirmed" or "PartiallyDelivered" or "Delivered") { <form method="post" asp-action="Invoice"><input type="hidden" name="orderId" value="@Model.Id" /><input type="hidden" name="date" value="@today" /><button class="btn btn-sm btn-success">@T["Invoice"]</button></form> }
+</div>
+
+@if (deliveries.Count > 0)
+{
+    <h4>@T["Deliveries"]</h4>
+    <ul>@foreach (var d in deliveries) { <li>@d.Number @d.Date.ToString("yyyy-MM-dd")</li> }</ul>
+}
+<p><a href="/Trade">@T["BackToTrade"]</a></p>

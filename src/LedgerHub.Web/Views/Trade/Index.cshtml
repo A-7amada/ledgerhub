@@ -1,0 +1,85 @@
+@{
+    ViewData["Title"] = T["Trade"].Value;
+    var quotes = (List<LedgerHub.Domain.Ledger.Quote>)ViewBag.Quotes;
+    var orders = (List<LedgerHub.Domain.Ledger.SalesOrder>)ViewBag.Orders;
+    var customers = (List<LedgerHub.Domain.Master.Party>)ViewBag.Customers;
+    var items = (List<LedgerHub.Domain.Master.Item>)ViewBag.Items;
+    var whs = (List<LedgerHub.Domain.Inventory.Warehouse>)ViewBag.Warehouses;
+    var names = (Dictionary<Guid, string>)ViewBag.Names;
+    var limit = (decimal)ViewBag.DiscountLimit;
+    var lists = (List<LedgerHub.Domain.Ledger.PriceList>)ViewBag.PriceLists;
+}
+<h2>@T["Trade"]</h2>
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+@if (TempData["Ok"] is string ok) { <div class="alert alert-success">@T["Saved"] @ok</div> }
+<p class="text-muted">@T["TradeHint"] @limit.ToString("0.##")%.</p>
+
+<h3>@T["Quotes"]</h3>
+@if (quotes.Count == 0) { <p class="text-muted">@T["NoQuotes"]</p> }
+else
+{
+<table class="table table-sm">
+    <thead><tr><th>@T["Number"]</th><th>@T["Customer"]</th><th>@T["Date"]</th><th>@T["ValidUntil"]</th><th class="text-end">@T["Total"]</th><th>@T["Status"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var q in quotes)
+    {
+        <tr><td>@q.Number</td><td>@(names.TryGetValue(q.CustomerId, out var n) ? n : "")</td><td>@q.Date.ToString("yyyy-MM-dd")</td>
+            <td>@q.ValidUntil.ToString("yyyy-MM-dd")</td><td class="text-end">@q.Total.ToString("N2")</td><td>@q.Status</td>
+            <td class="d-flex gap-1">
+                @if (q.Status == "Draft") { <form method="post" asp-action="SendQuote"><input type="hidden" name="id" value="@q.Id" /><button class="btn btn-sm btn-outline-primary">@T["SendQuote"]</button></form> }
+                @if (q.Status == "Sent") { <form method="post" asp-action="AcceptQuote"><input type="hidden" name="id" value="@q.Id" /><input type="hidden" name="date" value="@DateTime.UtcNow.ToString("yyyy-MM-dd")" /><button class="btn btn-sm btn-outline-primary">@T["AcceptQuote"]</button></form> }
+                @if (q.Status == "Accepted") { <form method="post" asp-action="MakeOrder" class="d-flex gap-1"><input type="hidden" name="id" value="@q.Id" /><select name="warehouseId" class="form-select form-select-sm">@foreach (var w in whs) { <option value="@w.Id">@w.Code</option> }</select><button class="btn btn-sm btn-primary">@T["MakeOrder"]</button></form> }
+            </td></tr>
+    }
+    </tbody>
+</table>
+}
+
+<h3>@T["Orders"]</h3>
+@if (orders.Count == 0) { <p class="text-muted">@T["NoOrders"]</p> }
+else
+{
+<table class="table table-sm">
+    <thead><tr><th>@T["Number"]</th><th>@T["Customer"]</th><th>@T["Date"]</th><th class="text-end">@T["DiscountPct"]</th><th class="text-end">@T["Total"]</th><th>@T["Status"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var o in orders)
+    {
+        <tr><td>@o.Number</td><td>@(names.TryGetValue(o.CustomerId, out var n) ? n : "")</td><td>@o.Date.ToString("yyyy-MM-dd")</td>
+            <td class="text-end">@o.DiscountPct.ToString("0.##")</td><td class="text-end">@o.Total.ToString("N2")</td><td>@o.Status</td>
+            <td><a class="btn btn-sm btn-outline-secondary" href="/Trade/Order/@o.Id">@T["OpenOrder"]</a></td></tr>
+    }
+    </tbody>
+</table>
+}
+
+<h3>@T["NewQuote"]</h3>
+<form method="post" asp-action="CreateQuote" class="row g-2 mb-4">
+    <div class="col-auto"><select name="customerId" class="form-select" required>@foreach (var c in customers) { <option value="@c.Id">@c.Code @c.Name</option> }</select></div>
+    <div class="col-auto"><input name="date" type="date" class="form-control" required /></div>
+    <div class="col-auto"><input name="validUntil" type="date" class="form-control" required /></div>
+    <div class="col-auto"><select name="itemId" class="form-select">@foreach (var it in items) { <option value="@it.Id">@it.Code</option> }</select></div>
+    <div class="col-auto"><select name="warehouseId" class="form-select">@foreach (var w in whs) { <option value="@w.Id">@w.Code</option> }</select></div>
+    <div class="col-auto"><input name="description" class="form-control" placeholder="@T["Description"]" /></div>
+    <div class="col-auto"><input name="qty" type="number" step="0.0001" value="1" class="form-control" placeholder="@T["Quantity"]" required /></div>
+    <div class="col-auto"><input name="unitPrice" type="number" step="0.01" value="0" class="form-control" placeholder="@T["UnitPrice"]" required /></div>
+    <div class="col-auto"><input name="taxPct" type="number" step="0.01" value="14" class="form-control" title="@T["TaxPct"]" /></div>
+    <div class="col-auto"><input name="discountPct" type="number" step="0.01" value="0" class="form-control" title="@T["DiscountPct"]" /></div>
+    <div class="col-auto"><button class="btn btn-primary" type="submit">@T["CreateQuote"]</button></div>
+</form>
+
+<h3>@T["PriceLists"]</h3>
+@if (lists.Count > 0)
+{
+<table class="table table-sm">
+    <thead><tr><th>@T["Name"]</th><th>@T["ValidFrom"]</th><th>@T["ValidTo"]</th></tr></thead>
+    <tbody>@foreach (var p in lists) { <tr><td>@p.Name</td><td>@p.ValidFrom.ToString("yyyy-MM-dd")</td><td>@p.ValidTo.ToString("yyyy-MM-dd")</td></tr> }</tbody>
+</table>
+}
+<form method="post" asp-action="AddPriceList" class="row g-2">
+    <div class="col-auto"><input name="name" class="form-control" placeholder="@T["Name"]" required /></div>
+    <div class="col-auto"><input name="from" type="date" class="form-control" required /></div>
+    <div class="col-auto"><input name="to" type="date" class="form-control" required /></div>
+    <div class="col-auto"><select name="itemId" class="form-select">@foreach (var it in items) { <option value="@it.Id">@it.Code</option> }</select></div>
+    <div class="col-auto"><input name="price" type="number" step="0.01" value="0" class="form-control" placeholder="@T["UnitPrice"]" required /></div>
+    <div class="col-auto"><button class="btn btn-outline-primary" type="submit">@T["AddPriceList"]</button></div>
+</form>
