@@ -113,4 +113,17 @@
 <data name="AddCustomer" xml:space="preserve"><value>إضافة عميل</value></data>
 <data name="TaxId" xml:space="preserve"><value>الرقم الضريبي</value></data>
 <data name="NavSales" xml:space="preserve"><value>المبيعات</value></data>
+<data name="Inventory" xml:space="preserve"><value>المخزون</value></data>
+<data name="StockValuation" xml:space="preserve"><value>تقييم المخزون</value></data>
+<data name="NoStock" xml:space="preserve"><value>لا يوجد مخزون بعد.</value></data>
+<data name="Item" xml:space="preserve"><value>الصنف</value></data>
+<data name="Warehouse" xml:space="preserve"><value>المخزن</value></data>
+<data name="AvgCost" xml:space="preserve"><value>متوسط التكلفة</value></data>
+<data name="Value" xml:space="preserve"><value>القيمة</value></data>
+<data name="Receive" xml:space="preserve"><value>استلام</value></data>
+<data name="Issue" xml:space="preserve"><value>صرف</value></data>
+<data name="UnitCost" xml:space="preserve"><value>تكلفة الوحدة</value></data>
+<data name="AddWarehouse" xml:space="preserve"><value>إضافة مخزن</value></data>
+<data name="AddItem" xml:space="preserve"><value>إضافة صنف</value></data>
+<data name="NavInventory" xml:space="preserve"><value>المخزون</value></data>
 </root>

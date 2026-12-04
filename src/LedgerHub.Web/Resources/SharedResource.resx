@@ -113,4 +113,17 @@
 <data name="AddCustomer" xml:space="preserve"><value>Add customer</value></data>
 <data name="TaxId" xml:space="preserve"><value>Tax ID</value></data>
 <data name="NavSales" xml:space="preserve"><value>Sales</value></data>
+<data name="Inventory" xml:space="preserve"><value>Inventory</value></data>
+<data name="StockValuation" xml:space="preserve"><value>Stock valuation</value></data>
+<data name="NoStock" xml:space="preserve"><value>No stock yet.</value></data>
+<data name="Item" xml:space="preserve"><value>Item</value></data>
+<data name="Warehouse" xml:space="preserve"><value>Warehouse</value></data>
+<data name="AvgCost" xml:space="preserve"><value>Average cost</value></data>
+<data name="Value" xml:space="preserve"><value>Value</value></data>
+<data name="Receive" xml:space="preserve"><value>Receive</value></data>
+<data name="Issue" xml:space="preserve"><value>Issue</value></data>
+<data name="UnitCost" xml:space="preserve"><value>Unit cost</value></data>
+<data name="AddWarehouse" xml:space="preserve"><value>Add warehouse</value></data>
+<data name="AddItem" xml:space="preserve"><value>Add item</value></data>
+<data name="NavInventory" xml:space="preserve"><value>Inventory</value></data>
 </root>

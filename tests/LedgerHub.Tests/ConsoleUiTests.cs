@@ -183,4 +183,24 @@ public class ConsoleUiTests : IAsyncLifetime
         html = await (await c.GetAsync("/Sales")).Content.ReadAsStringAsync();
         Assert.True(html.Contains("Posted") || html.Contains("PendingApproval"));
     }
+
+    [Fact]
+    public async Task Inventory_screen_receive_issue_valuation_and_negative_blocked()
+    {
+        var v = await Login("viewer", "Viewer-pass-1");
+        Assert.Equal(HttpStatusCode.OK, (await v.GetAsync("/Inventory")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await v.PostAsync("/Inventory/AddWarehouse", new FormUrlEncodedContent(new Dictionary<string, string> { ["code"] = "W", ["name"] = "W" }))).StatusCode);
+        var c = await Login("admin", "Right-pass-1");
+        FormUrlEncodedContent F(params (string, string)[] kv) => new(kv.Select(x => new KeyValuePair<string, string>(x.Item1, x.Item2)));
+        await c.PostAsync("/Inventory/AddWarehouse", F(("code", "W1"), ("name", "Main")));
+        await c.PostAsync("/Inventory/AddItem", F(("code", "I1"), ("nameEn", "Widget")));
+        await using var db = _f.Factory.Create(_t);
+        var item = (await db.Items.FirstAsync()).Id; var wh = (await db.Warehouses.FirstAsync()).Id;
+        await c.PostAsync("/Inventory/Receive", F(("itemId", item.ToString()), ("warehouseId", wh.ToString()), ("date", "2026-12-10"), ("qty", "10"), ("unitCost", "12.5")));
+        await c.PostAsync("/Inventory/Issue", F(("itemId", item.ToString()), ("warehouseId", wh.ToString()), ("date", "2026-12-10"), ("qty", "4")));
+        var html = await (await c.GetAsync("/Inventory")).Content.ReadAsStringAsync();
+        Assert.Contains("75.00", html);
+        var bad = await c.PostAsync("/Inventory/Issue", F(("itemId", item.ToString()), ("warehouseId", wh.ToString()), ("date", "2026-12-10"), ("qty", "99")));
+        Assert.Contains("Insufficient stock", await bad.Content.ReadAsStringAsync());
+    }
 }

@@ -1,0 +1,51 @@
+using LedgerHub.Application;
+using LedgerHub.Domain.Identity;
+using LedgerHub.Domain.Master;
+using LedgerHub.Infrastructure.Persistence;
+using LedgerHub.Infrastructure.Services;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace LedgerHub.Web.Controllers;
+
+/// <summary>Inventory screen (LH-062): warehouses, items, receipts, issues and the valuation report.</summary>
+[RequirePermission(Permissions.FinanceView)]
+public class InventoryController : Controller
+{
+    private readonly TenantDbFactory _f; private readonly ITenantContext _c;
+    public InventoryController(TenantDbFactory f, ITenantContext c) { _f = f; _c = c; }
+    private InventoryService Svc() => new(_f, _c.TenantId!.Value, _c.UserId);
+
+    public async Task<IActionResult> Index()
+    {
+        await using var db = _f.Create(_c.TenantId!.Value, _c.UserId);
+        ViewBag.Warehouses = await db.Warehouses.AsNoTracking().OrderBy(w => w.Code).ToListAsync();
+        ViewBag.Items = await db.Items.AsNoTracking().OrderBy(i => i.Code).ToListAsync();
+        return View(await Svc().ValuationAsync());
+    }
+
+    private async Task<IActionResult> Run(Func<Task> act)
+    {
+        try { await act(); }
+        catch (Exception ex) when (ex is DomainRuleException || ex is InvalidOperationException || ex is DbUpdateException) { TempData["Error"] = ex is DbUpdateException ? "Could not save (duplicate code?)." : ex.Message; }
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost, RequirePermission(Permissions.FinancePost)]
+    public Task<IActionResult> AddWarehouse(string code, string name) => Run(() => Svc().AddWarehouseAsync(code, name));
+
+    [HttpPost, RequirePermission(Permissions.FinancePost)]
+    public Task<IActionResult> AddItem(string code, string nameEn, string? nameAr) => Run(async () =>
+    {
+        var items = new ItemService(_f, _c.TenantId!.Value, _c.UserId);
+        await using var db = _f.Create(_c.TenantId!.Value, _c.UserId);
+        var unit = await db.Units.AsNoTracking().OrderBy(u => u.Code).FirstOrDefaultAsync() ?? await items.AddUnitAsync("PC", "Piece");
+        await items.AddItemAsync(code, string.IsNullOrWhiteSpace(nameAr) ? nameEn : nameAr, nameEn, unit.Id, null);
+    });
+
+    [HttpPost, RequirePermission(Permissions.FinancePost)]
+    public Task<IActionResult> Receive(Guid itemId, Guid warehouseId, DateOnly date, decimal qty, decimal unitCost) => Run(() => Svc().ReceiveAsync(itemId, warehouseId, date, qty, unitCost, "UI"));
+
+    [HttpPost, RequirePermission(Permissions.FinancePost)]
+    public Task<IActionResult> Issue(Guid itemId, Guid warehouseId, DateOnly date, decimal qty) => Run(() => Svc().IssueAsync(itemId, warehouseId, date, qty, "UI"));
+}
