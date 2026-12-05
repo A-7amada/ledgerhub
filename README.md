@@ -16,3 +16,7 @@ See docs/ops/RUNBOOK-LOCAL.md. Short version: `dotnet test` (needs Postgres, see
 
 ## Layout
 src/LedgerHub.Domain, .Application, .Infrastructure, .Web (dependencies point inward, enforced by tests/LedgerHub.Tests/ArchitectureTests.cs). Sprint status: docs/STATUS.md.
+
+## Local test database
+
+The tests that use a plain `WebApplicationFactory<Program>` (localization, security review) run against the app's default connection string, so a local `ledgerhub_dev` database must exist on port 5433 (`createdb -E UTF8 -T template0 ledgerhub_dev`). Since LH-147 the data protection key ring is created in that database on first use, so without it those pages answer 500 in the test host. The other tests create their own throwaway database per run.
