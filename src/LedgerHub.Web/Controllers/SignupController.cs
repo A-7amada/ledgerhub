@@ -19,6 +19,8 @@ public class SignupController : Controller
 
     public async Task<IActionResult> Index()
     {
+        // The three plans are part of the product, not data: make sure they exist before offering them.
+        await new PlatformService(_f).EnsureDefaultPlansAsync();
         await using var plat = _f.Create(null, asAppRole: false);
         ViewBag.Plans = await plat.Plans.AsNoTracking().OrderBy(p => p.MinEmployees).ToListAsync();
         return View();
