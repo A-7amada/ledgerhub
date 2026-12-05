@@ -32,9 +32,17 @@ public class InventoryService : TenantService
         await db.SaveChangesAsync();
     }
 
+    /// <summary>A stock move must name a real item and warehouse: an empty id used to write a junk move (found on staging, Dec 5).</summary>
+    private static void EnsureRefs(Guid itemId, Guid warehouseId)
+    {
+        if (itemId == Guid.Empty) throw new DomainRuleException("Choose an item.");
+        if (warehouseId == Guid.Empty) throw new DomainRuleException("Choose a warehouse.");
+    }
+
     /// <summary>Receipt at a purchase cost. Recalculates the weighted average. Posts Dr 1400 / Cr 2010.</summary>
     public async Task<StockMove> ReceiveAsync(Guid itemId, Guid warehouseId, DateOnly date, decimal qty, decimal unitCost, string? reference = null)
     {
+        EnsureRefs(itemId, warehouseId);
         if (qty <= 0) throw new DomainRuleException("Receipt quantity must be greater than zero.");
         if (unitCost < 0) throw new DomainRuleException("Unit cost cannot be negative.");
         await using var db = Db();
@@ -58,6 +66,7 @@ public class InventoryService : TenantService
     /// <summary>LH-063: goods coming back from a customer. Adds the quantity at its cost and posts Dr 1400 / Cr 5200, reversing the cost of the sale.</summary>
     public async Task<StockMove> ReturnInAsync(Guid itemId, Guid warehouseId, DateOnly date, decimal qty, decimal unitCost, string? reference = null)
     {
+        EnsureRefs(itemId, warehouseId);
         if (qty <= 0) throw new DomainRuleException("Return quantity must be greater than zero.");
         await using var db = Db();
         var bal = await Balance(db, itemId, warehouseId);
@@ -81,6 +90,7 @@ public class InventoryService : TenantService
     /// <summary>LH-063: goods going back to a supplier. Removes the quantity at the average cost and posts Dr 5200 / Cr 1400.</summary>
     public async Task<StockMove> ReturnOutAsync(Guid itemId, Guid warehouseId, DateOnly date, decimal qty, string? reference = null)
     {
+        EnsureRefs(itemId, warehouseId);
         if (qty <= 0) throw new DomainRuleException("Return quantity must be greater than zero.");
         await using var db = Db();
         var bal = await Balance(db, itemId, warehouseId);
@@ -102,6 +112,7 @@ public class InventoryService : TenantService
     /// <summary>Issue at the current average cost. Blocked when it would drive stock below zero, unless the setting allows it. Posts Dr 5200 / Cr 1400.</summary>
     public async Task<StockMove> IssueAsync(Guid itemId, Guid warehouseId, DateOnly date, decimal qty, string? reference = null, Guid? projectId = null)
     {
+        EnsureRefs(itemId, warehouseId);
         if (qty <= 0) throw new DomainRuleException("Issue quantity must be greater than zero.");
         await using var db = Db();
         var bal = await Balance(db, itemId, warehouseId);
@@ -124,6 +135,7 @@ public class InventoryService : TenantService
     /// <summary>Ships goods out of a warehouse at its average cost. No ledger entry: the value stays in 1400 while in transit.</summary>
     public async Task<StockTransfer> ShipAsync(Guid itemId, Guid fromWh, Guid toWh, DateOnly date, decimal qty)
     {
+        EnsureRefs(itemId, fromWh);
         if (qty <= 0) throw new DomainRuleException("Transfer quantity must be greater than zero.");
         if (fromWh == toWh) throw new DomainRuleException("Source and destination warehouse must differ.");
         await using var db = Db();

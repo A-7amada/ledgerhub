@@ -146,4 +146,15 @@ public class InventoryTests
         Assert.DoesNotContain(alert, b => b.BatchNo == "B-SOON"); // emptied
         Assert.DoesNotContain(alert, b => b.BatchNo == "B-LATE");
     }
+
+    [Fact]
+    public async Task T6_an_empty_item_or_warehouse_is_refused()
+    {
+        var (f, _, inv, item, wh) = await Setup(); await using var _ = f;
+        var noItem = await Assert.ThrowsAsync<DomainRuleException>(() => inv.IssueAsync(Guid.Empty, wh, D, 1));
+        Assert.Contains("item", noItem.Message, StringComparison.OrdinalIgnoreCase);
+        var noWh = await Assert.ThrowsAsync<DomainRuleException>(() => inv.ReceiveAsync(item, Guid.Empty, D, 1, 10m));
+        Assert.Contains("warehouse", noWh.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Empty(await inv.ValuationAsync());
+    }
 }
