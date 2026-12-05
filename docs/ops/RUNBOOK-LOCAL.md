@@ -10,3 +10,5 @@ Needs .NET 8 SDK and PostgreSQL 16.
 New migration: `dotnet ef migrations add <Name> -p src/LedgerHub.Infrastructure -s src/LedgerHub.Web`.
 
 Deploy (Render + Neon, free tier): not set up yet, planned at the end of Sprint 0.
+
+If `dotnet test` seems to hang with no output, run `dotnet build-server shutdown` first: the MSBuild and Razor build servers can hold a test run open after an interrupted one.
