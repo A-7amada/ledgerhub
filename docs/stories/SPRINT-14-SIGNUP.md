@@ -18,4 +18,5 @@ The production smoke test on Dec 5 found two things about signup. Both are small
   - T5 the signup screen renders in English and Arabic with the plan list and the opening-balance field.
   - T6 an operator sets a company plan from the console: the plan is stored and `tenant.plan` is audited.
 
-  Outcome (Dec 5): implemented in `SignupController` (parse before create, clear amount error), `SubscriptionService.SetPlanAsync`, `ConsoleController.SetPlan`, a plan select and Set plan button on /Console, and the `SetPlan` label in both resource files. OnboardingTests: 6 of 6 pass.
+  Outcome (Dec 5): implemented in `SignupController` (lines parsed and validated before anything is written: at least two lines, debits equal credits, every code in the starting chart; amounts that are not numbers get their own message), `ConsoleController.SetPlan` using the existing audited `PlatformService.ChangePlanAsync` (`tenant.plan.change`), a plan select and Set plan button on /Console, and the `SetPlan` label in both resource files. OnboardingTests: 6 of 6 pass.
+  Second gap found while checking the fix on staging: a single valid opening line parsed fine but the journal was refused after the company existed ("A journal needs at least two lines"). That is why the pre-create validation covers the journal shape and the codes, not only the parse.

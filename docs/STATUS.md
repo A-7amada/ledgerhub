@@ -133,5 +133,5 @@ Nightly encrypted dump, verified Dec 5: the five `LEDGERHUB_BACKUP_*` variables 
 
 Open production gaps:
 - The production Neon project has no manual snapshot yet: free Neon allows one manual snapshot per project and the staging project holds it ("production at 2026-12-05 15:57:53 UTC"). The nightly encrypted dump covers the data in the meantime.
-- Signup was not atomic (found by the smoke test on Dec 5). Fixed by LH-151 on staging; it ships to production with the next production deploy.
+- Signup was not atomic (found by the smoke test on Dec 5): the company was written before the opening balances were even parsed, and a single or unbalanced line was refused only after the company existed. Fixed by LH-151 on staging (parse, journal shape, balance and account codes all checked first); it ships to production with the next production deploy.
 - There was no way to give a company a plan after signup. Fixed by LH-151 (`/Console` plan select + Set plan, audited as `tenant.plan`), same next production deploy.
