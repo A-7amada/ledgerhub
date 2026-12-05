@@ -343,4 +343,17 @@
   <data name="Operators" xml:space="preserve"><value>Console operator emails (comma separated)</value></data>
   <data name="SweepNow" xml:space="preserve"><value>Run the clock now</value></data>
   <data name="SweepResult" xml:space="preserve"><value>Sweep result</value></data>
+  <data name="Billing" xml:space="preserve"><value>Billing</value></data>
+  <data name="BillingIntro" xml:space="preserve"><value>Pay for the plan your company is on. The provider shipped with this build moves no money: it signs the same callback a real provider sends.</value></data>
+  <data name="Plans" xml:space="preserve"><value>Plans</value></data>
+  <data name="Price" xml:space="preserve"><value>Price</value></data>
+  <data name="Subscribe" xml:space="preserve"><value>Subscribe</value></data>
+  <data name="Invoices" xml:space="preserve"><value>Invoices</value></data>
+  <data name="Reference" xml:space="preserve"><value>Reference</value></data>
+  <data name="Created" xml:space="preserve"><value>Created</value></data>
+  <data name="Checkout" xml:space="preserve"><value>Checkout</value></data>
+  <data name="CheckoutIntro" xml:space="preserve"><value>This page stands in for the provider's checkout. Paying sends a signed callback to the same webhook a real provider calls.</value></data>
+  <data name="PayNow" xml:space="preserve"><value>Pay now</value></data>
+  <data name="SimulateFailure" xml:space="preserve"><value>Simulate a failed payment</value></data>
+  <data name="Currency" xml:space="preserve"><value>Currency</value></data>
 </root>

@@ -343,4 +343,17 @@
   <data name="Operators" xml:space="preserve"><value>بريد مشغلي اللوحة (مفصولة بفاصلة)</value></data>
   <data name="SweepNow" xml:space="preserve"><value>تشغيل الميعاد الآن</value></data>
   <data name="SweepResult" xml:space="preserve"><value>نتيجة التشغيل</value></data>
+  <data name="Billing" xml:space="preserve"><value>الاشتراك والفواتير</value></data>
+  <data name="BillingIntro" xml:space="preserve"><value>ادفع مقابل الخطة التي تستخدمها شركتك. المزود المرفق بهذه النسخة لا يحول أموالاً: يوقّع نفس الإشعار الذي يرسله المزود الحقيقي.</value></data>
+  <data name="Plans" xml:space="preserve"><value>الخطط</value></data>
+  <data name="Price" xml:space="preserve"><value>السعر</value></data>
+  <data name="Subscribe" xml:space="preserve"><value>اشتراك</value></data>
+  <data name="Invoices" xml:space="preserve"><value>الفواتير</value></data>
+  <data name="Reference" xml:space="preserve"><value>المرجع</value></data>
+  <data name="Created" xml:space="preserve"><value>تاريخ الإنشاء</value></data>
+  <data name="Checkout" xml:space="preserve"><value>الدفع</value></data>
+  <data name="CheckoutIntro" xml:space="preserve"><value>هذه الصفحة بديل عن صفحة الدفع لدى المزود. الدفع يرسل إشعاراً موقّعاً إلى نفس الويب هوك الذي يستدعيه المزود الحقيقي.</value></data>
+  <data name="PayNow" xml:space="preserve"><value>ادفع الآن</value></data>
+  <data name="SimulateFailure" xml:space="preserve"><value>محاكاة دفعة فاشلة</value></data>
+  <data name="Currency" xml:space="preserve"><value>العملة</value></data>
 </root>

@@ -1,0 +1,22 @@
+@model LedgerHub.Domain.Platform.BillingInvoice
+@{
+    ViewData["Title"] = T["Checkout"].Value;
+    var company = ViewBag.Company as string ?? "";
+}
+<h2>@T["Checkout"]</h2>
+<p class="text-muted">@T["CheckoutIntro"]</p>
+<p><strong>@T["Reference"]:</strong> @Model.Reference</p>
+<p><strong>@T["Plan"]:</strong> @Model.PlanCode</p>
+<p><strong>@T["Amount"]:</strong> @Model.Amount.ToString("0.00") @Model.Currency</p>
+<div class="d-flex gap-2">
+    <form method="post" action="/Billing/CheckoutPay">
+        <input type="hidden" name="reference" value="@Model.Reference" />
+        <input type="hidden" name="outcome" value="pay" />
+        <button class="btn btn-success">@T["PayNow"]</button>
+    </form>
+    <form method="post" action="/Billing/CheckoutPay">
+        <input type="hidden" name="reference" value="@Model.Reference" />
+        <input type="hidden" name="outcome" value="fail" />
+        <button class="btn btn-outline-danger">@T["SimulateFailure"]</button>
+    </form>
+</div>

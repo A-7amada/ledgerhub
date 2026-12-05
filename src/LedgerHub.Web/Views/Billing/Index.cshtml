@@ -1,0 +1,61 @@
+@model List<LedgerHub.Domain.Platform.BillingInvoice>
+@{
+    ViewData["Title"] = T["Billing"].Value;
+    var plans = ViewBag.Plans as List<LedgerHub.Domain.Platform.Plan> ?? new List<LedgerHub.Domain.Platform.Plan>();
+    var prices = ViewBag.Prices as Dictionary<Guid, decimal> ?? new Dictionary<Guid, decimal>();
+    var sub = ViewBag.Subscription as LedgerHub.Infrastructure.Services.SubscriptionService.Subscription;
+    var message = ViewBag.Message as string;
+}
+<h2>@T["Billing"]</h2>
+<p class="text-muted">@T["BillingIntro"]</p>
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="alert alert-info">@message</div>
+}
+@if (sub != null)
+{
+    <p><strong>@T["Status"]:</strong> @sub.Status</p>
+}
+<h3>@T["Plans"]</h3>
+<table class="table table-sm">
+    <thead><tr><th>@T["Plan"]</th><th>@T["Price"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var p in plans)
+    {
+        var price = prices.ContainsKey(p.Id) ? prices[p.Id] : 0m;
+        <tr>
+            <td>@p.Name (@p.Code)</td>
+            <td>@price.ToString("0.00") EGP</td>
+            <td>
+                <form method="post" action="/Billing/Subscribe">
+                    <input type="hidden" name="planId" value="@p.Id" />
+                    <button class="btn btn-sm btn-outline-primary">@T["Subscribe"]</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+<h3>@T["Invoices"]</h3>
+@if (Model.Count == 0)
+{
+    <p class="text-muted">@T["NoInvoices"]</p>
+}
+else
+{
+    <table class="table table-sm">
+        <thead><tr><th>@T["Reference"]</th><th>@T["Plan"]</th><th>@T["Amount"]</th><th>@T["Status"]</th><th>@T["Created"]</th></tr></thead>
+        <tbody>
+        @foreach (var i in Model)
+        {
+            <tr>
+                <td>@i.Reference</td>
+                <td>@i.PlanCode</td>
+                <td>@i.Amount.ToString("0.00") @i.Currency</td>
+                <td>@i.Status</td>
+                <td>@i.CreatedUtc.ToString("yyyy-MM-dd HH:mm")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
