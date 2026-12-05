@@ -26,3 +26,4 @@ Cross-cutting acceptance for every story: bilingual AR/EN strings, tenant isolat
 | Story | Finding | Where |
 |---|---|---|
 | LH-143 | label the 109 form controls in 16 views outside the key pages (Inventory 25, Finance/Returns 16, Trade 16, Purchasing 11, Signup 7, Employees 6, Finance/Journals 5, Purchasing/Order 5, Notifications 4, WhatsApp 4, Portal 3, Payroll 2, Trade/Order 2, Approvals 1, Audit 1, Integration/Mapping 1), then widen the accessibility checklist test to those pages | audit/ACCESSIBILITY.md |
+| LH-144 | find out why /Employees/Add on a freshly signed-up staging company creates no employee and shows no error (suspect the field encryption key is not set on staging), then fix the configuration or show the error | docs/STATUS.md LH-097 row |
