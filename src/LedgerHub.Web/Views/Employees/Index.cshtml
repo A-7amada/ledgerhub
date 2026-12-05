@@ -5,10 +5,19 @@
 @if (Model.Count == 0) { <p class="text-muted">@T["NoEmployees"]</p> }
 else
 {
+var users = ViewBag.Users as List<LedgerHub.Domain.Identity.AppUser> ?? new List<LedgerHub.Domain.Identity.AppUser>();
 <table class="table table-sm">
-    <thead><tr><th>@T["Code"]</th><th>@T["Name"]</th><th>@T["HireDate"]</th><th class="text-end">@T["BasicSalary"]</th></tr></thead>
+    <thead><tr><th>@T["Code"]</th><th>@T["Name"]</th><th>@T["HireDate"]</th><th class="text-end">@T["BasicSalary"]</th><th>@T["LinkSignIn"]</th></tr></thead>
     <tbody>
-    @foreach (var e in Model) { <tr><td>@e.Code</td><td>@(System.Globalization.CultureInfo.CurrentUICulture.Name.StartsWith("ar") ? e.NameAr : e.NameEn)</td><td>@e.HireDate.ToString("yyyy-MM-dd")</td><td class="text-end">@e.BasicSalary.ToString("N2")</td></tr> }
+    @foreach (var e in Model)
+    {
+        var linked = users.FirstOrDefault(u => u.Id == e.UserId);
+        <tr><td>@e.Code</td><td>@(System.Globalization.CultureInfo.CurrentUICulture.Name.StartsWith("ar") ? e.NameAr : e.NameEn)</td><td>@e.HireDate.ToString("yyyy-MM-dd")</td><td class="text-end">@e.BasicSalary.ToString("N2")</td>
+            <td><form method="post" asp-action="LinkUser" class="d-flex gap-1"><input type="hidden" name="employeeId" value="@e.Id" />
+                <select name="userId" class="form-select form-select-sm">@foreach (var u in users) { <option value="@u.Id" selected="@(u.Id == e.UserId ? "selected" : null)">@u.UserName</option> }</select>
+                <button class="btn btn-sm btn-outline-primary">@T["LinkSignIn"]</button></form>
+                @if (linked != null) { <span class="text-muted small">@linked.UserName</span> }</td></tr>
+    }
     </tbody>
 </table>
 }

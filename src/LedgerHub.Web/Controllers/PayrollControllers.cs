@@ -18,7 +18,27 @@ public class EmployeesController : Controller
     public async Task<IActionResult> Index()
     {
         await using var db = _f.Create(_c.TenantId!.Value, _c.UserId);
+        ViewBag.Users = await db.Users.AsNoTracking().OrderBy(u => u.UserName).ToListAsync();
         return View(await db.Employees.AsNoTracking().OrderBy(e => e.Code).ToListAsync());
+    }
+
+    /// <summary>LH-070: link the worker's sign-in to their employee record so the portal can scope what they see.</summary>
+    [HttpPost, RequirePermission(Permissions.UsersManage)]
+    public async Task<IActionResult> LinkUser(Guid employeeId, Guid userId)
+    {
+        await using var db = _f.Create(_c.TenantId!.Value, _c.UserId);
+        var e = await db.Employees.FirstOrDefaultAsync(x => x.Id == employeeId);
+        if (e == null) return NotFound();
+        var taken = await db.Employees.AnyAsync(x => x.UserId == userId && x.Id != employeeId);
+        if (taken) TempData["Error"] = "That sign-in is already linked to another employee.";
+        else
+        {
+            e.UserId = userId;
+            db.AuditEntries.Add(new LedgerHub.Domain.Audit.AuditEntry { TenantId = _c.TenantId!.Value, UserId = _c.UserId, Action = "employee.link", Entity = "Employee", EntityId = e.Id.ToString(), After = System.Text.Json.JsonSerializer.Serialize(new { userId }) });
+            await db.SaveChangesAsync();
+            TempData["Ok"] = e.Code;
+        }
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpPost, RequirePermission(Permissions.FinancePost)]

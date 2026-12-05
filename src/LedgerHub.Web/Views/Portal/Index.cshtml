@@ -1,0 +1,78 @@
+@{
+    ViewData["Title"] = T["Portal"].Value;
+    var me = ViewBag.Me as LedgerHub.Domain.Workforce.Employee;
+    var payslips = ViewBag.Payslips as List<LedgerHub.Infrastructure.Services.PayslipRow>;
+    var punches = ViewBag.Punches as List<LedgerHub.Domain.Workforce.Punch>;
+    var leaves = ViewBag.Leaves as List<LedgerHub.Domain.Workforce.LeaveRequest>;
+    var types = ViewBag.Types as List<LedgerHub.Domain.Workforce.LeaveType>;
+    var balances = ViewBag.Balances as Dictionary<Guid, decimal>;
+}
+<h2>@T["Portal"]</h2>
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+@if (TempData["Ok"] is string ok) { <div class="alert alert-success">@T["LeaveSubmitted"] @ok</div> }
+@if (ViewBag.Message is string msg)
+{
+    <div class="alert alert-info">@msg</div>
+}
+else
+{
+    <p class="lead">@me!.Code &middot; @me.NameEn</p>
+
+    <div class="row g-3">
+        <div class="col-12 col-lg-6">
+            <h4>@T["MyPayslips"]</h4>
+            @if (payslips == null || payslips.Count == 0) { <p class="text-muted">@T["NoPayslips"]</p> }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead><tr><th>@T["Period"]</th><th class="text-end">@T["Gross"]</th><th class="text-end">@T["Deductions"]</th><th class="text-end">@T["Net"]</th><th>@T["Status"]</th></tr></thead>
+                        <tbody>
+                        @foreach (var p in payslips)
+                        {
+                            <tr><td>@p.Year-@p.Month.ToString("00")</td><td class="text-end">@p.Gross.ToString("N2")</td>
+                                <td class="text-end">@((p.Insurance + p.Tax + p.LoanDeduction).ToString("N2"))</td>
+                                <td class="text-end"><strong>@p.Net.ToString("N2")</strong></td><td>@p.RunStatus</td></tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+        <div class="col-12 col-lg-6">
+            <h4>@T["MyLeave"]</h4>
+            <ul class="list-unstyled">
+                @foreach (var t in types ?? new List<LedgerHub.Domain.Workforce.LeaveType>())
+                {
+                    <li>@t.Name: <strong>@(balances != null && balances.TryGetValue(t.Id, out var b) ? b.ToString("0.##") : "0")</strong></li>
+                }
+            </ul>
+            <form method="post" asp-action="RequestLeave" class="row g-2 mb-3">
+                <div class="col-12 col-sm-6"><select name="typeId" class="form-select">@foreach (var t in types ?? new List<LedgerHub.Domain.Workforce.LeaveType>()) { <option value="@t.Id">@t.Name</option> }</select></div>
+                <div class="col-6 col-sm-3"><input name="from" type="date" class="form-control" required /></div>
+                <div class="col-6 col-sm-3"><input name="to" type="date" class="form-control" required /></div>
+                <div class="col-12"><button class="btn btn-primary w-100" type="submit">@T["RequestLeave"]</button></div>
+            </form>
+            @if (leaves == null || leaves.Count == 0) { <p class="text-muted">@T["NoLeaveRequests"]</p> }
+            else
+            {
+                <table class="table table-sm">
+                    <thead><tr><th>@T["From"]</th><th>@T["To"]</th><th class="text-end">@T["Days"]</th><th>@T["Status"]</th></tr></thead>
+                    <tbody>@foreach (var l in leaves) { <tr><td>@l.From.ToString("yyyy-MM-dd")</td><td>@l.To.ToString("yyyy-MM-dd")</td><td class="text-end">@l.Days.ToString("0.##")</td><td>@l.Status</td></tr> }</tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    <h4>@T["MyAttendance"]</h4>
+    @if (punches == null || punches.Count == 0) { <p class="text-muted">@T["NoPunches"]</p> }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead><tr><th>@T["When"]</th><th>@T["Source"]</th></tr></thead>
+                <tbody>@foreach (var p in punches) { <tr><td>@p.AtUtc.ToString("yyyy-MM-dd HH:mm")</td><td>@p.Source</td></tr> }</tbody>
+            </table>
+        </div>
+    }
+}

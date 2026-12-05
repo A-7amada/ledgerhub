@@ -241,4 +241,21 @@
   <data name="BackToPurchasing" xml:space="preserve"><value>Back to purchasing</value></data>
   <data name="AddSupplier" xml:space="preserve"><value>Add supplier</value></data>
   <data name="SupplierCode" xml:space="preserve"><value>Supplier code</value></data>
+  <data name="NavPortal" xml:space="preserve"><value>My portal</value></data>
+  <data name="Portal" xml:space="preserve"><value>My portal</value></data>
+  <data name="MyPayslips" xml:space="preserve"><value>My payslips</value></data>
+  <data name="NoPayslips" xml:space="preserve"><value>No payslips yet</value></data>
+  <data name="Deductions" xml:space="preserve"><value>Deductions</value></data>
+  <data name="MyLeave" xml:space="preserve"><value>My leave</value></data>
+  <data name="RequestLeave" xml:space="preserve"><value>Request leave</value></data>
+  <data name="NoLeaveRequests" xml:space="preserve"><value>No leave requests yet</value></data>
+  <data name="From" xml:space="preserve"><value>From</value></data>
+  <data name="To" xml:space="preserve"><value>To</value></data>
+  <data name="Days" xml:space="preserve"><value>Days</value></data>
+  <data name="MyAttendance" xml:space="preserve"><value>My attendance</value></data>
+  <data name="NoPunches" xml:space="preserve"><value>No punches in the last 30 days</value></data>
+  <data name="When" xml:space="preserve"><value>When</value></data>
+  <data name="Source" xml:space="preserve"><value>Source</value></data>
+  <data name="LeaveSubmitted" xml:space="preserve"><value>Leave request sent:</value></data>
+  <data name="LinkSignIn" xml:space="preserve"><value>Link sign-in</value></data>
 </root>
