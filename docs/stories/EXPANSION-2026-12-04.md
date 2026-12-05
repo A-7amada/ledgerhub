@@ -70,6 +70,10 @@ Feature F13.6 Outbound to PeopleHub:
 ### Sprint S11: Projects and labour costing (Epic E14) — fills the LH-045 gap
 Feature F14.1 Projects:
 - **LH-096 Projects (job orders).** Code, name, optional customer, dates, status; linked to a cost centre. AC: deactivate instead of delete once used; code unique per tenant. Tests: T1 duplicate code rejected; T2 used project cannot be deleted; T3 tenant isolation.
+  Test cases written before the code (Dec 5):
+  - T1 duplicate code rejected: creating a second project with a code already used in the same company is refused and names the code, while the same code in another company is accepted.
+  - T2 used project cannot be deleted: an unused project can be deleted; once a document points at it, delete is refused and says to close it instead, and closing then reopening changes only the status while the project keeps its history.
+  - T3 tenant isolation: company A's projects are invisible to company B in the service and in a direct query under B's tenant context.
 Feature F14.2 Labour on projects:
 - **LH-097 Employee-project assignment and payroll allocation.** As finance I want labour cost split by project. AC: dated assignment (like cost-centre assignment); payroll posting splits journal lines by project when an assignment exists; LH-045 labour report gains the project filter it is missing; PeopleHub-synced employees assignable (read-only records stay read-only otherwise). Tests: T1 split sums equal the run totals; T2 report equals GL; T3 employee on two projects in one month splits correctly.
 - **LH-098 Project margin report.** Revenue (invoices linked to the project) vs labour and stock issued to the project. AC: sample project margin equals a manual calculation; export CSV. Tests: T1 margin fixture; T2 empty project shows zeroes, not an error.

@@ -404,4 +404,40 @@
   <data name="LoadSeedCount" xml:space="preserve"><value>Invoices</value></data>
   <data name="LoadSeedRun" xml:space="preserve"><value>Add invoices</value></data>
   <data name="MetricsLink" xml:space="preserve"><value>Platform metrics</value></data>
+  <data name="NavProjects" xml:space="preserve">
+    <value>Projects</value>
+  </data>
+  <data name="Projects" xml:space="preserve">
+    <value>Projects</value>
+  </data>
+  <data name="ProjectCode" xml:space="preserve">
+    <value>Project code</value>
+  </data>
+  <data name="ProjectName" xml:space="preserve">
+    <value>Project name</value>
+  </data>
+  <data name="StartDate" xml:space="preserve">
+    <value>Start date</value>
+  </data>
+  <data name="EndDate" xml:space="preserve">
+    <value>End date</value>
+  </data>
+  <data name="Closed" xml:space="preserve">
+    <value>Closed</value>
+  </data>
+  <data name="NoProjects" xml:space="preserve">
+    <value>No projects yet.</value>
+  </data>
+  <data name="CreateProject" xml:space="preserve">
+    <value>Create project</value>
+  </data>
+  <data name="CloseProject" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="ReopenProject" xml:space="preserve">
+    <value>Reopen</value>
+  </data>
+  <data name="DeleteProject" xml:space="preserve">
+    <value>Delete</value>
+  </data>
 </root>

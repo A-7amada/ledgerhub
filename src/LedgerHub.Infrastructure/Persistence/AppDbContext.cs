@@ -20,6 +20,7 @@ public class AppDbContext : DbContext
 
     public DbSet<Tenant> Tenants => Set<Tenant>();
     public DbSet<CostCentre> CostCentres => Set<CostCentre>();
+    public DbSet<Project> Projects => Set<Project>();
     public DbSet<AppUser> Users => Set<AppUser>();
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
@@ -129,6 +130,16 @@ public class AppDbContext : DbContext
             e.Property(x => x.Code).HasMaxLength(30).IsRequired();
             e.Property(x => x.NameAr).HasMaxLength(200).IsRequired();
             e.Property(x => x.NameEn).HasMaxLength(200).IsRequired();
+            e.HasIndex(x => new { x.TenantId, x.Code }).IsUnique();
+            e.HasOne<Tenant>().WithMany().HasForeignKey(x => x.TenantId);
+        });
+        b.Entity<Project>(e =>
+        {
+            e.ToTable("projects");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Code).HasMaxLength(30).IsRequired();
+            e.Property(x => x.Name).HasMaxLength(200).IsRequired();
+            e.Property(x => x.Status).HasMaxLength(20).IsRequired();
             e.HasIndex(x => new { x.TenantId, x.Code }).IsUnique();
             e.HasOne<Tenant>().WithMany().HasForeignKey(x => x.TenantId);
         });

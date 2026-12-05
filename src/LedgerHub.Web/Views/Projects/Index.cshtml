@@ -1,0 +1,55 @@
+@model List<LedgerHub.Domain.Tenancy.Project>
+@{
+    ViewData["Title"] = T["Projects"].Value;
+    var customers = (List<LedgerHub.Domain.Master.Party>)ViewBag.Customers;
+    var centres = (List<LedgerHub.Domain.Tenancy.CostCentre>)ViewBag.CostCentres;
+    var names = (Dictionary<Guid, string>)ViewBag.Names;
+    var centreNames = centres.ToDictionary(c => c.Id, c => c.Code);
+}
+<h2>@T["Projects"]</h2>
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+@if (Model.Count == 0) { <p class="text-muted">@T["NoProjects"]</p> }
+else
+{
+<table class="table table-sm">
+    <thead><tr><th>@T["ProjectCode"]</th><th>@T["ProjectName"]</th><th>@T["Customer"]</th><th>@T["CostCentre"]</th><th>@T["StartDate"]</th><th>@T["EndDate"]</th><th>@T["Status"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var p in Model)
+    {
+        <tr>
+            <td>@p.Code</td>
+            <td>@p.Name</td>
+            <td>@(p.CustomerId.HasValue && names.TryGetValue(p.CustomerId.Value, out var n) ? n : "")</td>
+            <td>@(p.CostCentreId.HasValue && centreNames.TryGetValue(p.CostCentreId.Value, out var cc) ? cc : "")</td>
+            <td>@(p.StartDate?.ToString("yyyy-MM-dd") ?? "")</td>
+            <td>@(p.EndDate?.ToString("yyyy-MM-dd") ?? "")</td>
+            <td>@(p.Status == "Closed" ? T["Closed"].Value : T["Open"].Value)</td>
+            <td class="d-flex gap-1">
+                @if (p.Status == "Open")
+                {
+                    <form method="post" asp-action="Close"><input type="hidden" name="id" value="@p.Id" /><button class="btn btn-sm btn-outline-secondary" type="submit">@T["CloseProject"]</button></form>
+                }
+                else
+                {
+                    <form method="post" asp-action="Reopen"><input type="hidden" name="id" value="@p.Id" /><button class="btn btn-sm btn-outline-secondary" type="submit">@T["ReopenProject"]</button></form>
+                }
+                @if (!p.IsUsed)
+                {
+                    <form method="post" asp-action="Delete"><input type="hidden" name="id" value="@p.Id" /><button class="btn btn-sm btn-outline-danger" type="submit">@T["DeleteProject"]</button></form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+}
+<h3>@T["CreateProject"]</h3>
+<form method="post" asp-action="Create" class="row g-2 mb-4">
+    <div class="col-auto"><label class="form-label d-block" for="pCode">@T["ProjectCode"]</label><input id="pCode" name="code" class="form-control" required /></div>
+    <div class="col-auto"><label class="form-label d-block" for="pName">@T["ProjectName"]</label><input id="pName" name="name" class="form-control" required /></div>
+    <div class="col-auto"><label class="form-label d-block" for="pCustomer">@T["Customer"]</label><select id="pCustomer" name="customerId" class="form-select"><option value=""></option>@foreach (var c in customers) { <option value="@c.Id">@c.Code @c.Name</option> }</select></div>
+    <div class="col-auto"><label class="form-label d-block" for="pCentre">@T["CostCentre"]</label><select id="pCentre" name="costCentreId" class="form-select"><option value=""></option>@foreach (var c in centres) { <option value="@c.Id">@c.Code</option> }</select></div>
+    <div class="col-auto"><label class="form-label d-block" for="pStart">@T["StartDate"]</label><input id="pStart" name="startDate" type="date" class="form-control" /></div>
+    <div class="col-auto"><label class="form-label d-block" for="pEnd">@T["EndDate"]</label><input id="pEnd" name="endDate" type="date" class="form-control" /></div>
+    <div class="col-auto align-self-end"><button class="btn btn-primary" type="submit">@T["CreateProject"]</button></div>
+</form>
