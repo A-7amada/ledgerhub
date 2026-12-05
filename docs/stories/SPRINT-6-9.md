@@ -15,7 +15,7 @@
 - LH-071 Notifications centre. AC: in-app plus email/WhatsApp channels by preference; templates AR/EN. Tests: T1 preference respected.
 - LH-072 WhatsApp bot (payslip, leave, approve/reject). AC: number-to-user verified by one-time code; approvals need confirm step; free-tier provider limits documented. Tests: T1 unverified number refused; T2 approve updates item; T3 audit written.
 ## Epic E10 Reporting and analytics
-- LH-073 Dashboards by role (owner, finance, HR). AC: KPIs load under 3 s on seeded data. Tests: T1 numbers tie to reports.
+- LH-073 Dashboards by role (owner, finance, HR). AC: KPIs load under 3 s on seeded data. Tests: T1 numbers tie to reports; T2 the role decides the cards; T3 under 3 s with a lot of rows. Done Dec 5: /Dashboard, /Dashboard/Finance (finance.view) and /Dashboard/People (hr.view); see docs/STATUS.md.
   Test cases written before the code (Dec 5):
   - T1 numbers tie to the reports: on a company with one posted invoice of 10,000 and one posted expense of 4,000, the owner dashboard shows revenue 10,000, expenses 4,000 and net income 6,000, and those three numbers equal `IncomeStatementAsync` for the same period; receivables on the dashboard equal the sum of the unpaid invoice balances, and payables equal the sum of the unpaid bill balances.
   - T2 the role decides the cards: an owner sees revenue, expenses, net income, receivables and payables; a finance user sees the same money cards; an HR user sees headcount, attendance exceptions and leave requests awaiting approval and no money card; a user with neither permission sees no dashboard card, and a direct request to a card's route that the role does not hold answers 403. Arabic renders the same cards right-to-left with Arabic labels.
