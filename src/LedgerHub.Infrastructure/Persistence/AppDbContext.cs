@@ -25,6 +25,8 @@ public class AppDbContext : DbContext
     public DbSet<AssetCategory> AssetCategories => Set<AssetCategory>();
     public DbSet<FixedAsset> FixedAssets => Set<FixedAsset>();
     public DbSet<BudgetLine> BudgetLines => Set<BudgetLine>();
+    public DbSet<RecurringJournal> RecurringJournals => Set<RecurringJournal>();
+    public DbSet<RecurringJournalLine> RecurringJournalLines => Set<RecurringJournalLine>();
     public DbSet<AppUser> Users => Set<AppUser>();
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
