@@ -399,4 +399,8 @@
   <data name="BillingConsole" xml:space="preserve"><value>Billing and usage</value></data>
   <data name="UsageBillingTitle" xml:space="preserve"><value>Platform billing</value></data>
   <data name="UsageBillingIntro" xml:space="preserve"><value>What every company used in the period, counted from the rows it wrote, next to what it was invoiced and what it paid.</value></data>
+  <data name="LoadSeedTitle" xml:space="preserve"><value>Load-test seed</value></data>
+  <data name="LoadSeedHelp" xml:space="preserve"><value>Adds draft sales invoices to a company so a load test has a big data set. Platform operators only.</value></data>
+  <data name="LoadSeedCount" xml:space="preserve"><value>Invoices</value></data>
+  <data name="LoadSeedRun" xml:space="preserve"><value>Add invoices</value></data>
 </root>

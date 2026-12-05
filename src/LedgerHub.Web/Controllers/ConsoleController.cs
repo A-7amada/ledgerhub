@@ -1,3 +1,4 @@
+using LedgerHub.Domain.Master;
 using LedgerHub.Infrastructure.Persistence;
 using LedgerHub.Infrastructure.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -103,5 +104,13 @@ public class ConsoleController : Controller
         TempData["Sweep"] = $"{r.PastDue} past due, {r.Suspended} suspended, past retention: "
             + (r.PastRetention.Count == 0 ? "none" : string.Join(", ", r.PastRetention));
         return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>LH-090: the load-test seeder, platform operators only.</summary>
+    [HttpPost]
+    public async Task<IActionResult> SeedInvoices(Guid tenantId, int count)
+    {
+        try { return Done($"{await new LoadSeedService(_f).SeedInvoicesAsync(tenantId, count)} draft invoices added for load testing."); }
+        catch (DomainRuleException ex) { return Done(ex.Message); }
     }
 }

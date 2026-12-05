@@ -37,6 +37,10 @@
 
 # Sprint 9: Hardening and upgrade (Epic E12)
 - LH-090 Load test on staging with seeded 100k invoices. AC: p95 under agreed targets, report committed. Tests: scripted run.
+  Test cases written before the code (Dec 5):
+  - T1 scripted run: the load seeder adds 100,000 draft sales invoices to one company in server-side batches, the script then signs in and drives the Sales list, Trial balance, Journals and Import pages for a fixed number of requests, and the run writes a committed report with p50 and p95 per page, the error count and the pass or fail against the targets.
+  - Targets agreed for the free tier: p95 at or under 3.0 s per page and no 5xx across 60 requests at 3 concurrent clients; the seeded invoices must show in the sales list and the trial balance must still balance.
+  - The seeder is a platform-operator action on the console: a user who is not an operator gets 403, and a company with no customer is refused with a clear message.
 - LH-091 Security review: dependency scan, OWASP checklist, secrets scan in CI, rate limits. Tests: CI gates.
 - LH-092 Backup and restore drill. AC: daily encrypted backup; restore to a fresh branch verified by row counts and a smoke test. Tests: T1 restore smoke test passes.
 - LH-093 Observability: metrics, alerts doc, dead-letter visibility. Tests: T1 metrics endpoint exposes job series.

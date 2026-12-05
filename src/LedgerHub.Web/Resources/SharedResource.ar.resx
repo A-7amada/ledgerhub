@@ -399,4 +399,8 @@
   <data name="BillingConsole" xml:space="preserve"><value>الفواتير والاستخدام</value></data>
   <data name="UsageBillingTitle" xml:space="preserve"><value>فواتير المنصة</value></data>
   <data name="UsageBillingIntro" xml:space="preserve"><value>ما استخدمته كل شركة في الفترة، محسوباً من الصفوف التي كتبتها، مع ما تمت فوترته وما دُفع.</value></data>
+  <data name="LoadSeedTitle" xml:space="preserve"><value>بيانات اختبار الحمل</value></data>
+  <data name="LoadSeedHelp" xml:space="preserve"><value>يضيف فواتير بيع مسودة إلى شركة حتى يجد اختبار الحمل بيانات كبيرة. لمشغلي المنصة فقط.</value></data>
+  <data name="LoadSeedCount" xml:space="preserve"><value>الفواتير</value></data>
+  <data name="LoadSeedRun" xml:space="preserve"><value>أضف الفواتير</value></data>
 </root>
