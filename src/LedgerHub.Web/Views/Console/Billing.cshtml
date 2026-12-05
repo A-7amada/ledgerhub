@@ -1,12 +1,12 @@
 @using LedgerHub.Infrastructure.Services
 @model List<TenantUsage>
 @{
-    ViewData["Title"] = T["BillingTitle"].Value;
+    ViewData["Title"] = T["UsageBillingTitle"].Value;
     var from = (DateTime)ViewBag.From;
     var to = (DateTime)ViewBag.To;
 }
-<h2>@T["BillingTitle"]</h2>
-<p class="text-muted">@T["BillingIntro"]</p>
+<h2>@T["UsageBillingTitle"]</h2>
+<p class="text-muted">@T["UsageBillingIntro"]</p>
 <p>
     <strong>@T["UsagePeriod"]:</strong> @from.ToString("yyyy-MM-dd") &rarr; @to.ToString("yyyy-MM-dd")
     <a class="ms-3" href="/Console">@T["PlatformConsole"]</a>

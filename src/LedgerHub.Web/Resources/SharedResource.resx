@@ -397,4 +397,6 @@
   <data name="UsagePaid" xml:space="preserve"><value>Paid</value></data>
   <data name="UsageTotals" xml:space="preserve"><value>Total</value></data>
   <data name="BillingConsole" xml:space="preserve"><value>Billing and usage</value></data>
+  <data name="UsageBillingTitle" xml:space="preserve"><value>Platform billing</value></data>
+  <data name="UsageBillingIntro" xml:space="preserve"><value>What every company used in the period, counted from the rows it wrote, next to what it was invoiced and what it paid.</value></data>
 </root>
