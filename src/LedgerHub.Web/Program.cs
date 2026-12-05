@@ -13,10 +13,15 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
-builder.Services.AddControllersWithViews(o => o.Filters.Add<LedgerHub.Web.FeatureViewDataFilter>())
+builder.Services.AddControllersWithViews(o =>
+    {
+        o.Filters.Add<LedgerHub.Web.FeatureViewDataFilter>();
+        o.Filters.Add<LedgerHub.Web.TenantLifecycleFilter>();
+    })
     .AddViewLocalization()
     .AddDataAnnotationsLocalization();
 builder.Services.AddScoped<LedgerHub.Web.FeatureViewDataFilter>();
+builder.Services.AddScoped<LedgerHub.Web.TenantLifecycleFilter>();
 builder.Services.Configure<RequestLocalizationOptions>(o =>
 {
     var cultures = new[] { new CultureInfo("en"), new CultureInfo("ar") };
@@ -137,6 +142,15 @@ if (Environment.GetEnvironmentVariable("LEDGERHUB_SEED_QA_COMPANY") is { Length:
             await db.SaveChangesAsync();
         }
     }
+}
+
+// LH-081: platform policy (trial length, grace days, retention, console operators) is data, seeded once.
+// Operators come from configuration so a fresh deploy can open the console. A database that is not migrated yet is skipped.
+{
+    using var scope = app.Services.CreateScope();
+    var f = scope.ServiceProvider.GetRequiredService<TenantDbFactory>();
+    try { await new SubscriptionService(f).EnsureDefaultsAsync(Environment.GetEnvironmentVariable("PLATFORM_OPERATORS")); }
+    catch (Exception ex) { app.Logger.LogWarning(ex, "Platform settings not seeded yet."); }
 }
 
 app.UseStaticFiles();

@@ -321,4 +321,26 @@
   <data name="OpeningHelp" xml:space="preserve"><value>One line per account: code, debit, credit. Leave an amount empty when it is zero.</value></data>
   <data name="CreateCompany" xml:space="preserve"><value>Create company</value></data>
   <data name="CompanyCreated" xml:space="preserve"><value>Company created. Sign in with the email and password you chose.</value></data>
+  <data name="Subscription" xml:space="preserve"><value>Subscription</value></data>
+  <data name="TrialEnds" xml:space="preserve"><value>Trial ends</value></data>
+  <data name="PastDueSince" xml:space="preserve"><value>Past due since</value></data>
+  <data name="DaysLeft" xml:space="preserve"><value>days left</value></data>
+  <data name="ReadOnlyCompany" xml:space="preserve"><value>This company is read-only. Contact the platform to reactivate it.</value></data>
+  <data name="PlatformConsole" xml:space="preserve"><value>Platform console</value></data>
+  <data name="NoSubscription" xml:space="preserve"><value>No subscription recorded.</value></data>
+  <data name="ConsoleIntro" xml:space="preserve"><value>Every company, its plan and where its subscription stands. Every change here is audited.</value></data>
+  <data name="Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="StartTrial" xml:space="preserve"><value>Start trial</value></data>
+  <data name="Activate" xml:space="preserve"><value>Activate</value></data>
+  <data name="MarkPastDue" xml:space="preserve"><value>Mark past due</value></data>
+  <data name="Suspend" xml:space="preserve"><value>Suspend</value></data>
+  <data name="Reactivate" xml:space="preserve"><value>Reactivate</value></data>
+  <data name="Archive" xml:space="preserve"><value>Archive</value></data>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="TrialDays" xml:space="preserve"><value>Trial days</value></data>
+  <data name="GraceDays" xml:space="preserve"><value>Grace days after a missed payment</value></data>
+  <data name="RetentionDays" xml:space="preserve"><value>Days an archived company is kept</value></data>
+  <data name="Operators" xml:space="preserve"><value>Console operator emails (comma separated)</value></data>
+  <data name="SweepNow" xml:space="preserve"><value>Run the clock now</value></data>
+  <data name="SweepResult" xml:space="preserve"><value>Sweep result</value></data>
 </root>

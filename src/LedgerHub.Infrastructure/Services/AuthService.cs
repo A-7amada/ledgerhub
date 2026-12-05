@@ -13,7 +13,7 @@ public class AuthOptions
 
 public enum LoginStatus { Success, InvalidCredentials, LockedOut, TotpRequired, InvalidTotp, TenantSuspended }
 
-public record LoginResult(LoginStatus Status, Guid? TenantId = null, Guid? UserId = null);
+public record LoginResult(LoginStatus Status, Guid? TenantId = null, Guid? UserId = null, string? Email = null);
 
 public class AuthService
 {
@@ -30,7 +30,9 @@ public class AuthService
         await using (var plat = _f.Create(null, asAppRole: false))
             tenant = await plat.Tenants.AsNoTracking().FirstOrDefaultAsync(t => t.ShortName == tenantShortName);
         if (tenant == null) return new LoginResult(LoginStatus.InvalidCredentials);
-        if (tenant.Status != TenantStatus.Active) return new LoginResult(LoginStatus.TenantSuspended, tenant.Id);
+        // LH-081: a trial and a past-due company still sign in; suspended and archived do not.
+        if (tenant.Status is TenantStatus.Suspended or TenantStatus.Archived)
+            return new LoginResult(LoginStatus.TenantSuspended, tenant.Id);
 
         await using var db = _f.Create(tenant.Id);
         var user = await db.Users.FirstOrDefaultAsync(u => u.UserName == userName && u.IsActive);
@@ -62,6 +64,6 @@ public class AuthService
         user.FailedAccessCount = 0;
         user.LockoutEndUtc = null;
         await db.SaveChangesAsync();
-        return new LoginResult(LoginStatus.Success, tenant.Id, user.Id);
+        return new LoginResult(LoginStatus.Success, tenant.Id, user.Id, user.Email);
     }
 }

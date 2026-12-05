@@ -321,4 +321,26 @@
   <data name="OpeningHelp" xml:space="preserve"><value>سطر لكل حساب: الكود، مدين، دائن. اترك المبلغ فارغًا إذا كان صفرًا.</value></data>
   <data name="CreateCompany" xml:space="preserve"><value>إنشاء الشركة</value></data>
   <data name="CompanyCreated" xml:space="preserve"><value>تم إنشاء الشركة. سجّل الدخول بالبريد وكلمة المرور التي اخترتها.</value></data>
+  <data name="Subscription" xml:space="preserve"><value>الاشتراك</value></data>
+  <data name="TrialEnds" xml:space="preserve"><value>انتهاء فترة التجربة</value></data>
+  <data name="PastDueSince" xml:space="preserve"><value>متأخر السداد منذ</value></data>
+  <data name="DaysLeft" xml:space="preserve"><value>يوم متبقٍ</value></data>
+  <data name="ReadOnlyCompany" xml:space="preserve"><value>هذه الشركة للقراءة فقط. تواصل مع المنصة لإعادة تفعيلها.</value></data>
+  <data name="PlatformConsole" xml:space="preserve"><value>لوحة المنصة</value></data>
+  <data name="NoSubscription" xml:space="preserve"><value>لا يوجد اشتراك مسجل.</value></data>
+  <data name="ConsoleIntro" xml:space="preserve"><value>كل الشركات وخططها وحالة اشتراكها. كل تغيير هنا مسجل في التدقيق.</value></data>
+  <data name="Actions" xml:space="preserve"><value>إجراءات</value></data>
+  <data name="StartTrial" xml:space="preserve"><value>بدء التجربة</value></data>
+  <data name="Activate" xml:space="preserve"><value>تفعيل</value></data>
+  <data name="MarkPastDue" xml:space="preserve"><value>تأخير السداد</value></data>
+  <data name="Suspend" xml:space="preserve"><value>إيقاف</value></data>
+  <data name="Reactivate" xml:space="preserve"><value>إعادة تفعيل</value></data>
+  <data name="Archive" xml:space="preserve"><value>أرشفة</value></data>
+  <data name="Settings" xml:space="preserve"><value>الإعدادات</value></data>
+  <data name="TrialDays" xml:space="preserve"><value>أيام التجربة</value></data>
+  <data name="GraceDays" xml:space="preserve"><value>أيام السماح بعد تأخر السداد</value></data>
+  <data name="RetentionDays" xml:space="preserve"><value>أيام حفظ الشركة المؤرشفة</value></data>
+  <data name="Operators" xml:space="preserve"><value>بريد مشغلي اللوحة (مفصولة بفاصلة)</value></data>
+  <data name="SweepNow" xml:space="preserve"><value>تشغيل الميعاد الآن</value></data>
+  <data name="SweepResult" xml:space="preserve"><value>نتيجة التشغيل</value></data>
 </root>

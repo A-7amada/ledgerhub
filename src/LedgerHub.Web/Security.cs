@@ -81,3 +81,54 @@ public class FeatureViewDataFilter : IAsyncActionFilter
         await next();
     }
 }
+
+/// <summary>
+/// LH-081: a suspended or archived company can still read, but every write is refused with 403.
+/// Signing in and out and the health endpoint stay open, so a company can always see its own state.
+/// </summary>
+public class TenantLifecycleFilter : IAsyncActionFilter
+{
+    private readonly LedgerHub.Infrastructure.Persistence.TenantDbFactory _f;
+    public TenantLifecycleFilter(LedgerHub.Infrastructure.Persistence.TenantDbFactory f) => _f = f;
+
+    private static readonly string[] AlwaysOpen = { "/Account", "/Billing", "/Console", "/health" };
+
+    public async Task OnActionExecutionAsync(ActionExecutingContext c, ActionExecutionDelegate next)
+    {
+        var req = c.HttpContext.Request;
+        var write = !(HttpMethods.IsGet(req.Method) || HttpMethods.IsHead(req.Method) || HttpMethods.IsOptions(req.Method));
+        if (write
+            && c.HttpContext.User.Identity?.IsAuthenticated == true
+            && Guid.TryParse(c.HttpContext.User.FindFirstValue(Claims.Tenant), out var t)
+            && !AlwaysOpen.Any(p => req.Path.StartsWithSegments(p, StringComparison.OrdinalIgnoreCase)))
+        {
+            var sub = await new SubscriptionService(_f).GetAsync(t);
+            if (sub.ReadOnly)
+            {
+                var loc = c.HttpContext.RequestServices.GetService<Microsoft.Extensions.Localization.IStringLocalizer<SharedResource>>();
+                c.Result = new ContentResult
+                {
+                    StatusCode = StatusCodes.Status403Forbidden,
+                    Content = loc?["ReadOnlyCompany"].Value ?? "This company is read-only."
+                };
+                return;
+            }
+        }
+        await next();
+    }
+}
+
+/// <summary>LH-081: the platform console is for operators only, by email, from the platform settings.</summary>
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
+public class RequirePlatformOperatorAttribute : Attribute, IAsyncAuthorizationFilter
+{
+    public async Task OnAuthorizationAsync(AuthorizationFilterContext c)
+    {
+        var u = c.HttpContext.User;
+        if (u.Identity?.IsAuthenticated != true) { c.Result = new UnauthorizedResult(); return; }
+        var svc = new SubscriptionService(c.HttpContext.RequestServices
+            .GetRequiredService<LedgerHub.Infrastructure.Persistence.TenantDbFactory>());
+        if (!await svc.IsOperatorAsync(u.FindFirstValue(ClaimTypes.Email)))
+            c.Result = new StatusCodeResult(StatusCodes.Status403Forbidden);
+    }
+}

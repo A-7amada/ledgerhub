@@ -2,6 +2,8 @@
     ViewData["Title"] = T["PlanModules"].Value;
     var plan = ViewBag.Plan as LedgerHub.Domain.Platform.Plan;
     var features = (LedgerHub.Domain.Platform.PlanFeatures)ViewBag.Features;
+    var sub = ViewBag.Subscription as LedgerHub.Infrastructure.Services.SubscriptionService.Subscription;
+    var isOperator = ViewBag.IsOperator is true;
     var rows = new (string Key, LedgerHub.Domain.Platform.PlanFeatures F)[]
     {
         ("ModuleLedger", LedgerHub.Domain.Platform.PlanFeatures.Ledger),
@@ -9,6 +11,32 @@
         ("ModuleIntegration", LedgerHub.Domain.Platform.PlanFeatures.Integration),
     };
 }
+<h2>@T["Subscription"]</h2>
+@if (sub == null)
+{
+    <p class="text-muted">@T["NoSubscription"]</p>
+}
+else
+{
+    <p><strong>@T["Status"]:</strong> @sub.Status</p>
+    if (sub.Status == LedgerHub.Domain.Tenancy.TenantStatus.Trial)
+    {
+        <p>@T["TrialEnds"]: @sub.TrialEndsUtc?.ToString("yyyy-MM-dd") (@sub.DaysLeft @T["DaysLeft"])</p>
+    }
+    else if (sub.Status == LedgerHub.Domain.Tenancy.TenantStatus.PastDue)
+    {
+        <p>@T["PastDueSince"]: @sub.PastDueSinceUtc?.ToString("yyyy-MM-dd") (@sub.DaysLeft @T["DaysLeft"])</p>
+    }
+    if (sub.ReadOnly)
+    {
+        <div class="alert alert-warning">@T["ReadOnlyCompany"]</div>
+    }
+}
+@if (isOperator)
+{
+    <p><a href="/Console">@T["PlatformConsole"]</a></p>
+}
+
 <h2>@T["PlanModules"]</h2>
 @if (plan == null)
 {

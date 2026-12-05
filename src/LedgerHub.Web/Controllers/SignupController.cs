@@ -44,6 +44,8 @@ public class SignupController : Controller
                 throw new DomainRuleException("That short name is already taken.");
 
             var tenant = await new PlatformService(_f).CreateCompanyAsync(name.Trim(), shortLower, email.Trim(), password!, planId);
+            // LH-081: every new company starts on a trial; its length is a platform setting.
+            await new SubscriptionService(_f).StartTrialAsync(tenant.Id);
 
             var lines = ParseOpening(opening);
             if (lines.Count > 0)

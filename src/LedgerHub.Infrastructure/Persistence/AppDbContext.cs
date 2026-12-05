@@ -25,6 +25,7 @@ public class AppDbContext : DbContext
     public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
     public DbSet<Plan> Plans => Set<Plan>();
+    public DbSet<PlatformSetting> PlatformSettings => Set<PlatformSetting>();
     public DbSet<Account> Accounts => Set<Account>();
     public DbSet<TenantSetting> TenantSettings => Set<TenantSetting>();
 
@@ -164,6 +165,13 @@ public class AppDbContext : DbContext
             e.ToTable("plans");
             e.Property(x => x.Code).HasMaxLength(30).IsRequired();
             e.HasIndex(x => x.Code).IsUnique();
+        });
+        b.Entity<PlatformSetting>(e =>
+        {
+            e.ToTable("platform_settings");
+            e.HasKey(x => x.Key);
+            e.Property(x => x.Key).HasMaxLength(100);
+            e.Property(x => x.Value).HasMaxLength(1000).IsRequired();
         });
         b.Entity<Account>(e =>
         {

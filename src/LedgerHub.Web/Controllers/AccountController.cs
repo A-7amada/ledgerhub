@@ -31,7 +31,8 @@ public class AccountController : Controller
         {
             new Claim(ClaimTypes.NameIdentifier, r.UserId!.Value.ToString()),
             new Claim(Claims.Tenant, r.TenantId!.Value.ToString()),
-            new Claim(ClaimTypes.Name, userName!)
+            new Claim(ClaimTypes.Name, userName!),
+            new Claim(ClaimTypes.Email, r.Email ?? "")
         }, CookieAuthenticationDefaults.AuthenticationScheme);
         await HttpContext.SignInAsync(new ClaimsPrincipal(id));
         if (form) return LocalRedirect(Url.IsLocalUrl(returnUrl) ? returnUrl! : "/");

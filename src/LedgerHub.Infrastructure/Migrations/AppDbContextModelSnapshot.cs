@@ -2878,6 +2878,25 @@ namespace LedgerHub.Infrastructure.Migrations
                     b.ToTable("plans", (string)null);
                 });
 
+            modelBuilder.Entity("LedgerHub.Domain.Platform.PlatformSetting", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("key");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("value");
+
+                    b.HasKey("Key")
+                        .HasName("pk_platform_settings");
+
+                    b.ToTable("platform_settings", (string)null);
+                });
+
             modelBuilder.Entity("LedgerHub.Domain.Tenancy.CostCentre", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2936,6 +2955,10 @@ namespace LedgerHub.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateTime?>("ArchivedUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("archived_utc");
+
                     b.Property<DateTime>("CreatedUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_utc");
@@ -2945,6 +2968,10 @@ namespace LedgerHub.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .HasColumnName("name");
+
+                    b.Property<DateTime?>("PastDueSinceUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("past_due_since_utc");
 
                     b.Property<Guid?>("PlanId")
                         .HasColumnType("uuid")
@@ -2963,6 +2990,10 @@ namespace LedgerHub.Infrastructure.Migrations
                     b.Property<string>("SuspensionReason")
                         .HasColumnType("text")
                         .HasColumnName("suspension_reason");
+
+                    b.Property<DateTime?>("TrialEndsUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("trial_ends_utc");
 
                     b.HasKey("Id")
                         .HasName("pk_tenants");
