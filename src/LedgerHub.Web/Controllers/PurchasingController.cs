@@ -31,6 +31,18 @@ public class PurchasingController : Controller
     }
 
     [HttpPost, RequirePermission(Permissions.FinancePost)]
+    public async Task<IActionResult> AddSupplier(string code, string name, string? taxId)
+    {
+        try
+        {
+            var p = await new PartyService(_f, _c.TenantId!.Value, _c.UserId).AddAsync("Supplier", code, name, taxId, 0, 30);
+            TempData["Ok"] = p.Party.Code + " " + p.Party.Name;
+        }
+        catch (DomainRuleException ex) { TempData["Error"] = ex.Message; }
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost, RequirePermission(Permissions.FinancePost)]
     public async Task<IActionResult> CreateRequest(DateOnly date, Guid? itemId, Guid? warehouseId, string? description, decimal qty, decimal unitPrice, decimal taxPct)
     {
         try

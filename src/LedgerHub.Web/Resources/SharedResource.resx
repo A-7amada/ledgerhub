@@ -239,4 +239,6 @@
   <data name="MatchStatus" xml:space="preserve"><value>Match</value></data>
   <data name="Withholding" xml:space="preserve"><value>Withholding %</value></data>
   <data name="BackToPurchasing" xml:space="preserve"><value>Back to purchasing</value></data>
+  <data name="AddSupplier" xml:space="preserve"><value>Add supplier</value></data>
+  <data name="SupplierCode" xml:space="preserve"><value>Supplier code</value></data>
 </root>

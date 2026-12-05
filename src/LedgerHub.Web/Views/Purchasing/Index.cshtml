@@ -60,3 +60,11 @@ else
     <div class="col-auto"><input name="taxPct" type="number" step="0.01" value="14" class="form-control" title="@T["TaxPct"]" /></div>
     <div class="col-auto"><button class="btn btn-primary" type="submit">@T["CreateRequest"]</button></div>
 </form>
+
+<h3>@T["AddSupplier"]</h3>
+<form method="post" asp-action="AddSupplier" class="row g-2">
+    <div class="col-auto"><input name="code" class="form-control" placeholder="@T["Code"]" required /></div>
+    <div class="col-auto"><input name="name" class="form-control" placeholder="@T["Name"]" required /></div>
+    <div class="col-auto"><input name="taxId" class="form-control" placeholder="@T["TaxId"]" /></div>
+    <div class="col-auto"><button class="btn btn-outline-primary" type="submit">@T["Add"]</button></div>
+</form>

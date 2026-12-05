@@ -239,4 +239,6 @@
   <data name="MatchStatus" xml:space="preserve"><value>المطابقة</value></data>
   <data name="Withholding" xml:space="preserve"><value>الخصم والإضافة %</value></data>
   <data name="BackToPurchasing" xml:space="preserve"><value>عودة إلى المشتريات</value></data>
+  <data name="AddSupplier" xml:space="preserve"><value>إضافة مورد</value></data>
+  <data name="SupplierCode" xml:space="preserve"><value>كود المورد</value></data>
 </root>
