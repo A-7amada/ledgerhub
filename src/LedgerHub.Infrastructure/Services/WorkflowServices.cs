@@ -94,7 +94,21 @@ public class ApprovalService : TenantService
         db.ApprovalRequests.Add(r);
         db.DocumentActions.Add(new DocumentAction { TenantId = TenantId, DocType = docType, DocId = docId, UserId = requesterId, Action = "create" });
         await db.SaveChangesAsync();
+        await NotifyStepAsync(db, chain.Id, first, docType, amount);
         return r;
+    }
+
+    /// <summary>LH-071: tell the people who have to act on the first step that something is waiting.</summary>
+    private async Task NotifyStepAsync(AppDbContext db, Guid chainId, int order, string docType, decimal amount)
+    {
+        var step = await db.ApprovalSteps.AsNoTracking().FirstOrDefaultAsync(s => s.ChainId == chainId && s.Order == order);
+        if (step == null) return;
+        var users = step.UserId != null
+            ? await db.Users.Where(u => u.Id == step.UserId && u.IsActive).Select(u => u.Id).ToListAsync()
+            : await db.Users.Where(u => u.IsActive && u.RoleId == step.RoleId).Select(u => u.Id).ToListAsync();
+        var svc = new NotificationService(F, TenantId, UserId);
+        foreach (var uid in users)
+            await svc.NotifyAsync(uid, "approval.submitted", "/Approvals", docType, amount);
     }
 
     public async Task AddDelegationAsync(Guid from, Guid to, DateTime fromUtc, DateTime toUtc)

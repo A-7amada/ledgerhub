@@ -258,4 +258,27 @@
   <data name="Source" xml:space="preserve"><value>Source</value></data>
   <data name="LeaveSubmitted" xml:space="preserve"><value>Leave request sent:</value></data>
   <data name="LinkSignIn" xml:space="preserve"><value>Link sign-in</value></data>
+  <data name="NavNotifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Notifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Inbox" xml:space="preserve"><value>Inbox</value></data>
+  <data name="NoNotifications" xml:space="preserve"><value>No notifications yet.</value></data>
+  <data name="MarkRead" xml:space="preserve"><value>Mark read</value></data>
+  <data name="MarkAllRead" xml:space="preserve"><value>Mark all read</value></data>
+  <data name="Open" xml:space="preserve"><value>Open</value></data>
+  <data name="NoDeliveries" xml:space="preserve"><value>Nothing sent yet.</value></data>
+  <data name="NotificationPreferences" xml:space="preserve"><value>Notification preferences</value></data>
+  <data name="EmailChannel" xml:space="preserve"><value>Email</value></data>
+  <data name="WhatsAppChannel" xml:space="preserve"><value>WhatsApp</value></data>
+  <data name="WhatsAppNumber" xml:space="preserve"><value>WhatsApp number</value></data>
+  <data name="PrefSaved" xml:space="preserve"><value>Preferences saved.</value></data>
+  <data name="InAppAlwaysOn" xml:space="preserve"><value>In-app notifications are always on. Email and WhatsApp are sent when a provider is configured.</value></data>
+  <data name="Message" xml:space="preserve"><value>Message</value></data>
+  <data name="Channel" xml:space="preserve"><value>Channel</value></data>
+  <data name="Detail" xml:space="preserve"><value>Detail</value></data>
+  <data name="Channel_inapp" xml:space="preserve"><value>In-app</value></data>
+  <data name="Channel_email" xml:space="preserve"><value>Email</value></data>
+  <data name="Channel_whatsapp" xml:space="preserve"><value>WhatsApp</value></data>
+  <data name="Status_Sent" xml:space="preserve"><value>Sent</value></data>
+  <data name="Status_Pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="Status_Skipped" xml:space="preserve"><value>Skipped</value></data>
 </root>

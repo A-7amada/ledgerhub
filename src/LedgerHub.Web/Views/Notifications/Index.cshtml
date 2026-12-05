@@ -1,0 +1,65 @@
+@{
+    ViewData["Title"] = T["Notifications"].Value;
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.Name.StartsWith("ar");
+    var pref = (LedgerHub.Domain.Notify.NotificationPreference)ViewBag.Pref;
+    var mine = (IReadOnlyList<LedgerHub.Domain.Notify.Notification>)ViewBag.Mine;
+    var deliveries = (IReadOnlyList<LedgerHub.Domain.Notify.NotificationDelivery>)ViewBag.Deliveries;
+    int unread = ViewBag.Unread;
+}
+<h2>@T["Notifications"] @if (unread > 0) { <span class="badge bg-primary">@unread</span> }</h2>
+@if (TempData["Ok"] is string ok) { <div class="alert alert-success">@T["PrefSaved"]</div> }
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <h3>@T["Inbox"]</h3>
+    @if (mine.Count == 0) { <p class="text-muted">@T["NoNotifications"]</p> }
+    else
+    {
+      <form method="post" asp-action="ReadAll" class="mb-2"><button class="btn btn-sm btn-outline-secondary">@T["MarkAllRead"]</button></form>
+      <table class="table table-sm">
+        <thead><tr><th>@T["When"]</th><th>@T["Message"]</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var n in mine)
+        {
+          <tr class="@(n.ReadUtc == null ? "fw-bold" : "")">
+            <td>@n.CreatedUtc.ToString("yyyy-MM-dd HH:mm")</td>
+            <td>@(ar ? n.TitleAr : n.TitleEn)<div class="small text-muted">@(ar ? n.BodyAr : n.BodyEn)</div>
+              @if (n.LinkUrl != null) { <a href="@n.LinkUrl">@T["Open"]</a> }</td>
+            <td>@if (n.ReadUtc == null) { <form method="post" asp-action="Read"><input type="hidden" name="id" value="@n.Id" /><button class="btn btn-sm btn-outline-primary">@T["MarkRead"]</button></form> }</td>
+          </tr>
+        }
+        </tbody>
+      </table>
+    }
+    <h3>@T["Deliveries"]</h3>
+    @if (deliveries.Count == 0) { <p class="text-muted">@T["NoDeliveries"]</p> }
+    else
+    {
+      <table class="table table-sm">
+        <thead><tr><th>@T["When"]</th><th>@T["Channel"]</th><th>@T["Status"]</th><th>@T["Detail"]</th></tr></thead>
+        <tbody>
+        @foreach (var d in deliveries)
+        {
+          <tr><td>@d.CreatedUtc.ToString("yyyy-MM-dd HH:mm")</td><td>@T["Channel_" + d.Channel]</td><td>@T["Status_" + d.Status]</td><td class="small text-muted">@d.Detail</td></tr>
+        }
+        </tbody>
+      </table>
+    }
+  </div>
+  <div class="col-lg-5">
+    <h3>@T["NotificationPreferences"]</h3>
+    <form method="post" asp-action="Prefs">
+      <div class="form-check"><input class="form-check-input" type="checkbox" name="email" value="true" checked="@pref.EmailEnabled" /><label class="form-check-label">@T["EmailChannel"]</label></div>
+      <div class="form-check"><input class="form-check-input" type="checkbox" name="whatsapp" value="true" checked="@pref.WhatsAppEnabled" /><label class="form-check-label">@T["WhatsAppChannel"]</label></div>
+      <div class="mb-2"><label class="form-label">@T["WhatsAppNumber"]</label><input name="number" class="form-control" value="@pref.WhatsAppNumber" placeholder="+201234567890" /></div>
+      <div class="mb-2"><label class="form-label">@T["Language"]</label>
+        <select name="lang" class="form-select">
+          <option value="en" selected="@(pref.Language == "en" ? "selected" : null)">English</option>
+          <option value="ar" selected="@(pref.Language == "ar" ? "selected" : null)">العربية</option>
+        </select></div>
+      <button class="btn btn-primary">@T["Save"]</button>
+      <p class="small text-muted mt-2">@T["InAppAlwaysOn"]</p>
+    </form>
+  </div>
+</div>

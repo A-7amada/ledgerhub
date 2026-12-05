@@ -258,4 +258,27 @@
   <data name="Source" xml:space="preserve"><value>المصدر</value></data>
   <data name="LeaveSubmitted" xml:space="preserve"><value>تم إرسال طلب الإجازة:</value></data>
   <data name="LinkSignIn" xml:space="preserve"><value>ربط الحساب</value></data>
+  <data name="NavNotifications" xml:space="preserve"><value>الإشعارات</value></data>
+  <data name="Notifications" xml:space="preserve"><value>الإشعارات</value></data>
+  <data name="Inbox" xml:space="preserve"><value>الوارد</value></data>
+  <data name="NoNotifications" xml:space="preserve"><value>لا توجد إشعارات بعد.</value></data>
+  <data name="MarkRead" xml:space="preserve"><value>تحديد كمقروء</value></data>
+  <data name="MarkAllRead" xml:space="preserve"><value>تحديد الكل كمقروء</value></data>
+  <data name="Open" xml:space="preserve"><value>فتح</value></data>
+  <data name="NoDeliveries" xml:space="preserve"><value>لم يُرسل شيء بعد.</value></data>
+  <data name="NotificationPreferences" xml:space="preserve"><value>تفضيلات الإشعارات</value></data>
+  <data name="EmailChannel" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="WhatsAppChannel" xml:space="preserve"><value>واتساب</value></data>
+  <data name="WhatsAppNumber" xml:space="preserve"><value>رقم واتساب</value></data>
+  <data name="PrefSaved" xml:space="preserve"><value>تم حفظ التفضيلات.</value></data>
+  <data name="InAppAlwaysOn" xml:space="preserve"><value>إشعارات التطبيق مفعّلة دائمًا. يُرسل البريد وواتساب عند إعداد مزوّد.</value></data>
+  <data name="Message" xml:space="preserve"><value>الرسالة</value></data>
+  <data name="Channel" xml:space="preserve"><value>القناة</value></data>
+  <data name="Detail" xml:space="preserve"><value>التفصيل</value></data>
+  <data name="Channel_inapp" xml:space="preserve"><value>داخل التطبيق</value></data>
+  <data name="Channel_email" xml:space="preserve"><value>البريد</value></data>
+  <data name="Channel_whatsapp" xml:space="preserve"><value>واتساب</value></data>
+  <data name="Status_Sent" xml:space="preserve"><value>أُرسل</value></data>
+  <data name="Status_Pending" xml:space="preserve"><value>قيد الانتظار</value></data>
+  <data name="Status_Skipped" xml:space="preserve"><value>تم التخطي</value></data>
 </root>
