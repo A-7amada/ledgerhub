@@ -28,6 +28,7 @@ public class PosController : Controller
         var recent = await db.SalesInvoices.AsNoTracking().Where(i => i.Status == "Posted" || i.Status == "PendingApproval")
             .OrderByDescending(i => i.Date).ThenByDescending(i => i.Number).Take(100)
             .Select(i => new { i.Id, i.Number, i.Date, i.Total, i.Status }).ToListAsync();
+        ViewBag.Waiting = await new PosService(_f, _c.TenantId!.Value, _c.UserId).WaitingAsync();
         ViewBag.Recent = recent
             .OrderByDescending(i => i.Date)
             .ThenByDescending(i => NumberRank(i.Number))
@@ -50,6 +51,20 @@ public class PosController : Controller
         var r = await new PosService(_f, _c.TenantId!.Value, _c.UserId).ReceiptAsync(id);
         if (r == null) return NotFound();
         return View(r);
+    }
+
+    /// <summary>LH-152: finish a counter sale that stopped at the approval threshold, once it is approved.</summary>
+    [HttpPost, RequirePermission(Permissions.FinancePost)]
+    public async Task<IActionResult> Finish(Guid invoiceId)
+    {
+        try
+        {
+            var sale = await new PosService(_f, _c.TenantId!.Value, _c.UserId).FinishAsync(invoiceId);
+            TempData["Ok"] = "Sale " + sale.Number + " finished for " + sale.Total.ToString("N2") + ".";
+            TempData["LastSale"] = sale.InvoiceId.ToString();
+        }
+        catch (Exception ex) when (ex is DomainRuleException || ex is InvalidOperationException) { TempData["Error"] = ex.Message; }
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpPost, RequirePermission(Permissions.FinancePost)]

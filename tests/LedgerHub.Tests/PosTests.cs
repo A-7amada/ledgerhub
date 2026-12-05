@@ -59,7 +59,7 @@ public class PosTests
     public async Task T2_sale_over_threshold_stops_without_moving_stock_or_cash()
     {
         var (f, t, role, cust, item, wh) = await Setup();
-        await new ApprovalService(f.Factory, t).AddChainAsync("sales_invoice", 1000, null, (1, role, null));
+        await new ApprovalService(f.Factory, t).AddChainAsync("sales_invoice", 300, null, (1, role, null));
         var before = await TillAsync(f, t);
         var pos = new PosService(f.Factory, t);
 
@@ -97,5 +97,108 @@ public class PosTests
         }
         Assert.Equal(10m, await StockAsync(f, t, "I1"));
         Assert.Equal(before, await TillAsync(f, t));
+    }
+
+    // LH-152 T1 a sale over the threshold is listed at the counter and moves nothing.
+    [Fact]
+    public async Task T6_a_sale_over_the_threshold_is_listed_at_the_counter()
+    {
+        var (f, t, role, cust, item, wh) = await Setup();
+        await new ApprovalService(f.Factory, t).AddChainAsync("sales_invoice", 300, null, (1, role, null));
+        var pos = new PosService(f.Factory, t);
+        await Assert.ThrowsAsync<DomainRuleException>(() => pos.SellAsync(cust, wh, D, new[] { new PosLine(item, 2, 150, 14) }));
+
+        var waiting = await pos.WaitingAsync();
+        Assert.Single(waiting);
+        Assert.Equal(342.00m, waiting[0].Total);
+        Assert.Equal("Pending", waiting[0].Status);
+        Assert.Contains("C1", waiting[0].Customer);
+        await using var db = f.Factory.Create(t);
+        Assert.Equal(0, await db.Receipts.CountAsync());
+        Assert.Equal(10m, await StockAsync(f, t, "I1"));
+    }
+
+    // LH-152 T2 finishing after approval posts, issues and collects.
+    [Fact]
+    public async Task T7_finishing_after_approval_completes_the_sale()
+    {
+        var (f, t, role, cust, item, wh) = await Setup();
+        var approvals = new ApprovalService(f.Factory, t);
+        await approvals.AddChainAsync("sales_invoice", 300, null, (1, role, null));
+        var pos = new PosService(f.Factory, t);
+        await Assert.ThrowsAsync<DomainRuleException>(() => pos.SellAsync(cust, wh, D, new[] { new PosLine(item, 2, 150, 14) }));
+        var before = await TillAsync(f, t);
+
+        Guid requestId;
+        await using (var db = f.Factory.Create(t))
+            requestId = (await db.SalesInvoices.SingleAsync()).ApprovalRequestId!.Value;
+        Guid approver;
+        await using (var db = f.Factory.Create(t))
+            approver = (await db.Users.FirstAsync(u => u.UserName == "admin")).Id;
+        await approvals.ApproveAsync(requestId, approver);
+
+        var sale = await pos.FinishAsync((await pos.WaitingAsync())[0].InvoiceId);
+        Assert.Equal(342.00m, sale.Total);
+        await using (var db = f.Factory.Create(t))
+        {
+            Assert.Equal("Posted", (await db.SalesInvoices.SingleAsync()).Status);
+            Assert.Equal(0, await db.PosTickets.CountAsync());
+        }
+        Assert.Equal(8m, await StockAsync(f, t, "I1"));
+        Assert.Equal(before + 342.00m, await TillAsync(f, t));
+        Assert.Empty(await pos.WaitingAsync());
+    }
+
+    // LH-152 T3 a pending approval refuses and changes nothing.
+    [Fact]
+    public async Task T8_a_pending_approval_refuses_and_changes_nothing()
+    {
+        var (f, t, role, cust, item, wh) = await Setup();
+        await new ApprovalService(f.Factory, t).AddChainAsync("sales_invoice", 300, null, (1, role, null));
+        var pos = new PosService(f.Factory, t);
+        await Assert.ThrowsAsync<DomainRuleException>(() => pos.SellAsync(cust, wh, D, new[] { new PosLine(item, 2, 150, 14) }));
+        var before = await TillAsync(f, t);
+
+        var invoiceId = (await pos.WaitingAsync())[0].InvoiceId;
+        var ex = await Assert.ThrowsAsync<DomainRuleException>(() => pos.FinishAsync(invoiceId));
+        Assert.Contains("approval", ex.Message, StringComparison.OrdinalIgnoreCase);
+        await using (var db = f.Factory.Create(t))
+        {
+            Assert.Equal("PendingApproval", (await db.SalesInvoices.SingleAsync()).Status);
+            Assert.Equal(1, await db.PosTickets.CountAsync());
+            Assert.Equal(0, await db.Receipts.CountAsync());
+        }
+        Assert.Equal(10m, await StockAsync(f, t, "I1"));
+        Assert.Equal(before, await TillAsync(f, t));
+    }
+
+    // LH-152 T4 a rejected approval cannot be finished.
+    [Fact]
+    public async Task T9_a_rejected_approval_cannot_be_finished()
+    {
+        var (f, t, role, cust, item, wh) = await Setup();
+        var approvals = new ApprovalService(f.Factory, t);
+        await approvals.AddChainAsync("sales_invoice", 300, null, (1, role, null));
+        var pos = new PosService(f.Factory, t);
+        await Assert.ThrowsAsync<DomainRuleException>(() => pos.SellAsync(cust, wh, D, new[] { new PosLine(item, 2, 150, 14) }));
+
+        Guid requestId;
+        await using (var db = f.Factory.Create(t))
+            requestId = (await db.SalesInvoices.SingleAsync()).ApprovalRequestId!.Value;
+        Guid approver;
+        await using (var db = f.Factory.Create(t))
+            approver = (await db.Users.FirstAsync(u => u.UserName == "admin")).Id;
+        await approvals.RejectAsync(requestId, approver, "price too low");
+
+        var waiting = await pos.WaitingAsync();
+        Assert.Equal("Rejected", waiting[0].Status);
+        var ex = await Assert.ThrowsAsync<DomainRuleException>(() => pos.FinishAsync(waiting[0].InvoiceId));
+        Assert.Contains("Rejected", ex.Message);
+        await using (var db = f.Factory.Create(t))
+        {
+            Assert.Equal("PendingApproval", (await db.SalesInvoices.SingleAsync()).Status);
+            Assert.Equal(0, await db.Receipts.CountAsync());
+        }
+        Assert.Equal(10m, await StockAsync(f, t, "I1"));
     }
 }

@@ -48,6 +48,33 @@ else
 </form>
 }
 @{
+    var waiting = ViewBag.Waiting as System.Collections.Generic.IReadOnlyList<LedgerHub.Infrastructure.Services.PosService.PosWaiting>;
+}
+@if (waiting != null && waiting.Count > 0)
+{
+    <h3 class="h5 mt-4">@T["PosWaiting"]</h3>
+    <table class="table table-sm">
+        <thead><tr><th>@T["Number"]</th><th>@T["PosCustomer"]</th><th class="text-end">@T["Total"]</th><th>@T["PosApproval"]</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var w in waiting)
+        {
+            <tr>
+                <td>@w.Number</td><td>@w.Customer</td><td class="text-end">@w.Total.ToString("N2")</td><td>@w.Status</td>
+                <td>
+                    @if (w.Status == "Approved")
+                    {
+                        <form method="post" action="/Pos/Finish" class="d-inline">
+                            <input type="hidden" name="invoiceId" value="@w.InvoiceId" />
+                            <button class="btn btn-sm btn-success">@T["PosFinish"]</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+@{
     var recent = ViewBag.Recent as System.Collections.IEnumerable;
 }
 @if (recent != null)

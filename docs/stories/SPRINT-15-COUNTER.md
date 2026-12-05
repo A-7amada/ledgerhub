@@ -4,6 +4,7 @@ Two gaps were recorded when LH-149 and LH-150 closed. Both are in the counter fl
 
 ## Epic E12 Counter
 - LH-152 finish an over-threshold counter sale from the counter screen.
+  Outcome (Dec 5): implemented. A sale that stops at the threshold now records a `pos_tickets` row (migration `Sprint15PosTickets`, RLS and app-role grants at the end of `Up()`), so the items and the warehouse are remembered; `/Pos` lists the waiting sales with their approval state and offers Finish once approved; `PosService.FinishAsync` posts the approved invoice through `SalesService.PostApprovedAsync`, issues the stock that was rung, takes the cash into the till and allocates it, then removes the ticket. Four service tests (T6 to T9 in PosTests, 7 of 7 green) and two screen tests (T5 permissions, and the waiting list rendering, PosUiTests 9 of 9 green). The live approval needs a second user in the company, the same gap LH-103 recorded, so the finish step is test-proven and the stop plus the waiting list is live-proven.
   The gap: a counter sale over the company's invoice approval threshold stops with the invoice waiting, and the cashier has no way to finish it. Somebody has to go to /Sales, post it there, then come back, and the cash and the stock were never taken.
   AC1 the counter page lists the sales waiting for approval with their number, customer, total and age.
   AC2 once the approval is approved, the same row offers Post, and posting runs exactly the normal counter path: the invoice posts, the stock is issued for each line and the cash goes into the till account with the receipt allocated to the invoice.
@@ -11,7 +12,7 @@ Two gaps were recorded when LH-149 and LH-150 closed. Both are in the counter fl
   AC4 a sale whose approval was rejected shows as rejected and cannot be posted; the invoice stays as it is, so the cashier can see why.
   AC5 the page needs `finance.post` to post and `finance.view` to open, AR/EN labels, and every post is audited with the user who did it.
   Test cases written before the code (Dec 5):
-  - T1 the waiting list shows the sale: after a counter sale of 2 units at 150 plus 14 percent VAT that goes over the threshold, the counter page lists the invoice with its number, the customer and 342.00, and no stock move and no receipt exist yet.
+  - T1 the waiting list shows the sale: after a counter sale of 2 units at 150 plus 14 percent VAT (342.00) with the approval threshold set at 300, the counter page lists the invoice with its number, the customer and 342.00, and no stock move and no receipt exist yet.
   - T2 posting after approval completes the sale: once the approval is approved, posting from the counter screen posts the invoice, issues 2 units, writes the till receipt for 342.00 allocated to the invoice, and the row leaves the waiting list.
   - T3 a pending approval refuses and changes nothing: posting a sale whose approval is still pending returns the message naming the approval and leaves the invoice unposted, the stock untouched and no receipt.
   - T4 a rejected approval cannot be posted: after the approver rejects, the row shows as rejected, posting is refused, and the invoice is still not posted.

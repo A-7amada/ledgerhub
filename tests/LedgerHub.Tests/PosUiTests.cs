@@ -87,6 +87,41 @@ public class PosUiTests : IAsyncLifetime
         Assert.Equal(0, await db.SalesInvoices.CountAsync());
     }
 
+    // LH-152 T5 finishing a sale needs finance.post.
+    [Fact]
+    public async Task T5_finishing_a_sale_needs_finance_post()
+    {
+        var c = await Login("viewer", "Viewer-pass-1");
+        var r = await c.PostAsync("/Pos/Finish", new FormUrlEncodedContent(new Dictionary<string, string>
+            { ["invoiceId"] = Guid.NewGuid().ToString() }));
+        Assert.Equal(HttpStatusCode.Forbidden, r.StatusCode);
+    }
+
+    // LH-152 the counter shows the waiting list with the approval state.
+    [Fact]
+    public async Task T5b_the_counter_lists_sales_waiting_for_approval()
+    {
+        await using (var db = _f.Factory.Create(_t, asAppRole: false))
+        {
+            var pending = new LedgerHub.Domain.Ledger.SalesInvoice
+            {
+                TenantId = _t, Number = "INV-100020", CustomerId = _cust, Date = new DateOnly(2026, 12, 10),
+                Status = "PendingApproval", Net = 300m, Tax = 42m, Total = 342m,
+            };
+            db.SalesInvoices.Add(pending);
+            db.PosTickets.Add(new LedgerHub.Domain.Ledger.PosTicket
+            {
+                TenantId = _t, InvoiceId = pending.Id, WarehouseId = _wh, LinesJson = "[]",
+            });
+            await db.SaveChangesAsync();
+        }
+        var c = await Login("admin", "Right-pass-1");
+        var html = await c.GetStringAsync("/Pos");
+        Assert.Contains("Waiting for approval", html);
+        Assert.Contains("INV-100020", html);
+        Assert.Contains("342.00", html);
+    }
+
     // LH-153 T1 the recent list orders by number, not by text.
     [Fact]
     public async Task T1_recent_list_orders_by_the_number_not_the_text()

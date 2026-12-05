@@ -1029,4 +1029,7 @@
     <value>Recent counter sales</value>
   </data>
   <data name="SetPlan" xml:space="preserve"><value>Set plan</value></data>
+  <data name="PosWaiting" xml:space="preserve"><value>Waiting for approval</value></data>
+  <data name="PosApproval" xml:space="preserve"><value>Approval</value></data>
+  <data name="PosFinish" xml:space="preserve"><value>Finish sale</value></data>
 </root>

@@ -1,4 +1,7 @@
+using System.Text.Json;
+using LedgerHub.Domain.Ledger;
 using LedgerHub.Domain.Master;
+using LedgerHub.Domain.Workflow;
 using LedgerHub.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -44,8 +47,20 @@ public class PosService : TenantService
         var invoice = await sales.CreateDraftAsync(customerId, date, inputs);
         var submitted = await sales.SubmitAsync(invoice.Id, UserId ?? Guid.Empty);
         if (submitted.Status != "Posted")
+        {
+            // LH-152: remember what was rung, so the cashier can finish the sale from the counter once it is approved.
+            await using (var db = Db())
+            {
+                db.PosTickets.Add(new PosTicket
+                {
+                    TenantId = TenantId, InvoiceId = submitted.Id, WarehouseId = warehouseId,
+                    CashAccount = cashAccount, LinesJson = JsonSerializer.Serialize(lines),
+                });
+                await db.SaveChangesAsync();
+            }
             throw new Domain.Master.DomainRuleException(
-                $"Sale {submitted.Number} is over the approval threshold and is waiting for approval ({submitted.Status}); nothing was issued or collected.");
+                $"Sale {submitted.Number} is over the approval threshold and is waiting for approval ({submitted.Status}); nothing was issued or collected. It is listed on the counter screen, so it can be finished there once it is approved.");
+        }
 
         // SubmitAsync posts the invoice itself when no approval chain applies.
         var posted = submitted;
@@ -55,6 +70,73 @@ public class PosService : TenantService
 
         var receipt = await sales.ReceiveAsync(customerId, date, posted.Total, cashAccount);
         await sales.AllocateAsync(receipt.Id, posted.Id, posted.Total);
+        return new PosSale(posted.Id, posted.Number, posted.Total, receipt.Id);
+    }
+
+    /// <summary>LH-152. One counter sale waiting at the approval threshold, as the counter screen lists it.</summary>
+    public record PosWaiting(Guid InvoiceId, string Number, string Customer, decimal Total, string Status, DateTime CreatedUtc);
+
+    /// <summary>LH-152. The sales waiting for approval, with the state of that approval.</summary>
+    public async Task<IReadOnlyList<PosWaiting>> WaitingAsync()
+    {
+        await using var db = Db();
+        var tickets = await db.PosTickets.AsNoTracking().OrderBy(t => t.CreatedUtc).ToListAsync();
+        if (tickets.Count == 0) return Array.Empty<PosWaiting>();
+        var ids = tickets.Select(t => t.InvoiceId).ToList();
+        var invoices = await db.SalesInvoices.AsNoTracking().Where(i => ids.Contains(i.Id)).ToListAsync();
+        var customers = await db.Parties.AsNoTracking().Where(p => invoices.Select(i => i.CustomerId).Contains(p.Id))
+            .Select(p => new { p.Id, Label = p.Code + " " + p.Name }).ToListAsync();
+        var approvals = await db.ApprovalRequests.AsNoTracking()
+            .Where(r => r.DocType == "sales_invoice" && ids.Contains(r.DocId))
+            .Select(r => new { r.DocId, r.Status }).ToListAsync();
+        var rows = new List<PosWaiting>();
+        foreach (var t in tickets)
+        {
+            var inv = invoices.FirstOrDefault(i => i.Id == t.InvoiceId);
+            if (inv == null) continue;
+            var approval = approvals.FirstOrDefault(a => a.DocId == inv.Id)?.Status ?? inv.Status;
+            var customer = customers.FirstOrDefault(c => c.Id == inv.CustomerId)?.Label ?? "";
+            rows.Add(new PosWaiting(inv.Id, inv.Number, customer, inv.Total, approval, t.CreatedUtc));
+        }
+        return rows;
+    }
+
+    /// <summary>LH-152. Finishes a counter sale that stopped at the approval threshold: posts the approved invoice,
+    /// issues the stock that was rung and takes the cash into the till, exactly like a sale under the threshold.</summary>
+    public async Task<PosSale> FinishAsync(Guid invoiceId)
+    {
+        PosTicket? ticket;
+        await using (var db = Db())
+            ticket = await db.PosTickets.FirstOrDefaultAsync(t => t.InvoiceId == invoiceId);
+        if (ticket == null) throw new Domain.Master.DomainRuleException("That sale is not waiting at the counter.");
+
+        await using (var db = Db())
+        {
+            var inv = await db.SalesInvoices.AsNoTracking().FirstAsync(i => i.Id == invoiceId);
+            if (inv.Status == "Posted") throw new Domain.Master.DomainRuleException($"Sale {inv.Number} is already posted.");
+            if (inv.Status != "PendingApproval")
+                throw new Domain.Master.DomainRuleException($"Sale {inv.Number} is {inv.Status} and cannot be finished from the counter.");
+            var status = await db.ApprovalRequests.AsNoTracking()
+                .Where(r => r.Id == inv.ApprovalRequestId).Select(r => r.Status).FirstOrDefaultAsync();
+            if (status != ApprovalStatus.Approved)
+                throw new Domain.Master.DomainRuleException(
+                    $"Sale {inv.Number} is {status ?? "still waiting"} on its approval; nothing was issued or collected.");
+        }
+
+        var sales = new SalesService(F, TenantId, UserId);
+        var posted = await sales.PostApprovedAsync(invoiceId);
+        var lines = JsonSerializer.Deserialize<List<PosLine>>(ticket.LinesJson) ?? new List<PosLine>();
+        var inventory = new InventoryService(F, TenantId, UserId);
+        foreach (var line in lines)
+            await inventory.IssueAsync(line.ItemId, ticket.WarehouseId, posted.Date, line.Quantity, posted.Number);
+        var receipt = await sales.ReceiveAsync(posted.CustomerId, posted.Date, posted.Total, ticket.CashAccount);
+        await sales.AllocateAsync(receipt.Id, posted.Id, posted.Total);
+        await using (var db = Db())
+        {
+            var done = await db.PosTickets.FirstAsync(t => t.Id == ticket.Id);
+            db.PosTickets.Remove(done);
+            await db.SaveChangesAsync();
+        }
         return new PosSale(posted.Id, posted.Number, posted.Total, receipt.Id);
     }
 
