@@ -41,3 +41,14 @@ public class FixedAsset : ITenantOwned
     public decimal? Proceeds { get; set; }
     public Guid? DisposalJournalId { get; set; }
 }
+
+/// <summary>LH-101: one month of a cost centre's budget. Actuals come from the ledger, never from this table.</summary>
+public class BudgetLine : ITenantOwned
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid TenantId { get; set; }
+    public Guid CostCentreId { get; set; }
+    public int Year { get; set; }
+    public int Month { get; set; }
+    public decimal Amount { get; set; }
+}

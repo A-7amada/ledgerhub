@@ -42,6 +42,9 @@ public class LedgerService : TenantService
             if (!a.IsPosting) throw new DomainRuleException($"Account '{l.AccountCode}' is a group account.");
             if (!a.IsActive) throw new DomainRuleException($"Account '{l.AccountCode}' is inactive.");
         }
+        // LH-101: when budget blocking is switched on, a cost centre that would pass its budget stops the posting.
+        foreach (var l in ls.Where(x => x.CostCentreId.HasValue && x.Debit > 0))
+            await new BudgetService(F, TenantId, UserId).EnsureWithinAsync(l.CostCentreId!.Value, date, l.Debit);
         var next = (await db.Journals.MaxAsync(j => (long?)j.Number) ?? 0) + 1;
         var j = new Journal { TenantId = TenantId, Number = next, Date = date, Description = description, SourceType = sourceType,
             SourceId = sourceId, ReversesJournalId = reverses, PostedUtc = _now() };

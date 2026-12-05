@@ -331,6 +331,39 @@ namespace LedgerHub.Infrastructure.Migrations
                     b.ToTable("asset_categories", (string)null);
                 });
 
+            modelBuilder.Entity("LedgerHub.Domain.Finance.BudgetLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric")
+                        .HasColumnName("amount");
+
+                    b.Property<Guid>("CostCentreId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("cost_centre_id");
+
+                    b.Property<int>("Month")
+                        .HasColumnType("integer")
+                        .HasColumnName("month");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("integer")
+                        .HasColumnName("year");
+
+                    b.HasKey("Id")
+                        .HasName("pk_budget_lines");
+
+                    b.ToTable("budget_lines", (string)null);
+                });
+
             modelBuilder.Entity("LedgerHub.Domain.Finance.FixedAsset", b =>
                 {
                     b.Property<Guid>("Id")
