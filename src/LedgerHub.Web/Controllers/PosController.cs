@@ -22,10 +22,26 @@ public class PosController : Controller
         ViewBag.Warehouses = await db.Warehouses.AsNoTracking().OrderBy(w => w.Code).ToListAsync();
         ViewBag.Items = await db.Items.AsNoTracking().OrderBy(i => i.Code).ToListAsync();
         ViewBag.Today = DateOnly.FromDateTime(DateTime.UtcNow);
-        ViewBag.Recent = await db.SalesInvoices.AsNoTracking().Where(i => i.Status == "Posted" || i.Status == "PendingApproval")
-            .OrderByDescending(i => i.Date).ThenByDescending(i => i.Number).Take(10)
+        // LH-153: invoice numbers are text, so ordering by them puts INV-100010 under INV-99999. The database
+        // orders by date and then by text to keep the query small, and the newest window is re-ordered here by the
+        // number's numeric part. A window of 100 is more than one counter ever posts in a day.
+        var recent = await db.SalesInvoices.AsNoTracking().Where(i => i.Status == "Posted" || i.Status == "PendingApproval")
+            .OrderByDescending(i => i.Date).ThenByDescending(i => i.Number).Take(100)
             .Select(i => new { i.Id, i.Number, i.Date, i.Total, i.Status }).ToListAsync();
+        ViewBag.Recent = recent
+            .OrderByDescending(i => i.Date)
+            .ThenByDescending(i => NumberRank(i.Number))
+            .Take(10).ToList();
         return View();
+    }
+
+    /// <summary>LH-153: the numeric part of an invoice number, so INV-100010 sorts after INV-99999; a number in
+    /// another shape ranks below every numbered invoice instead of breaking the list.</summary>
+    public static long NumberRank(string? number)
+    {
+        if (string.IsNullOrEmpty(number)) return long.MinValue;
+        var digits = new string(number.Where(char.IsDigit).ToArray());
+        return long.TryParse(digits, out var n) ? n : long.MinValue;
     }
 
     /// <summary>LH-150: the printable receipt for a counter sale.</summary>

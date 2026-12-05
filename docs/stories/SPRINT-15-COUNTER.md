@@ -22,6 +22,7 @@ Two gaps were recorded when LH-149 and LH-150 closed. Both are in the counter fl
   AC1 the recent list and the receipt list order by the numeric part of the invoice number, so INV-100010 comes after INV-99999.
   AC2 invoice numbers stay text and are never renumbered; a number that is not in the INV-number form sorts last instead of breaking the page.
   AC3 the list still shows the same ten most recent sales it shows today, with their receipt links.
+  Outcome (Dec 5): implemented. The counter query still orders by date then text so the database returns a small window, and the newest 100 are re-ordered by the number's numeric part (`PosController.NumberRank`) before the page takes its ten. Invoice numbers stay text and are never renumbered; a number with no digits ranks below every numbered invoice. Three tests (T1, T2, T3) pass with the POS screen suite (7 of 7).
   Test cases written before the code (Dec 5):
   - T1 numeric order: with invoices INV-99999 and INV-100010 both posted, the counter page lists INV-100010 first, and INV-99999 after it.
   - T2 a number in another shape does not break the page: an invoice numbered by hand without the INV prefix appears last and the page still returns 200 with its receipt link.

@@ -87,6 +87,76 @@ public class PosUiTests : IAsyncLifetime
         Assert.Equal(0, await db.SalesInvoices.CountAsync());
     }
 
+    // LH-153 T1 the recent list orders by number, not by text.
+    [Fact]
+    public async Task T1_recent_list_orders_by_the_number_not_the_text()
+    {
+        var c = await Login("admin", "Right-pass-1");
+        await using (var db = _f.Factory.Create(_t, asAppRole: false))
+        {
+            foreach (var (number, day) in new[] { ("INV-99999", 10), ("INV-100010", 10) })
+                db.SalesInvoices.Add(new LedgerHub.Domain.Ledger.SalesInvoice
+                {
+                    TenantId = _t, Number = number, CustomerId = _cust, Date = new DateOnly(2026, 12, day),
+                    Status = "Posted", Net = 87.72m, Tax = 12.28m, Total = 100m,
+                });
+            await db.SaveChangesAsync();
+        }
+        var html = await c.GetStringAsync("/Pos");
+        var big = html.IndexOf("INV-100010", StringComparison.Ordinal);
+        var small = html.IndexOf("INV-99999", StringComparison.Ordinal);
+        Assert.True(big >= 0 && small >= 0, "both invoices should be listed");
+        Assert.True(big < small, "INV-100010 should come before INV-99999");
+    }
+
+    // LH-153 T2 a number in another shape sorts last without breaking the page.
+    [Fact]
+    public async Task T2_an_odd_number_sorts_last()
+    {
+        var c = await Login("admin", "Right-pass-1");
+        await using (var db = _f.Factory.Create(_t, asAppRole: false))
+        {
+            db.SalesInvoices.Add(new LedgerHub.Domain.Ledger.SalesInvoice
+            {
+                TenantId = _t, Number = "MANUAL", CustomerId = _cust, Date = new DateOnly(2026, 12, 11),
+                Status = "Posted", Net = 43.86m, Tax = 6.14m, Total = 50m,
+            });
+            db.SalesInvoices.Add(new LedgerHub.Domain.Ledger.SalesInvoice
+            {
+                TenantId = _t, Number = "INV-100001", CustomerId = _cust, Date = new DateOnly(2026, 12, 11),
+                Status = "Posted", Net = 43.86m, Tax = 6.14m, Total = 50m,
+            });
+            await db.SaveChangesAsync();
+        }
+        var page = await c.GetAsync("/Pos");
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        var html = await page.Content.ReadAsStringAsync();
+        Assert.True(html.IndexOf("INV-100001", StringComparison.Ordinal) < html.IndexOf("MANUAL", StringComparison.Ordinal),
+            "a numbered invoice should come before a hand-numbered one on the same day");
+    }
+
+    // LH-153 T3 the list is still ten, newest first.
+    [Fact]
+    public async Task T3_the_list_is_still_ten()
+    {
+        var c = await Login("admin", "Right-pass-1");
+        await using (var db = _f.Factory.Create(_t, asAppRole: false))
+        {
+            for (var i = 1; i <= 12; i++)
+                db.SalesInvoices.Add(new LedgerHub.Domain.Ledger.SalesInvoice
+                {
+                    TenantId = _t, Number = $"INV-1000{i:00}", CustomerId = _cust, Date = new DateOnly(2026, 12, 10),
+                    Status = "Posted", Net = 8.77m, Tax = 1.23m, Total = 10m,
+                });
+            await db.SaveChangesAsync();
+        }
+        var html = await c.GetStringAsync("/Pos");
+        var listed = System.Text.RegularExpressions.Regex.Matches(html, "/Pos/Receipt/[0-9a-f-]{36}").Count;
+        Assert.Equal(10, listed);
+        Assert.Contains("INV-100012", html);
+        Assert.DoesNotContain("INV-100001", html);
+    }
+
     // T6 the receipt shows the sale.
     [Fact]
     public async Task T6_receipt_shows_the_sale()
