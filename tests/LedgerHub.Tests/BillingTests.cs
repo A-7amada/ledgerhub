@@ -81,4 +81,33 @@ public class BillingTests
         Assert.Equal(plan.Id, (await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions
             .FirstAsync(db.Tenants.Where(x => x.Id == t))).PlanId);
     }
+
+    [Fact]
+    public async Task T3_billing_pages_render_and_pay_from_the_checkout_page()
+    {
+        await using var f = new S2Fixture();
+        var (t, _, _) = await f.Company("acme");
+        var plan = await new PlatformService(f.Factory).AddPlanAsync("LEDGER", "Ledger", 1, 50);
+        using var app = new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<Program>()
+            .WithWebHostBuilder(b => b.UseSetting("ConnectionStrings:Default", f.Db.ConnectionString));
+        var c = app.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions { HandleCookies = true, AllowAutoRedirect = false });
+        Assert.Equal(System.Net.HttpStatusCode.OK, (await c.PostAsync("/Account/Login", new System.Net.Http.FormUrlEncodedContent(
+            new Dictionary<string, string> { ["company"] = "acme", ["userName"] = "admin", ["password"] = "Right-pass-1" }))).StatusCode);
+
+        Assert.Equal(System.Net.HttpStatusCode.OK, (await c.GetAsync("/Billing")).StatusCode);
+        var sub = await c.PostAsync("/Billing/Subscribe", new System.Net.Http.FormUrlEncodedContent(
+            new Dictionary<string, string> { ["planId"] = plan.Id.ToString() }));
+        Assert.Equal(System.Net.HttpStatusCode.Redirect, sub.StatusCode);
+        var checkoutUrl = sub.Headers.Location!.ToString();
+        Assert.StartsWith("/Billing/Checkout/MAN-", checkoutUrl);
+
+        Assert.Equal(System.Net.HttpStatusCode.OK, (await c.GetAsync(checkoutUrl)).StatusCode);
+        var reference = checkoutUrl.Split('/').Last();
+        var pay = await c.PostAsync("/Billing/CheckoutPay", new System.Net.Http.FormUrlEncodedContent(
+            new Dictionary<string, string> { ["reference"] = reference, ["outcome"] = "pay" }));
+        Assert.Equal(System.Net.HttpStatusCode.Redirect, pay.StatusCode);
+
+        var after = System.Net.WebUtility.HtmlDecode(await c.GetStringAsync("/Billing"));
+        Assert.Contains("Paid", after);
+    }
 }

@@ -52,6 +52,7 @@ public class BillingController : Controller
     }
 
     /// <summary>The provider's own page. It has no money path: it sends the signed callback the provider would send.</summary>
+    [HttpGet("/Billing/Checkout/{reference}")]
     public async Task<IActionResult> Checkout(string reference)
     {
         var svc = new BillingService(_f, _c.TenantId!.Value, Provider(), _c.UserId);
@@ -72,7 +73,7 @@ public class BillingController : Controller
     /// The checkout page's buttons. This provider has no money path, so it builds the signed callback it would
     /// send and applies it through the same code the webhook uses.
     /// </summary>
-    [HttpPost]
+    [HttpPost("/Billing/CheckoutPay")]
     public async Task<IActionResult> CheckoutPay(string reference, string outcome)
     {
         var manual = (ManualPaymentProvider)Provider();
@@ -87,7 +88,7 @@ public class BillingController : Controller
     }
 
     /// <summary>What a payment provider calls: signed, and applied once per event id.</summary>
-    [AllowAnonymous, HttpPost, IgnoreAntiforgeryToken]
+    [AllowAnonymous, HttpPost("/Billing/Webhook"), IgnoreAntiforgeryToken]
     public async Task<IActionResult> Webhook(string company, [FromQuery] string? provider)
     {
         Guid tenantId;
