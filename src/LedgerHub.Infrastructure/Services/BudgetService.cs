@@ -50,6 +50,15 @@ public class BudgetService : TenantService
         await db.SaveChangesAsync();
     }
 
+    public async Task SetBlockingAsync(bool blocking)
+    {
+        await using var db = Db();
+        var s = await db.TenantSettings.FirstOrDefaultAsync(x => x.Key == BlockingKey);
+        if (s == null) db.TenantSettings.Add(new TenantSetting { TenantId = TenantId, Key = BlockingKey, Value = blocking ? "true" : "false" });
+        else s.Value = blocking ? "true" : "false";
+        await db.SaveChangesAsync();
+    }
+
     public async Task<(int WarnPercent, bool Blocking)> SettingsAsync()
     {
         await using var db = Db();

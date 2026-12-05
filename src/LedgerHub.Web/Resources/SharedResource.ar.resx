@@ -578,4 +578,67 @@
   <data name="FaDone" xml:space="preserve">
     <value>تم إهلاك {0} بمبلغ {1} على {2} أصل.</value>
   </data>
+  <data name="FbTitle" xml:space="preserve">
+    <value>الموازنات</value>
+  </data>
+  <data name="FbYear" xml:space="preserve">
+    <value>السنة</value>
+  </data>
+  <data name="FbShow" xml:space="preserve">
+    <value>عرض</value>
+  </data>
+  <data name="FbThresholdIs" xml:space="preserve">
+    <value>حد التحذير</value>
+  </data>
+  <data name="FbBlockingIs" xml:space="preserve">
+    <value>المنع</value>
+  </data>
+  <data name="FbOn" xml:space="preserve">
+    <value>مُفعّل</value>
+  </data>
+  <data name="FbOff" xml:space="preserve">
+    <value>غير مُفعّل</value>
+  </data>
+  <data name="FbNone" xml:space="preserve">
+    <value>لا توجد موازنة أو مصروف لهذه السنة بعد.</value>
+  </data>
+  <data name="FbCostCentre" xml:space="preserve">
+    <value>مركز التكلفة</value>
+  </data>
+  <data name="FbMonth" xml:space="preserve">
+    <value>الشهر</value>
+  </data>
+  <data name="FbBudget" xml:space="preserve">
+    <value>الموازنة</value>
+  </data>
+  <data name="FbActual" xml:space="preserve">
+    <value>الفعلي</value>
+  </data>
+  <data name="FbVariance" xml:space="preserve">
+    <value>الفرق</value>
+  </data>
+  <data name="FbFlag" xml:space="preserve">
+    <value>تنبيه</value>
+  </data>
+  <data name="FbOver" xml:space="preserve">
+    <value>تجاوز الموازنة</value>
+  </data>
+  <data name="FbSetBudget" xml:space="preserve">
+    <value>تحديد موازنة شهرية</value>
+  </data>
+  <data name="FbSettings" xml:space="preserve">
+    <value>التحذير والمنع</value>
+  </data>
+  <data name="FbWarnPercent" xml:space="preserve">
+    <value>التحذير عند نسبة</value>
+  </data>
+  <data name="FbBlocking" xml:space="preserve">
+    <value>منع القيود التي تتجاوز الموازنة</value>
+  </data>
+  <data name="FbSave" xml:space="preserve">
+    <value>حفظ</value>
+  </data>
+  <data name="FbSaved" xml:space="preserve">
+    <value>تم الحفظ.</value>
+  </data>
 </root>

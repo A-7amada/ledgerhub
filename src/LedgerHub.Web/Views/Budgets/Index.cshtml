@@ -1,0 +1,55 @@
+@model LedgerHub.Infrastructure.Services.BudgetReport
+@{
+    ViewData["Title"] = T["FbTitle"].Value;
+    var centres = (List<LedgerHub.Domain.Tenancy.CostCentre>)ViewBag.CostCentres;
+    var year = (int)ViewBag.Year;
+    var month = (int)ViewBag.Month;
+}
+<h2>@T["FbTitle"]</h2>
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+@if (TempData["Info"] is string info) { <div class="alert alert-success">@info</div> }
+<p>
+    <form method="get" class="row g-2 mb-3">
+        <div class="col-auto"><label class="form-label d-block" for="fbYear">@T["FbYear"]</label><input id="fbYear" name="year" type="number" value="@year" class="form-control" /></div>
+        <div class="col-auto align-self-end"><button class="btn btn-outline-secondary" type="submit">@T["FbShow"]</button></div>
+    </form>
+</p>
+<p>@T["FbThresholdIs"]: @Model.WarnPercent% &middot; @T["FbBlockingIs"]: @(Model.Blocking ? T["FbOn"].Value : T["FbOff"].Value)</p>
+@if (Model.Rows.Count == 0) { <p class="text-muted">@T["FbNone"]</p> }
+else
+{
+<table class="table table-sm">
+    <thead><tr><th>@T["FbCostCentre"]</th><th>@T["FbMonth"]</th><th>@T["FbBudget"]</th><th>@T["FbActual"]</th><th>@T["FbVariance"]</th><th>@T["FbFlag"]</th></tr></thead>
+    <tbody>
+    @foreach (var r in Model.Rows)
+    {
+        <tr class="@(Model.IsOver(r) ? "table-warning" : "")">
+            <td>@r.CostCentreCode</td>
+            <td>@r.Month</td>
+            <td class="text-end">@(r.Budget?.ToString("0.00") ?? "")</td>
+            <td class="text-end">@r.Actual.ToString("0.00")</td>
+            <td class="text-end">@r.Variance.ToString("0.00")</td>
+            <td>@(Model.IsOver(r) ? T["FbOver"].Value : "")</td>
+        </tr>
+    }
+    </tbody>
+    <tfoot>
+    <tr><th colspan="2">@T["FaTotals"]</th><th class="text-end">@Model.TotalBudget.ToString("0.00")</th><th class="text-end">@Model.TotalActual.ToString("0.00")</th><th colspan="2"></th></tr>
+    </tfoot>
+</table>
+}
+<h3>@T["FbSetBudget"]</h3>
+<form method="post" asp-action="Set" class="row g-2 mb-4">
+    <input type="hidden" name="year" value="@year" />
+    <div class="col-auto"><label class="form-label d-block" for="fbCc">@T["FbCostCentre"]</label><select id="fbCc" name="costCentreId" class="form-select" required>@foreach (var c in centres) { <option value="@c.Id">@c.Code @c.NameEn</option> }</select></div>
+    <div class="col-auto"><label class="form-label d-block" for="fbMonth">@T["FbMonth"]</label><input id="fbMonth" name="month" type="number" min="1" max="12" value="@month" class="form-control" required /></div>
+    <div class="col-auto"><label class="form-label d-block" for="fbAmount">@T["FbBudget"]</label><input id="fbAmount" name="amount" type="number" step="0.01" min="0" class="form-control" required /></div>
+    <div class="col-auto align-self-end"><button class="btn btn-primary" type="submit">@T["FbSetBudget"]</button></div>
+</form>
+<h3>@T["FbSettings"]</h3>
+<form method="post" asp-action="Threshold" class="row g-2 mb-4">
+    <input type="hidden" name="year" value="@year" />
+    <div class="col-auto"><label class="form-label d-block" for="fbWarn">@T["FbWarnPercent"]</label><input id="fbWarn" name="warnPercent" type="number" min="1" max="1000" value="@Model.WarnPercent" class="form-control" /></div>
+    <div class="col-auto align-self-end"><label class="form-check-label" for="fbBlock">@T["FbBlocking"]</label><input id="fbBlock" name="blocking" type="checkbox" value="true" class="form-check-input ms-2" checked="@Model.Blocking" /></div>
+    <div class="col-auto align-self-end"><button class="btn btn-primary" type="submit">@T["FbSave"]</button></div>
+</form>

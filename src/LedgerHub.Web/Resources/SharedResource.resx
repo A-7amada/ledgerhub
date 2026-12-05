@@ -578,4 +578,67 @@
   <data name="FaDone" xml:space="preserve">
     <value>Depreciated {0}: {1} across {2} assets.</value>
   </data>
+  <data name="FbTitle" xml:space="preserve">
+    <value>Budgets</value>
+  </data>
+  <data name="FbYear" xml:space="preserve">
+    <value>Year</value>
+  </data>
+  <data name="FbShow" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="FbThresholdIs" xml:space="preserve">
+    <value>Warning threshold</value>
+  </data>
+  <data name="FbBlockingIs" xml:space="preserve">
+    <value>Blocking</value>
+  </data>
+  <data name="FbOn" xml:space="preserve">
+    <value>on</value>
+  </data>
+  <data name="FbOff" xml:space="preserve">
+    <value>off</value>
+  </data>
+  <data name="FbNone" xml:space="preserve">
+    <value>No budget or spend for this year yet.</value>
+  </data>
+  <data name="FbCostCentre" xml:space="preserve">
+    <value>Cost centre</value>
+  </data>
+  <data name="FbMonth" xml:space="preserve">
+    <value>Month</value>
+  </data>
+  <data name="FbBudget" xml:space="preserve">
+    <value>Budget</value>
+  </data>
+  <data name="FbActual" xml:space="preserve">
+    <value>Actual</value>
+  </data>
+  <data name="FbVariance" xml:space="preserve">
+    <value>Variance</value>
+  </data>
+  <data name="FbFlag" xml:space="preserve">
+    <value>Flag</value>
+  </data>
+  <data name="FbOver" xml:space="preserve">
+    <value>Over budget</value>
+  </data>
+  <data name="FbSetBudget" xml:space="preserve">
+    <value>Set a monthly budget</value>
+  </data>
+  <data name="FbSettings" xml:space="preserve">
+    <value>Warning and blocking</value>
+  </data>
+  <data name="FbWarnPercent" xml:space="preserve">
+    <value>Warn at percent</value>
+  </data>
+  <data name="FbBlocking" xml:space="preserve">
+    <value>Block postings over budget</value>
+  </data>
+  <data name="FbSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="FbSaved" xml:space="preserve">
+    <value>Saved.</value>
+  </data>
 </root>
