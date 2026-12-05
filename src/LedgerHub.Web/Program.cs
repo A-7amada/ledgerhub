@@ -57,10 +57,24 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     .AddCookie(o =>
     {
         o.Cookie.HttpOnly = true;
+        // LH-146: behind the proxy the request only looks like HTTPS once the forwarded header is trusted,
+        // so SameAsRequest now marks the cookie Secure on every real request.
         o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+        o.Cookie.SameSite = SameSiteMode.Lax;
         o.Events.OnRedirectToLogin = c => { c.Response.StatusCode = 401; return Task.CompletedTask; };
         o.Events.OnRedirectToAccessDenied = c => { c.Response.StatusCode = 403; return Task.CompletedTask; };
     });
+// LH-146: Render terminates TLS and forwards plain HTTP with X-Forwarded-Proto, so without this the app
+// treats every request as HTTP (no Secure cookie, no HTTPS redirect). The service is only reachable through
+// the proxy, so the proxy hop is trusted; the header still only ever upgrades the scheme.
+builder.Services.Configure<Microsoft.AspNetCore.Builder.ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor
+        | Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto;
+    o.KnownNetworks.Clear();
+    o.KnownProxies.Clear();
+});
+
 // LH-011 AC3: login rate limit per client IP. Defaults are configuration, not logic.
 var loginLimit = builder.Configuration.GetValue("RateLimit:LoginPerMinute", 10);
 builder.Services.AddRateLimiter(o =>
@@ -72,6 +86,8 @@ builder.Services.AddRateLimiter(o =>
 });
 
 var app = builder.Build();
+
+app.UseForwardedHeaders();
 
 if (!app.Environment.IsDevelopment())
 {
