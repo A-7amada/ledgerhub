@@ -60,6 +60,9 @@ builder.Services.AddScoped<ITenantContext, ClaimsTenantContext>();
 builder.Services.AddLedgerHubServices();
 if (Environment.GetEnvironmentVariable("LEDGERHUB_WORKER") != "0" && !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("LEDGERHUB_DATA_KEY")))
     builder.Services.AddHostedService<JobWorker>();
+// LH-148: the nightly backup, off unless the bucket and the encryption key are configured.
+if (LedgerHub.Web.BackupWorker.Configured())
+    builder.Services.AddHostedService(sp => new LedgerHub.Web.BackupWorker(cs, sp.GetRequiredService<TenantDbFactory>(), sp.GetRequiredService<ILogger<LedgerHub.Web.BackupWorker>>()));
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(o =>
     {
