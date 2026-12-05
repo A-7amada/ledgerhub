@@ -266,6 +266,135 @@ namespace LedgerHub.Infrastructure.Migrations
                     b.ToTable("accounts", (string)null);
                 });
 
+            modelBuilder.Entity("LedgerHub.Domain.Finance.AssetCategory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AccumulatedAccountCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("accumulated_account_code");
+
+                    b.Property<string>("AssetAccountCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("asset_account_code");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("code");
+
+                    b.Property<string>("ExpenseAccountCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("expense_account_code");
+
+                    b.Property<string>("GainAccountCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("gain_account_code");
+
+                    b.Property<int>("LifeMonths")
+                        .HasColumnType("integer")
+                        .HasColumnName("life_months");
+
+                    b.Property<string>("LossAccountCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("loss_account_code");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("method");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<decimal>("ResidualPercent")
+                        .HasColumnType("numeric")
+                        .HasColumnName("residual_percent");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_asset_categories");
+
+                    b.ToTable("asset_categories", (string)null);
+                });
+
+            modelBuilder.Entity("LedgerHub.Domain.Finance.FixedAsset", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("AccumulatedDepreciation")
+                        .HasColumnType("numeric")
+                        .HasColumnName("accumulated_depreciation");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("category_id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("code");
+
+                    b.Property<decimal>("Cost")
+                        .HasColumnType("numeric")
+                        .HasColumnName("cost");
+
+                    b.Property<DateOnly?>("DepreciatedThrough")
+                        .HasColumnType("date")
+                        .HasColumnName("depreciated_through");
+
+                    b.Property<DateOnly?>("DisposalDate")
+                        .HasColumnType("date")
+                        .HasColumnName("disposal_date");
+
+                    b.Property<Guid?>("DisposalJournalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("disposal_journal_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<decimal?>("Proceeds")
+                        .HasColumnType("numeric")
+                        .HasColumnName("proceeds");
+
+                    b.Property<DateOnly>("PurchaseDate")
+                        .HasColumnType("date")
+                        .HasColumnName("purchase_date");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_fixed_assets");
+
+                    b.ToTable("fixed_assets", (string)null);
+                });
+
             modelBuilder.Entity("LedgerHub.Domain.Finance.TenantSetting", b =>
                 {
                     b.Property<Guid>("Id")

@@ -22,6 +22,8 @@ public class AppDbContext : DbContext
     public DbSet<CostCentre> CostCentres => Set<CostCentre>();
     public DbSet<Project> Projects => Set<Project>();
     public DbSet<ProjectAssignment> ProjectAssignments => Set<ProjectAssignment>();
+    public DbSet<AssetCategory> AssetCategories => Set<AssetCategory>();
+    public DbSet<FixedAsset> FixedAssets => Set<FixedAsset>();
     public DbSet<AppUser> Users => Set<AppUser>();
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
