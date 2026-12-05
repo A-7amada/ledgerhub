@@ -932,4 +932,43 @@
   <data name="RbRan" xml:space="preserve">
     <value>The run produced {0} rows.</value>
   </data>
+  <data name="LvTitle" xml:space="preserve">
+    <value>Labour cost against revenue</value>
+  </data>
+  <data name="LvYear" xml:space="preserve">
+    <value>Year</value>
+  </data>
+  <data name="LvShow" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="LvByProject" xml:space="preserve">
+    <value>By project</value>
+  </data>
+  <data name="LvByCentre" xml:space="preserve">
+    <value>By cost centre</value>
+  </data>
+  <data name="LvCode" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="LvName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="LvRevenue" xml:space="preserve">
+    <value>Revenue</value>
+  </data>
+  <data name="LvLabour" xml:space="preserve">
+    <value>Labour cost</value>
+  </data>
+  <data name="LvMargin" xml:space="preserve">
+    <value>Margin</value>
+  </data>
+  <data name="LvPct" xml:space="preserve">
+    <value>Margin percent</value>
+  </data>
+  <data name="LvNone" xml:space="preserve">
+    <value>Nothing in this period.</value>
+  </data>
+  <data name="LvLink" xml:space="preserve">
+    <value>Labour vs revenue</value>
+  </data>
 </root>

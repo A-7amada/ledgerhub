@@ -932,4 +932,43 @@
   <data name="RbRan" xml:space="preserve">
     <value>أنتج التشغيل {0} صفوف.</value>
   </data>
+  <data name="LvTitle" xml:space="preserve">
+    <value>تكلفة العمالة مقابل الإيرادات</value>
+  </data>
+  <data name="LvYear" xml:space="preserve">
+    <value>السنة</value>
+  </data>
+  <data name="LvShow" xml:space="preserve">
+    <value>عرض</value>
+  </data>
+  <data name="LvByProject" xml:space="preserve">
+    <value>حسب المشروع</value>
+  </data>
+  <data name="LvByCentre" xml:space="preserve">
+    <value>حسب مركز التكلفة</value>
+  </data>
+  <data name="LvCode" xml:space="preserve">
+    <value>الكود</value>
+  </data>
+  <data name="LvName" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="LvRevenue" xml:space="preserve">
+    <value>الإيرادات</value>
+  </data>
+  <data name="LvLabour" xml:space="preserve">
+    <value>تكلفة العمالة</value>
+  </data>
+  <data name="LvMargin" xml:space="preserve">
+    <value>الهامش</value>
+  </data>
+  <data name="LvPct" xml:space="preserve">
+    <value>نسبة الهامش</value>
+  </data>
+  <data name="LvNone" xml:space="preserve">
+    <value>لا يوجد شيء في هذه الفترة.</value>
+  </data>
+  <data name="LvLink" xml:space="preserve">
+    <value>العمالة مقابل الإيرادات</value>
+  </data>
 </root>

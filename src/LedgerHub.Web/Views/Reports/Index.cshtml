@@ -6,6 +6,7 @@
     var today = DateOnly.FromDateTime(DateTime.UtcNow);
 }
 <h2>@T["RbTitle"]</h2>
+<p><a class="btn btn-sm btn-outline-secondary" href="/Reports/Labour">@T["LvLink"]</a></p>
 @if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
 @if (TempData["Info"] is string info) { <div class="alert alert-success">@info</div> }
 

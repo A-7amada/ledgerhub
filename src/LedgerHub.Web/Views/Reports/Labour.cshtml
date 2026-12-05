@@ -1,0 +1,42 @@
+@model List<LedgerHub.Infrastructure.Services.LabourRevenueRow>
+@{
+    ViewData["Title"] = T["LvTitle"].Value;
+    var byCentre = (List<LedgerHub.Infrastructure.Services.LabourRevenueRow>)ViewBag.ByCostCentre;
+    var year = (int)ViewBag.Year;
+}
+<h2>@T["LvTitle"]</h2>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto"><label class="form-label d-block" for="lvYear">@T["LvYear"]</label><input class="form-control" id="lvYear" name="year" type="number" value="@year" /></div>
+    <div class="col-auto align-self-end"><button class="btn btn-outline-secondary" type="submit">@T["LvShow"]</button></div>
+    <div class="col-auto align-self-end"><a class="btn btn-outline-secondary" href="/Reports/LabourCsv?year=@year">CSV</a></div>
+</form>
+
+<h3>@T["LvByProject"]</h3>
+@if (Model.Count == 0) { <p class="text-muted">@T["LvNone"]</p> }
+else
+{
+<table class="table table-sm">
+    <thead><tr><th>@T["LvCode"]</th><th>@T["LvName"]</th><th>@T["LvRevenue"]</th><th>@T["LvLabour"]</th><th>@T["LvMargin"]</th><th>@T["LvPct"]</th></tr></thead>
+    <tbody>
+    @foreach (var r in Model)
+    {
+        <tr><td>@r.Code</td><td>@r.Name</td><td>@r.Revenue.ToString("N2")</td><td>@r.Labour.ToString("N2")</td><td>@r.Margin.ToString("N2")</td><td>@r.MarginPct.ToString("N2")</td></tr>
+    }
+    </tbody>
+</table>
+}
+
+<h3>@T["LvByCentre"]</h3>
+@if (byCentre.Count == 0) { <p class="text-muted">@T["LvNone"]</p> }
+else
+{
+<table class="table table-sm">
+    <thead><tr><th>@T["LvCode"]</th><th>@T["LvName"]</th><th>@T["LvRevenue"]</th><th>@T["LvLabour"]</th><th>@T["LvMargin"]</th><th>@T["LvPct"]</th></tr></thead>
+    <tbody>
+    @foreach (var r in byCentre)
+    {
+        <tr><td>@r.Code</td><td>@r.Name</td><td>@r.Revenue.ToString("N2")</td><td>@r.Labour.ToString("N2")</td><td>@r.Margin.ToString("N2")</td><td>@r.MarginPct.ToString("N2")</td></tr>
+    }
+    </tbody>
+</table>
+}

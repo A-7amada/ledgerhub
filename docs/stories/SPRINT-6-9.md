@@ -27,6 +27,10 @@
   - T3 the exports carry the same rows: the run stores a CSV with a header row and one row per report row, the screen offers the same rows as an Excel file and a PDF, and the file name carries the report key and the period. The Excel file opens as a workbook with the header row and the same number of data rows; the PDF carries the report title and the same row count.
   - T4 email goes through the notification channel: when the saved report has recipients the run hands the file to the notification service and records what it did, and with no recipients the run only stores the file. On a deployment with no email provider configured the run records that it could not send rather than failing the job.
 - LH-075 Labour cost vs revenue by project/cost centre. AC: uses E5 and E3 data. Tests: T1 sample project margin.
+  Test cases written before the code (Dec 5):
+  - T1 a sample project margin: a project whose posted invoice is 10,000 net and whose payroll split carries 2,000 of gross plus employer insurance shows revenue 10,000, labour 2,000 and margin 8,000 with a 80 percent margin, and the cost-centre view puts the same 10,000 and 2,000 on that project's cost centre.
+  - T2 the roll-up adds up: the cost-centre rows' revenue and labour equal the sum of the project rows, projects with no cost centre land in one Unassigned row, and a cost centre with no project shows zeroes rather than disappearing.
+  - T3 the numbers come from E5 and E3: the labour figure equals the sum of gross plus employer insurance of the payroll lines split to the project (the same split the payroll posting writes to the ledger), and the revenue equals the posted invoices' net for the period, so a draft invoice does not count.
 
 # Sprint 8: Billing and onboarding (Epic E11)
 - LH-080 Plans by size band and product entitlements (LedgerHub, PeopleHub, bundle). AC: entitlement flags control module access; bundle enables integration features. Tests: T1 module hidden without entitlement; T2 bundle unlocks posting from PeopleHub.

@@ -51,6 +51,28 @@ public class ReportsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+
+    /// <summary>LH-075: labour cost against revenue, by project and by cost centre.</summary>
+    public async Task<IActionResult> Labour(int? year)
+    {
+        var y = year ?? DateTime.UtcNow.Year;
+        ViewBag.Year = y;
+        var svc = new LabourRevenueService(_f, _c.TenantId!.Value, _c.UserId);
+        var from = new DateOnly(y, 1, 1); var to = new DateOnly(y, 12, 31);
+        ViewBag.ByCostCentre = await svc.ByCostCentreAsync(from, to);
+        return View(await svc.ByProjectAsync(from, to));
+    }
+
+    public async Task<IActionResult> LabourCsv(int? year)
+    {
+        var y = year ?? DateTime.UtcNow.Year;
+        var rows = await new LabourRevenueService(_f, _c.TenantId!.Value, _c.UserId).ByProjectAsync(new DateOnly(y, 1, 1), new DateOnly(y, 12, 31));
+        var sb = new System.Text.StringBuilder("Code,Name,Revenue,Labour,Margin,MarginPct\n");
+        foreach (var r in rows)
+            sb.AppendLine($"{r.Code},{r.Name.Replace(',', ' ')},{r.Revenue:0.00},{r.Labour:0.00},{r.Margin:0.00},{r.MarginPct:0.00}");
+        return File(System.Text.Encoding.UTF8.GetBytes(sb.ToString()), "text/csv", $"labour-vs-revenue-{y}.csv");
+    }
+
     public async Task<IActionResult> Download(Guid id, string format = "csv")
     {
         var saved = await Svc().GetAsync(id);
