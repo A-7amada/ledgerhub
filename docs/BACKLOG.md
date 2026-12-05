@@ -20,3 +20,9 @@ Rule: a story is done only when implemented, tested (written test cases) and dep
 Decisions (Ahmed, Dec 4): outbound events are pulled by PeopleHub from the signed outbox; S10 runs before S7; manufacturing-light deferred; e-receipt groundwork only.
 
 Cross-cutting acceptance for every story: bilingual AR/EN strings, tenant isolation test, audit entry for changes, permission check, no hard-coded amounts or rates (configurable defaults).
+
+## Open follow-ups (found while building, not yet scheduled)
+
+| Story | Finding | Where |
+|---|---|---|
+| LH-143 | label the 109 form controls in 16 views outside the key pages (Inventory 25, Finance/Returns 16, Trade 16, Purchasing 11, Signup 7, Employees 6, Finance/Journals 5, Purchasing/Order 5, Notifications 4, WhatsApp 4, Portal 3, Payroll 2, Trade/Order 2, Approvals 1, Audit 1, Integration/Mapping 1), then widen the accessibility checklist test to those pages | audit/ACCESSIBILITY.md |

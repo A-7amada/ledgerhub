@@ -55,3 +55,6 @@
   - The alerts document names what to watch (failed jobs, outbox backlog, 5xx rate, database size), the threshold for each and what to do, and the job list shows dead letters with their last error.
 - LH-094 Upgrade to .NET 10. AC: full test suite green, no behavior change, staging soak. Tests: full regression.
 - LH-095 Accessibility and RTL audit. Tests: T1 key pages pass checklist.
+  Test cases written before the code (Dec 5):
+  - T1 key pages pass the checklist: the sign-in page, the sales list, the trial balance, the import page and the platform billing view each declare a language and a direction, every form control carries a label, every table has header cells, and switching to Arabic turns the page right-to-left with Arabic text while keeping the same structure.
+  - The audit document records, per page, what was checked, what was fixed and what is still a known gap.
