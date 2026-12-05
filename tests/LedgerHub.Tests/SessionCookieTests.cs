@@ -38,6 +38,17 @@ public class SessionCookieTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task T3_plain_http_without_the_header_does_not_flag_the_cookie_secure()
+    {
+        // Baseline: without the proxy header the app sees plain HTTP, so SameAsRequest leaves Secure off.
+        var c = _app.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true, AllowAutoRedirect = false });
+        var r = await c.PostAsync("/Account/Login", Login());
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        var cookie = r.Headers.GetValues("Set-Cookie").Single(v => v.StartsWith(".AspNetCore.Cookies="));
+        Assert.DoesNotContain("secure", cookie, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task T2_the_forwarded_scheme_is_trusted_so_https_pages_answer_without_a_redirect_loop()
     {
         var c = _app.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true, AllowAutoRedirect = false });
