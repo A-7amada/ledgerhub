@@ -63,7 +63,7 @@ Plan:
 These are small stories, built and proven on staging first:
 
 - **Session cookie over TLS.** Done as LH-146: the app now trusts the proxy's forwarded scheme, so its own view of the scheme is right and the cookie carries `Secure`. Correction to the first draft of this plan: staging already returned a `Secure` cookie before the change (the platform edge appears to rewrite the attribute), so this was hardening, not an open hole.
-- **Data protection keys.** No key ring persistence is configured, and Render's free filesystem is lost on every spin-down, restart and redeploy. With a 15-minute idle spin-down that means every wake-up signs everybody out. Persist the key ring (database-backed or a mounted path) before production.
+- **Data protection keys.** Done as LH-147: the key ring lives in a `data_protection_keys` table, so a spin-down or redeploy no longer signs everybody out (proven live on staging by signing in, redeploying and reusing the same cookie).
 - **User management (LH-145).** A company can only ever have the one admin user it was created with, so nobody can add a second user, let alone a second approver. Blocks real use by more than one person and blocks segregation of duties.
 - LH-143 (form labels on 16 remaining views) and LH-144 (employee add on a fresh company) stay on the backlog; neither blocks go-live, but LH-144 blocks payroll setup until fixed.
 
