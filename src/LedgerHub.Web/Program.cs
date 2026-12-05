@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using System.Globalization;
 using LedgerHub.Application;
 using LedgerHub.Infrastructure;
@@ -48,6 +49,12 @@ if (Environment.GetEnvironmentVariable("LEDGERHUB_DB_HOST") is { Length: > 0 } d
 }
 cs = LedgerHub.Infrastructure.ConnectionStrings.Normalize(cs);
 builder.Services.AddInfrastructure(cs);
+// LH-147: keep the data protection key ring in the database, so a restart or an idle spin-down does not
+// invalidate every session. The repository creates its own table on first use (platform data, not tenant data).
+builder.Services.AddDataProtection()
+    .SetApplicationName("LedgerHub")
+    .SetDefaultKeyLifetime(TimeSpan.FromDays(90))
+    .AddKeyManagementOptions(o => o.XmlRepository = new LedgerHub.Web.Security.SqlKeyRepository(cs));
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ITenantContext, ClaimsTenantContext>();
 builder.Services.AddLedgerHubServices();
