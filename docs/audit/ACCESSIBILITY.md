@@ -61,3 +61,10 @@ dotnet test tests/LedgerHub.Tests/LedgerHub.Tests.csproj --filter FullyQualified
 
 A failure names the page and the control tag that broke the checklist, which is
 enough to find the view.
+
+## Live check notes
+
+The staging pages HTML-encode Arabic as numeric character references
+(`&#x627;` and so on), so a `curl` check has to decode the HTML before searching
+for Arabic text. `lang`, `dir` and the `for=` attributes are plain text and can
+be grepped directly.
