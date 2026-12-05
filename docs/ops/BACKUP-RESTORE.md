@@ -55,3 +55,30 @@ Note: the console's SQL Editor opens with a demo script loaded; running it by ac
 
 - No off-provider copy: if the Neon project itself were lost, there is no second copy. A nightly dump to object storage is the next step if this ever holds real data.
 - The restore was verified at the database level. The app was not re-pointed at the restored branch during the drill.
+
+## Nightly logical dump (LH-148)
+
+The app takes its own dump, so the backup does not depend on the provider's history window.
+
+What it does, once every 23 hours (the marker is the platform setting `backup.last_run`, so a restart does not take a second dump the same day):
+
+1. `LogicalBackupService.DumpAsync` writes every table in the public schema with `COPY ... TO STDOUT (FORMAT csv)`, one block per table, framed as `##TABLE <name> <bytes>` followed by exactly that many bytes, and a closing `##END`. The byte count is what makes a field containing a newline safe.
+2. `BackupCipher.EncryptAsync` encrypts it with AES-256-GCM in 1 MB chunks, each chunk carrying its own nonce and tag.
+3. The encrypted file is uploaded as `backups/ledgerhub-<utc>.dump.enc` to the object-storage bucket.
+4. Older objects are deleted so that only the newest `LEDGERHUB_BACKUP_KEEP` (default 7) remain.
+
+Configuration on the Render service (values in the vault, never in the repo). The worker stays off unless all of the first five are set:
+
+| Variable | Meaning |
+|---|---|
+| `LEDGERHUB_BACKUP_ENDPOINT` | S3-compatible endpoint of the branch, e.g. `https://<branch-id>.storage.<c-id>.<region>.aws.neon.tech` |
+| `LEDGERHUB_BACKUP_REGION` | the endpoint's region, e.g. `us-east-2` |
+| `LEDGERHUB_BACKUP_KEY_ID` | storage credential token id (`nak_live_...`) |
+| `LEDGERHUB_BACKUP_SECRET` | storage credential secret (`nsk_live_...`) |
+| `LEDGERHUB_BACKUP_KEY` | base64 of 32 random bytes: the encryption key for the dump. Losing it loses the backups |
+| `LEDGERHUB_BACKUP_BUCKET` | bucket name, `ledgerhub-backups` on staging |
+| `LEDGERHUB_BACKUP_KEEP` | how many dumps to keep, default 7 |
+
+Where the values come from: Neon console, project `ledgerhub`, branch `production`, Object storage, `Connect` > `.env` tab, after `Reveal credential`. The bucket and the credential are per branch.
+
+Restore: run `LogicalBackupService.RestoreAsync` against a target database that already has the schema (`dotnet ef database update`). It truncates every table and loads the blocks in foreign-key order, so it is a full replacement, not a merge. Restoring into a fresh Neon branch is the safer route: create the branch, point a throwaway service or a local run at it, then restore.
