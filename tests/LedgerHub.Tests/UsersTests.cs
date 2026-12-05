@@ -29,8 +29,8 @@ public class UsersTests
         Assert.True(saved.IsActive);
         Assert.True(PasswordHasher.Verify("Sam-pass-1", saved.PasswordHash));
         Assert.Contains(await svc.ListAsync(), x => x.UserName == "sam" && x.Role == "Accountant");
-        Assert.ThrowsAsync<DomainRuleException>(() => svc.AddAsync("sam", "x@x.com", accountant, "Other-pass-1")).Wait();
-        Assert.ThrowsAsync<DomainRuleException>(() => svc.AddAsync("tiny", "t@x.com", accountant, "short")).Wait();
+        await Assert.ThrowsAsync<DomainRuleException>(() => svc.AddAsync("sam", "x@x.com", accountant, "Other-pass-1"));
+        await Assert.ThrowsAsync<DomainRuleException>(() => svc.AddAsync("tiny", "t@x.com", accountant, "short"));
     }
 
     [Fact]
