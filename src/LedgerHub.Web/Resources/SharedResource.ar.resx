@@ -653,4 +653,64 @@
   <data name="FbNameAr" xml:space="preserve">
     <value>الاسم بالعربية</value>
   </data>
+  <data name="FrTitle" xml:space="preserve">
+    <value>القيود الدورية</value>
+  </data>
+  <data name="FrGenerate" xml:space="preserve">
+    <value>ترحيل المستحق</value>
+  </data>
+  <data name="FrGenerateHint" xml:space="preserve">
+    <value>يرحّل كل شهر مستحق حتى اليوم لكل قالب نشط.</value>
+  </data>
+  <data name="FrNone" xml:space="preserve">
+    <value>لا توجد قوالب بعد.</value>
+  </data>
+  <data name="FrCode" xml:space="preserve">
+    <value>الكود</value>
+  </data>
+  <data name="FrDescription" xml:space="preserve">
+    <value>الوصف</value>
+  </data>
+  <data name="FrDay" xml:space="preserve">
+    <value>يوم الشهر</value>
+  </data>
+  <data name="FrStart" xml:space="preserve">
+    <value>تاريخ البداية</value>
+  </data>
+  <data name="FrLastMonth" xml:space="preserve">
+    <value>آخر شهر مرحّل</value>
+  </data>
+  <data name="FrStatus" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="FrLines" xml:space="preserve">
+    <value>السطور</value>
+  </data>
+  <data name="FrActive" xml:space="preserve">
+    <value>نشط</value>
+  </data>
+  <data name="FrInactive" xml:space="preserve">
+    <value>موقوف</value>
+  </data>
+  <data name="FrDeactivate" xml:space="preserve">
+    <value>إيقاف</value>
+  </data>
+  <data name="FrCreate" xml:space="preserve">
+    <value>إنشاء قالب</value>
+  </data>
+  <data name="FrDebitAccount" xml:space="preserve">
+    <value>حساب مدين</value>
+  </data>
+  <data name="FrCreditAccount" xml:space="preserve">
+    <value>حساب دائن</value>
+  </data>
+  <data name="FrAmount" xml:space="preserve">
+    <value>المبلغ</value>
+  </data>
+  <data name="FrRan" xml:space="preserve">
+    <value>تم ترحيل {0} قيد.</value>
+  </data>
+  <data name="FrRanSkipped" xml:space="preserve">
+    <value>تم ترحيل {0} قيد؛ {1} مغلقة، لذلك ينتظر ذلك القالب.</value>
+  </data>
 </root>

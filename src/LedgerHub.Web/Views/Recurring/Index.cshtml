@@ -1,0 +1,50 @@
+@model List<LedgerHub.Infrastructure.Services.RecurringTemplate>
+@{
+    ViewData["Title"] = T["FrTitle"].Value;
+    var accounts = (List<LedgerHub.Domain.Finance.Account>)ViewBag.Accounts;
+}
+<h2>@T["FrTitle"]</h2>
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+@if (TempData["Info"] is string info) { <div class="alert alert-success">@info</div> }
+<form method="post" asp-action="Generate" class="mb-4">
+    <button class="btn btn-primary" type="submit">@T["FrGenerate"]</button>
+    <span class="text-muted ms-2">@T["FrGenerateHint"]</span>
+</form>
+@if (Model.Count == 0) { <p class="text-muted">@T["FrNone"]</p> }
+else
+{
+<table class="table table-sm">
+    <thead><tr><th>@T["FrCode"]</th><th>@T["FrDescription"]</th><th>@T["FrDay"]</th><th>@T["FrStart"]</th><th>@T["FrLastMonth"]</th><th>@T["FrStatus"]</th><th>@T["FrLines"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var r in Model)
+    {
+        <tr>
+            <td>@r.Template.Code</td>
+            <td>@r.Template.Description</td>
+            <td>@r.Template.DayOfMonth</td>
+            <td>@r.Template.StartDate.ToString("yyyy-MM-dd")</td>
+            <td>@(r.Template.LastGeneratedMonth?.ToString("yyyy-MM") ?? "")</td>
+            <td>@(r.Template.IsActive ? T["FrActive"].Value : T["FrInactive"].Value)</td>
+            <td>@string.Join(" / ", r.Lines.Select(l => l.Debit > 0 ? $"{l.AccountCode} {l.Debit:0.00}" : $"{l.AccountCode} {l.Credit:0.00}"))</td>
+            <td>
+                @if (r.Template.IsActive)
+                {
+                    <form method="post" asp-action="Deactivate"><input type="hidden" name="id" value="@r.Template.Id" /><button class="btn btn-sm btn-outline-secondary" type="submit">@T["FrDeactivate"]</button></form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+}
+<h3>@T["FrCreate"]</h3>
+<form method="post" asp-action="Create" class="row g-2 mb-4">
+    <div class="col-auto"><label class="form-label d-block" for="frCode">@T["FrCode"]</label><input id="frCode" name="code" class="form-control" required /></div>
+    <div class="col-auto"><label class="form-label d-block" for="frDesc">@T["FrDescription"]</label><input id="frDesc" name="description" class="form-control" required /></div>
+    <div class="col-auto"><label class="form-label d-block" for="frDay">@T["FrDay"]</label><input id="frDay" name="dayOfMonth" type="number" min="1" max="28" value="1" class="form-control" required /></div>
+    <div class="col-auto"><label class="form-label d-block" for="frStart">@T["FrStart"]</label><input id="frStart" name="startDate" type="date" class="form-control" required /></div>
+    <div class="col-auto"><label class="form-label d-block" for="frDebit">@T["FrDebitAccount"]</label><select id="frDebit" name="debitAccount" class="form-select" required>@foreach (var a in accounts) { <option value="@a.Code">@a.Code @a.NameEn</option> }</select></div>
+    <div class="col-auto"><label class="form-label d-block" for="frCredit">@T["FrCreditAccount"]</label><select id="frCredit" name="creditAccount" class="form-select" required>@foreach (var a in accounts) { <option value="@a.Code">@a.Code @a.NameEn</option> }</select></div>
+    <div class="col-auto"><label class="form-label d-block" for="frAmount">@T["FrAmount"]</label><input id="frAmount" name="amount" type="number" step="0.01" min="0.01" class="form-control" required /></div>
+    <div class="col-auto align-self-end"><button class="btn btn-primary" type="submit">@T["FrCreate"]</button></div>
+</form>
