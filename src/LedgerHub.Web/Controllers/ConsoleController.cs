@@ -30,6 +30,18 @@ public class ConsoleController : Controller
         return View(tenants);
     }
 
+    /// <summary>LH-085: what each company used in the period and what it was invoiced and paid.</summary>
+    public async Task<IActionResult> Billing(DateTime? from = null, DateTime? to = null)
+    {
+        var (monthStart, monthEnd) = UsageService.MonthOf(DateTime.UtcNow);
+        var start = from ?? monthStart;
+        var end = to ?? (from is null ? monthEnd : start.AddMonths(1));
+        var rows = await new UsageService(_f).AllAsync(start, end);
+        ViewBag.From = start;
+        ViewBag.To = end;
+        return View(rows);
+    }
+
     private IActionResult Done(string message)
     {
         TempData["ConsoleMessage"] = message;

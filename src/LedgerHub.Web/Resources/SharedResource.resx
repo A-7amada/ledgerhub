@@ -387,4 +387,14 @@
   <data name="KindOpeningBalances" xml:space="preserve"><value>Opening balances</value></data>
   <data name="StatusCommitted" xml:space="preserve"><value>Committed</value></data>
   <data name="StatusRolledBack" xml:space="preserve"><value>Rolled back</value></data>
+  <data name="BillingTitle" xml:space="preserve"><value>Platform billing</value></data>
+  <data name="UsagePeriod" xml:space="preserve"><value>Period</value></data>
+  <data name="UsageUsers" xml:space="preserve"><value>Users</value></data>
+  <data name="UsageEmployees" xml:space="preserve"><value>Employees</value></data>
+  <data name="UsageInvoices" xml:space="preserve"><value>Sales invoices</value></data>
+  <data name="UsageJournals" xml:space="preserve"><value>Journals posted</value></data>
+  <data name="UsageInvoiced" xml:space="preserve"><value>Invoiced</value></data>
+  <data name="UsagePaid" xml:space="preserve"><value>Paid</value></data>
+  <data name="UsageTotals" xml:space="preserve"><value>Total</value></data>
+  <data name="BillingConsole" xml:space="preserve"><value>Billing and usage</value></data>
 </root>

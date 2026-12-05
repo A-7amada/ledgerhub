@@ -387,4 +387,14 @@
   <data name="KindOpeningBalances" xml:space="preserve"><value>الأرصدة الافتتاحية</value></data>
   <data name="StatusCommitted" xml:space="preserve"><value>منفّذ</value></data>
   <data name="StatusRolledBack" xml:space="preserve"><value>تم التراجع</value></data>
+  <data name="BillingTitle" xml:space="preserve"><value>فواتير المنصة</value></data>
+  <data name="UsagePeriod" xml:space="preserve"><value>الفترة</value></data>
+  <data name="UsageUsers" xml:space="preserve"><value>المستخدمون</value></data>
+  <data name="UsageEmployees" xml:space="preserve"><value>الموظفون</value></data>
+  <data name="UsageInvoices" xml:space="preserve"><value>فواتير البيع</value></data>
+  <data name="UsageJournals" xml:space="preserve"><value>القيود المرحّلة</value></data>
+  <data name="UsageInvoiced" xml:space="preserve"><value>المفوتر</value></data>
+  <data name="UsagePaid" xml:space="preserve"><value>المدفوع</value></data>
+  <data name="UsageTotals" xml:space="preserve"><value>الإجمالي</value></data>
+  <data name="BillingConsole" xml:space="preserve"><value>الفواتير والاستخدام</value></data>
 </root>

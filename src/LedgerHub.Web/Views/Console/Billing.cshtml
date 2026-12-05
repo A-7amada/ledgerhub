@@ -1,0 +1,51 @@
+@using LedgerHub.Infrastructure.Services
+@model List<TenantUsage>
+@{
+    ViewData["Title"] = T["BillingTitle"].Value;
+    var from = (DateTime)ViewBag.From;
+    var to = (DateTime)ViewBag.To;
+}
+<h2>@T["BillingTitle"]</h2>
+<p class="text-muted">@T["BillingIntro"]</p>
+<p>
+    <strong>@T["UsagePeriod"]:</strong> @from.ToString("yyyy-MM-dd") &rarr; @to.ToString("yyyy-MM-dd")
+    <a class="ms-3" href="/Console">@T["PlatformConsole"]</a>
+</p>
+<table class="table table-sm align-middle">
+    <thead>
+        <tr>
+            <th>@T["Company"]</th>
+            <th>@T["Plan"]</th>
+            <th>@T["Status"]</th>
+            <th class="text-end">@T["UsageUsers"]</th>
+            <th class="text-end">@T["UsageEmployees"]</th>
+            <th class="text-end">@T["UsageInvoices"]</th>
+            <th class="text-end">@T["UsageJournals"]</th>
+            <th class="text-end">@T["UsageInvoiced"]</th>
+            <th class="text-end">@T["UsagePaid"]</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>@r.Company <span class="text-muted small">(@r.ShortName)</span></td>
+                <td>@(r.PlanCode.Length == 0 ? "-" : r.PlanCode)</td>
+                <td>@r.Status</td>
+                <td class="text-end">@r.Users</td>
+                <td class="text-end">@r.Employees</td>
+                <td class="text-end">@r.Invoices</td>
+                <td class="text-end">@r.Journals</td>
+                <td class="text-end">@r.Invoiced.ToString("N2")</td>
+                <td class="text-end">@r.Paid.ToString("N2")</td>
+            </tr>
+        }
+    </tbody>
+    <tfoot>
+        <tr class="fw-bold">
+            <td colspan="7">@T["UsageTotals"]</td>
+            <td class="text-end">@Model.Sum(r => r.Invoiced).ToString("N2")</td>
+            <td class="text-end">@Model.Sum(r => r.Paid).ToString("N2")</td>
+        </tr>
+    </tfoot>
+</table>

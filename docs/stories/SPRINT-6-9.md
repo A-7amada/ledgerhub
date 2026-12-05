@@ -31,6 +31,9 @@
   - Import kinds: customers (name, phone, email), suppliers (name, phone), items (code, name EN, name AR, unit, sale price), opening balances (account code, debit, credit, date) and employees (name, hire date, salary). Every kind validates the whole file first and reports per row; nothing is written until the commit step, and every commit writes one batch with its rows so it can be undone.
 
 - LH-085 Usage metering and platform billing view. Tests: T1 usage matches events.
+  Test cases written before the code (Dec 5):
+  - T1 usage matches events: a company that posts 3 sales invoices dated inside the period and 2 journals posted inside it reports exactly 3 invoices, 2 journals, its user count and its employee count for that period, and 0 invoices and 0 journals for a period before it.
+  - T2 the platform billing view: /Console/Billing, open to platform operators only, lists every company with its plan, subscription state, the period's usage and what it was invoiced and paid in the period, with the totals; a user who is not a platform operator gets 403.
 
 # Sprint 9: Hardening and upgrade (Epic E12)
 - LH-090 Load test on staging with seeded 100k invoices. AC: p95 under agreed targets, report committed. Tests: scripted run.
