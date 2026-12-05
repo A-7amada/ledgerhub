@@ -282,4 +282,21 @@
   <data name="Status_Pending" xml:space="preserve"><value>Pending</value></data>
   <data name="Status_Skipped" xml:space="preserve"><value>Skipped</value></data>
   <data name="SendTest" xml:space="preserve"><value>Send me a test message</value></data>
+  <data name="NavWhatsApp" xml:space="preserve"><value>WhatsApp</value></data>
+  <data name="WhatsAppBot" xml:space="preserve"><value>WhatsApp bot</value></data>
+  <data name="LinkNumber" xml:space="preserve"><value>Link your WhatsApp number</value></data>
+  <data name="Verified" xml:space="preserve"><value>Verified</value></data>
+  <data name="NotVerified" xml:space="preserve"><value>Not verified</value></data>
+  <data name="StartLink" xml:space="preserve"><value>Start link</value></data>
+  <data name="VerifyCode" xml:space="preserve"><value>Verify code</value></data>
+  <data name="CodeIs" xml:space="preserve"><value>Your one-time code:</value></data>
+  <data name="CodeShownHere" xml:space="preserve"><value>No WhatsApp provider is connected yet, so the code is shown here instead of being sent on WhatsApp.</value></data>
+  <data name="NumberVerified" xml:space="preserve"><value>Number verified.</value></data>
+  <data name="Conversation" xml:space="preserve"><value>Conversation</value></data>
+  <data name="LinkFirst" xml:space="preserve"><value>Link and verify a number to use the bot.</value></data>
+  <data name="Send" xml:space="preserve"><value>Send</value></data>
+  <data name="User" xml:space="preserve"><value>You</value></data>
+  <data name="Bot" xml:space="preserve"><value>Bot</value></data>
+  <data name="Text" xml:space="preserve"><value>Text</value></data>
+  <data name="SimulatorNote" xml:space="preserve"><value>No WhatsApp provider is connected yet: type here what you would send on WhatsApp. Commands: payslip, leave, approve, approve ref, reject ref, yes, no.</value></data>
 </root>

@@ -101,6 +101,9 @@ public class AppDbContext : DbContext
     public DbSet<LedgerHub.Domain.Ledger.ReturnDocument> ReturnDocuments => Set<LedgerHub.Domain.Ledger.ReturnDocument>();
     public DbSet<LedgerHub.Domain.Ledger.ReturnLine> ReturnLines => Set<LedgerHub.Domain.Ledger.ReturnLine>();
     public DbSet<OutboxEvent> OutboxEvents => Set<OutboxEvent>();
+    public DbSet<LedgerHub.Domain.Channels.WhatsAppLink> WhatsAppLinks => Set<LedgerHub.Domain.Channels.WhatsAppLink>();
+    public DbSet<LedgerHub.Domain.Channels.WhatsAppMessage> WhatsAppMessages => Set<LedgerHub.Domain.Channels.WhatsAppMessage>();
+    public DbSet<LedgerHub.Domain.Channels.WhatsAppPendingAction> WhatsAppPendingActions => Set<LedgerHub.Domain.Channels.WhatsAppPendingAction>();
     public DbSet<LedgerHub.Domain.Notify.Notification> Notifications => Set<LedgerHub.Domain.Notify.Notification>();
     public DbSet<LedgerHub.Domain.Notify.NotificationPreference> NotificationPreferences => Set<LedgerHub.Domain.Notify.NotificationPreference>();
     public DbSet<LedgerHub.Domain.Notify.NotificationDelivery> NotificationDeliveries => Set<LedgerHub.Domain.Notify.NotificationDelivery>();
@@ -245,6 +248,9 @@ public class AppDbContext : DbContext
         b.Entity<LedgerHub.Domain.Ledger.ReturnLine>(e => { e.ToTable("return_lines"); e.Property(x => x.Quantity).HasPrecision(18, 4); e.Property(x => x.UnitPrice).HasPrecision(18, 6); e.Property(x => x.TaxRate).HasPrecision(9, 4); e.Property(x => x.Net).HasPrecision(18, 2); e.Property(x => x.Tax).HasPrecision(18, 2); e.HasIndex(x => new { x.TenantId, x.ReturnId }); });
         b.Entity<WebhookEvent>(e => { e.ToTable("webhook_events"); e.HasIndex(x => new { x.TenantId, x.EventId }).IsUnique(); });
         b.Entity<OutboxEvent>(e => e.ToTable("outbox_events"));
+        b.Entity<LedgerHub.Domain.Channels.WhatsAppLink>(e => { e.ToTable("whatsapp_links"); e.Property(x => x.Number).HasMaxLength(30).IsRequired(); e.Property(x => x.CodeHash).HasMaxLength(80); e.HasIndex(x => new { x.TenantId, x.Number }).IsUnique(); e.HasIndex(x => new { x.TenantId, x.UserId }); });
+        b.Entity<LedgerHub.Domain.Channels.WhatsAppMessage>(e => { e.ToTable("whatsapp_messages"); e.Property(x => x.Number).HasMaxLength(30); e.Property(x => x.Direction).HasMaxLength(5); e.HasIndex(x => new { x.TenantId, x.Number, x.AtUtc }); });
+        b.Entity<LedgerHub.Domain.Channels.WhatsAppPendingAction>(e => { e.ToTable("whatsapp_pending_actions"); e.Property(x => x.Kind).HasMaxLength(10); e.HasIndex(x => new { x.TenantId, x.UserId }); });
         b.Entity<LedgerHub.Domain.Notify.Notification>(e => { e.ToTable("notifications"); e.Property(x => x.TemplateCode).HasMaxLength(60).IsRequired(); e.HasIndex(x => new { x.TenantId, x.UserId, x.CreatedUtc }); });
         b.Entity<LedgerHub.Domain.Notify.NotificationPreference>(e => { e.ToTable("notification_preferences"); e.Property(x => x.Language).HasMaxLength(5); e.Property(x => x.WhatsAppNumber).HasMaxLength(30); e.HasIndex(x => new { x.TenantId, x.UserId }).IsUnique(); });
         b.Entity<LedgerHub.Domain.Notify.NotificationDelivery>(e => { e.ToTable("notification_deliveries"); e.Property(x => x.Channel).HasMaxLength(20); e.Property(x => x.Status).HasMaxLength(20); e.HasIndex(x => new { x.TenantId, x.NotificationId }); });

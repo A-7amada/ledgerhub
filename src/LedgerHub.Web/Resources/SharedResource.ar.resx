@@ -282,4 +282,21 @@
   <data name="Status_Pending" xml:space="preserve"><value>قيد الانتظار</value></data>
   <data name="Status_Skipped" xml:space="preserve"><value>تم التخطي</value></data>
   <data name="SendTest" xml:space="preserve"><value>أرسل لي رسالة تجريبية</value></data>
+  <data name="NavWhatsApp" xml:space="preserve"><value>واتساب</value></data>
+  <data name="WhatsAppBot" xml:space="preserve"><value>بوت واتساب</value></data>
+  <data name="LinkNumber" xml:space="preserve"><value>اربط رقم واتساب</value></data>
+  <data name="Verified" xml:space="preserve"><value>مؤكد</value></data>
+  <data name="NotVerified" xml:space="preserve"><value>غير مؤكد</value></data>
+  <data name="StartLink" xml:space="preserve"><value>بدء الربط</value></data>
+  <data name="VerifyCode" xml:space="preserve"><value>تأكيد الرمز</value></data>
+  <data name="CodeIs" xml:space="preserve"><value>رمزك لمرة واحدة:</value></data>
+  <data name="CodeShownHere" xml:space="preserve"><value>لا يوجد مزوّد واتساب متصل بعد، لذلك يظهر الرمز هنا بدلًا من إرساله على واتساب.</value></data>
+  <data name="NumberVerified" xml:space="preserve"><value>تم تأكيد الرقم.</value></data>
+  <data name="Conversation" xml:space="preserve"><value>المحادثة</value></data>
+  <data name="LinkFirst" xml:space="preserve"><value>اربط رقمًا وأكّده لاستخدام البوت.</value></data>
+  <data name="Send" xml:space="preserve"><value>إرسال</value></data>
+  <data name="User" xml:space="preserve"><value>أنت</value></data>
+  <data name="Bot" xml:space="preserve"><value>البوت</value></data>
+  <data name="Text" xml:space="preserve"><value>النص</value></data>
+  <data name="SimulatorNote" xml:space="preserve"><value>لا يوجد مزوّد واتساب متصل بعد: اكتب هنا ما كنت سترسله على واتساب. الأوامر: payslip و leave و approve و reject و yes و no.</value></data>
 </root>

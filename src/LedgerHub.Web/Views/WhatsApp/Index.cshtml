@@ -1,0 +1,55 @@
+@{
+    ViewData["Title"] = T["WhatsAppBot"].Value;
+    var links = (IReadOnlyList<LedgerHub.Domain.Channels.WhatsAppLink>)ViewBag.Links;
+    var number = (string?)ViewBag.Number;
+    var messages = (IReadOnlyList<LedgerHub.Domain.Channels.WhatsAppMessage>)ViewBag.Messages;
+}
+<h2>@T["WhatsAppBot"]</h2>
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+@if (TempData["Ok"] is string ok) { <div class="alert alert-success">@T["NumberVerified"]</div> }
+@if (TempData["Code"] is string code) { <div class="alert alert-info">@T["CodeIs"] <strong>@code</strong> @T["CodeShownHere"]</div> }
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <h3>@T["LinkNumber"]</h3>
+    @if (links.Count > 0)
+    {
+      <table class="table table-sm">
+        <thead><tr><th>@T["Number"]</th><th>@T["Status"]</th></tr></thead>
+        <tbody>
+        @foreach (var l in links) { <tr><td>+@l.Number</td><td>@(l.VerifiedUtc != null ? T["Verified"].Value : T["NotVerified"].Value)</td></tr> }
+        </tbody>
+      </table>
+    }
+    <form method="post" asp-action="Start" class="row g-2 mb-2">
+      <div class="col"><input name="number" class="form-control" placeholder="+201234567890" required /></div>
+      <div class="col-auto"><button class="btn btn-primary">@T["StartLink"]</button></div>
+    </form>
+    <form method="post" asp-action="Verify" class="row g-2">
+      <div class="col"><input name="number" class="form-control" placeholder="+201234567890" required /></div>
+      <div class="col"><input name="code" class="form-control" placeholder="000000" required /></div>
+      <div class="col-auto"><button class="btn btn-outline-primary">@T["VerifyCode"]</button></div>
+    </form>
+  </div>
+  <div class="col-lg-7">
+    <h3>@T["Conversation"]</h3>
+    @if (number == null) { <p class="text-muted">@T["LinkFirst"]</p> }
+    else
+    {
+      <form method="post" asp-action="Simulate" class="row g-2 mb-2">
+        <div class="col"><input name="text" class="form-control" placeholder="payslip" required /></div>
+        <div class="col-auto"><button class="btn btn-primary">@T["Send"]</button></div>
+      </form>
+      <p class="small text-muted">@T["SimulatorNote"]</p>
+      <table class="table table-sm">
+        <thead><tr><th>@T["When"]</th><th>@T["From"]</th><th>@T["Text"]</th></tr></thead>
+        <tbody>
+        @foreach (var m in messages)
+        {
+          <tr><td>@m.AtUtc.ToString("yyyy-MM-dd HH:mm")</td><td>@(m.Direction == "in" ? T["User"].Value : T["Bot"].Value)</td><td style="white-space:pre-wrap">@m.Body</td></tr>
+        }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>
