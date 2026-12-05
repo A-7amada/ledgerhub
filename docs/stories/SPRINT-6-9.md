@@ -16,6 +16,10 @@
 - LH-072 WhatsApp bot (payslip, leave, approve/reject). AC: number-to-user verified by one-time code; approvals need confirm step; free-tier provider limits documented. Tests: T1 unverified number refused; T2 approve updates item; T3 audit written.
 ## Epic E10 Reporting and analytics
 - LH-073 Dashboards by role (owner, finance, HR). AC: KPIs load under 3 s on seeded data. Tests: T1 numbers tie to reports.
+  Test cases written before the code (Dec 5):
+  - T1 numbers tie to the reports: on a company with one posted invoice of 10,000 and one posted expense of 4,000, the owner dashboard shows revenue 10,000, expenses 4,000 and net income 6,000, and those three numbers equal `IncomeStatementAsync` for the same period; receivables on the dashboard equal the sum of the unpaid invoice balances, and payables equal the sum of the unpaid bill balances.
+  - T2 the role decides the cards: an owner sees revenue, expenses, net income, receivables and payables; a finance user sees the same money cards; an HR user sees headcount, attendance exceptions and leave requests awaiting approval and no money card; a user with neither permission sees no dashboard card, and a direct request to a card's route that the role does not hold answers 403. Arabic renders the same cards right-to-left with Arabic labels.
+  - T3 the page stays under 3 seconds on the seeded data: on the 100,000-invoice seed company the owner dashboard answers in under 3 seconds in the test host, and the live check records the real time on staging. The KPI queries are aggregate (a count or a sum per card), not a per-invoice loop.
 - LH-074 Report builder basics: saved filters, Excel/PDF export, scheduled email. Tests: T1 scheduled run via job queue.
 - LH-075 Labour cost vs revenue by project/cost centre. AC: uses E5 and E3 data. Tests: T1 sample project margin.
 
