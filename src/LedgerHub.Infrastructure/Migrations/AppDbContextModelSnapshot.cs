@@ -3077,6 +3077,10 @@ namespace LedgerHub.Infrastructure.Migrations
                         .HasColumnType("date")
                         .HasColumnName("termination_date");
 
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
                     b.HasKey("Id")
                         .HasName("pk_employees");
 
@@ -3086,6 +3090,9 @@ namespace LedgerHub.Infrastructure.Migrations
 
                     b.HasIndex("TenantId", "ExternalId")
                         .HasDatabaseName("ix_employees_tenant_id_external_id");
+
+                    b.HasIndex("TenantId", "UserId")
+                        .HasDatabaseName("ix_employees_tenant_id_user_id");
 
                     b.ToTable("employees", (string)null);
                 });

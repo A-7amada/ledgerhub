@@ -208,7 +208,7 @@ public class AppDbContext : DbContext
         b.Entity<PaymentAllocation>(e => { e.ToTable("payment_allocations"); e.Property(x => x.Amount).HasPrecision(18, 2); });
         b.Entity<BankAccount>(e => e.ToTable("bank_accounts"));
         b.Entity<BankStatementLine>(e => { e.ToTable("bank_statement_lines"); e.Property(x => x.Amount).HasPrecision(18, 2); });
-        b.Entity<Employee>(e => { e.ToTable("employees"); e.Property(x => x.BasicSalary).HasPrecision(18, 2); e.HasIndex(x => new { x.TenantId, x.Code }).IsUnique(); e.HasIndex(x => new { x.TenantId, x.ExternalId }); });
+        b.Entity<Employee>(e => { e.ToTable("employees"); e.Property(x => x.BasicSalary).HasPrecision(18, 2); e.HasIndex(x => new { x.TenantId, x.Code }).IsUnique(); e.HasIndex(x => new { x.TenantId, x.ExternalId }); e.HasIndex(x => new { x.TenantId, x.UserId }); });
         b.Entity<EmployeeAssignment>(e => e.ToTable("employee_assignments"));
         b.Entity<EmployeeAllowance>(e => { e.ToTable("employee_allowances"); e.Property(x => x.Amount).HasPrecision(18, 2); });
         b.Entity<Shift>(e => e.ToTable("shifts"));

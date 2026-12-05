@@ -18,6 +18,8 @@ public class Employee : ITenantOwned
     /// <summary>Set when the record came from PeopleHub. Such records are read-only here.</summary>
     public string? ExternalId { get; set; }
     public bool ReadOnly { get; set; }
+    /// <summary>LH-070: the sign-in this worker uses on the self-service portal. Null until it is linked.</summary>
+    public Guid? UserId { get; set; }
 }
 
 public class EmployeeAssignment : ITenantOwned
