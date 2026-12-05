@@ -36,7 +36,7 @@ public class EmployeesController : Controller
             e.UserId = userId;
             db.AuditEntries.Add(new LedgerHub.Domain.Audit.AuditEntry { TenantId = _c.TenantId!.Value, UserId = _c.UserId, Action = "employee.link", Entity = "Employee", EntityId = e.Id.ToString(), After = System.Text.Json.JsonSerializer.Serialize(new { userId }) });
             await db.SaveChangesAsync();
-            TempData["Ok"] = e.Code;
+            TempData["Linked"] = e.Code;
         }
         return RedirectToAction(nameof(Index));
     }
