@@ -21,7 +21,12 @@ public class ProjectsController : Controller
         ViewBag.Customers = await db.Parties.AsNoTracking().Where(p => p.Kind == "Customer").OrderBy(p => p.Code).ToListAsync();
         ViewBag.CostCentres = await db.CostCentres.AsNoTracking().Where(c => c.IsActive).OrderBy(c => c.Code).ToListAsync();
         ViewBag.Names = await db.Parties.AsNoTracking().ToDictionaryAsync(p => p.Id, p => p.Name);
-        return View(await Svc().ListAsync());
+        ViewBag.Employees = await db.Employees.AsNoTracking().OrderBy(e => e.Code).ToListAsync();
+        var projects = await Svc().ListAsync();
+        ViewBag.ProjectNames = projects.ToDictionary(p => p.Id, p => p.Code);
+        ViewBag.EmployeeNames = (await db.Employees.AsNoTracking().ToListAsync()).ToDictionary(e => e.Id, e => e.NameEn);
+        ViewBag.Assignments = await Svc().AssignmentsAsync();
+        return View(projects);
     }
 
     private async Task<IActionResult> Run(Func<Task> act)
@@ -44,4 +49,11 @@ public class ProjectsController : Controller
 
     [HttpPost, RequirePermission(Permissions.FinancePost)]
     public Task<IActionResult> Delete(Guid id) => Run(() => Svc().DeleteAsync(id));
+
+    [HttpPost, RequirePermission(Permissions.FinancePost)]
+    public Task<IActionResult> Assign(Guid projectId, Guid employeeId, DateOnly fromDate, DateOnly? toDate, decimal sharePct)
+        => Run(() => Svc().AssignAsync(projectId, employeeId, fromDate, toDate, sharePct));
+
+    [HttpPost, RequirePermission(Permissions.FinancePost)]
+    public Task<IActionResult> Unassign(Guid id) => Run(() => Svc().RemoveAssignmentAsync(id));
 }

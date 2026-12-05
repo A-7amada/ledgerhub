@@ -387,17 +387,21 @@ public class PayrollService : TenantService
         var map = new Dictionary<string, string>();
         foreach (var (k, d) in AccountKeys) map[k] = (await db.TenantSettings.AsNoTracking().FirstOrDefaultAsync(x => x.Key == k))?.Value ?? d;
         var lines = await db.PayrollLines.AsNoTracking().Where(l => l.RunId == runId).ToListAsync();
+        var firstDay = new DateOnly(run.Year, run.Month, 1); var lastDay = firstDay.AddMonths(1).AddDays(-1);
+        var assignments = await db.ProjectAssignments.AsNoTracking()
+            .Where(a => a.FromDate <= lastDay && (a.ToDate == null || a.ToDate >= firstDay)).ToListAsync();
+        var buckets = PayrollProjectSplit.Build(lines, assignments);
         var posting = new List<PostingLine>();
-        foreach (var g in lines.GroupBy(l => l.CostCentreId))
+        foreach (var g in buckets.GroupBy(b => new { b.CostCentreId, b.ProjectId }))
         {
             var expense = g.Sum(l => l.Gross + l.EmployerInsurance);
             var insurance = g.Sum(l => l.Insurance + l.EmployerInsurance);
-            void Cr(string key, decimal amt) { if (amt > 0) posting.Add(new PostingLine(map[key], 0, amt, g.Key)); }
-            if (expense > 0) posting.Add(new PostingLine(map["payroll.account.expense"], expense, 0, g.Key));
+            void Cr(string key, decimal amt) { if (amt > 0) posting.Add(new PostingLine(map[key], 0, amt, g.Key.CostCentreId, g.Key.ProjectId)); }
+            if (expense > 0) posting.Add(new PostingLine(map["payroll.account.expense"], expense, 0, g.Key.CostCentreId, g.Key.ProjectId));
             Cr("payroll.account.net", g.Sum(l => l.Net));
             Cr("payroll.account.insurance", insurance);
             Cr("payroll.account.tax", g.Sum(l => l.Tax));
-            Cr("payroll.account.loans", g.Sum(l => l.LoanDeduction));
+            Cr("payroll.account.loans", g.Sum(l => l.Loan));
         }
         var last = new DateOnly(run.Year, run.Month, 1).AddMonths(1).AddDays(-1);
         var j = await new LedgerService(F, TenantId, UserId).PostAsync(last, $"Payroll {run.Year}-{run.Month:00}", posting, "PayrollRun", run.Id);
@@ -426,24 +430,87 @@ public class PayrollService : TenantService
     }
 }
 
-public record LabourCostRow(int Year, int Month, Guid? CostCentreId, decimal Basic, decimal Allowances, decimal Overtime, decimal EmployerInsurance, decimal Total);
+public record LabourCostRow(int Year, int Month, Guid? CostCentreId, decimal Basic, decimal Allowances, decimal Overtime, decimal EmployerInsurance, decimal Total, Guid? ProjectId = null);
 
-/// <summary>LH-045. Labour cost from approved payroll runs, per month and cost centre. Total = gross + employer insurance, the same amount the payroll journal debits to salary expense.</summary>
+/// <summary>LH-097: one payroll line split across the projects its worker is assigned to.</summary>
+public record PayrollBucket(Guid? CostCentreId, Guid? ProjectId, decimal Basic, decimal Allowances, decimal Overtime,
+    decimal Gross, decimal EmployerInsurance, decimal Net, decimal Insurance, decimal Tax, decimal Loan);
+
+/// <summary>LH-097. Splits payroll lines by the worker's dated project shares. Every line is always fully allocated: a share
+/// below 100 leaves the rest unassigned, so the parts add back to the line and the journal still balances.</summary>
+public static class PayrollProjectSplit
+{
+    public static List<PayrollBucket> Build(IEnumerable<PayrollLine> lines, IEnumerable<ProjectAssignment> assignments)
+    {
+        var byEmp = assignments.Where(a => a.SharePct > 0).GroupBy(a => a.EmployeeId)
+            .ToDictionary(g => g.Key, g => g.OrderBy(a => a.FromDate).ToList());
+        var outp = new List<PayrollBucket>();
+        foreach (var l in lines)
+        {
+            var shares = byEmp.TryGetValue(l.EmployeeId, out var list) ? list : new List<ProjectAssignment>();
+            if (shares.Count == 0) { outp.Add(Whole(l, null)); continue; }
+            var total = shares.Sum(a => a.SharePct);
+            var fractions = total > 100m ? shares.Select(a => a.SharePct / total).ToList() : shares.Select(a => a.SharePct / 100m).ToList();
+            var projects = shares.Select(a => (Guid?)a.ProjectId).ToList();
+            var used = fractions.Sum();
+            if (used < 1m) { fractions.Add(1m - used); projects.Add(null); }
+            var basic = Allocate(l.Basic, fractions); var allow = Allocate(l.Allowances, fractions); var ot = Allocate(l.Overtime, fractions);
+            var gross = Allocate(l.Gross, fractions); var empIns = Allocate(l.EmployerInsurance, fractions);
+            var net = Allocate(l.Net, fractions); var ins = Allocate(l.Insurance, fractions);
+            var tax = Allocate(l.Tax, fractions); var loan = Allocate(l.LoanDeduction, fractions);
+            for (var i = 0; i < fractions.Count; i++)
+                outp.Add(new PayrollBucket(l.CostCentreId, projects[i], basic[i], allow[i], ot[i], gross[i], empIns[i], net[i], ins[i], tax[i], loan[i]));
+        }
+        return outp;
+    }
+
+    private static PayrollBucket Whole(PayrollLine l, Guid? projectId) =>
+        new(l.CostCentreId, projectId, l.Basic, l.Allowances, l.Overtime, l.Gross, l.EmployerInsurance, l.Net, l.Insurance, l.Tax, l.LoanDeduction);
+
+    /// <summary>Rounds every part but the last, and gives the last the remainder, so the parts always add to the total.</summary>
+    private static decimal[] Allocate(decimal total, IReadOnlyList<decimal> fractions)
+    {
+        var res = new decimal[fractions.Count]; decimal acc = 0;
+        for (var i = 0; i < fractions.Count; i++)
+        {
+            if (i == fractions.Count - 1) res[i] = total - acc;
+            else { res[i] = Money.Round(total * fractions[i]); acc += res[i]; }
+        }
+        return res;
+    }
+}
+
+/// <summary>LH-045. Labour cost from approved payroll runs, per month, cost centre and project. Total = gross + employer insurance, the same amount the payroll journal debits to salary expense.</summary>
 public class LabourCostService : TenantService
 {
     public LabourCostService(TenantDbFactory f, Guid t, Guid? u = null) : base(f, t, u) { }
 
-    public async Task<List<LabourCostRow>> ReportAsync(int fromYear, int fromMonth, int toYear, int toMonth, Guid? costCentreId = null)
+    public async Task<List<LabourCostRow>> ReportAsync(int fromYear, int fromMonth, int toYear, int toMonth,
+        Guid? costCentreId = null, Guid? projectId = null)
     {
         await using var db = Db();
         int a = fromYear * 12 + fromMonth, b = toYear * 12 + toMonth;
-        var rows = await (from l in db.PayrollLines.AsNoTracking()
-                          join r in db.PayrollRuns.AsNoTracking() on l.RunId equals r.Id
-                          where r.Status == "Approved" && r.Year * 12 + r.Month >= a && r.Year * 12 + r.Month <= b
-                                && (costCentreId == null || l.CostCentreId == costCentreId)
-                          select new { r.Year, r.Month, l.CostCentreId, l.Basic, l.Allowances, l.Overtime, l.EmployerInsurance, l.Gross }).ToListAsync();
-        return rows.GroupBy(x => new { x.Year, x.Month, x.CostCentreId }).OrderBy(g => g.Key.Year).ThenBy(g => g.Key.Month)
-            .Select(g => new LabourCostRow(g.Key.Year, g.Key.Month, g.Key.CostCentreId, g.Sum(x => x.Basic), g.Sum(x => x.Allowances),
-                g.Sum(x => x.Overtime), g.Sum(x => x.EmployerInsurance), g.Sum(x => x.Gross + x.EmployerInsurance))).ToList();
+        var runs = await db.PayrollRuns.AsNoTracking()
+            .Where(r => r.Status == "Approved" && r.Year * 12 + r.Month >= a && r.Year * 12 + r.Month <= b)
+            .Select(r => new { r.Id, r.Year, r.Month }).ToListAsync();
+        var ids = runs.Select(r => r.Id).ToList();
+        var lines = await db.PayrollLines.AsNoTracking().Where(l => ids.Contains(l.RunId)).ToListAsync();
+        var fromDay = new DateOnly(fromYear, fromMonth, 1);
+        var toDay = new DateOnly(toYear, toMonth, 1).AddMonths(1).AddDays(-1);
+        var assignments = await db.ProjectAssignments.AsNoTracking()
+            .Where(x => x.FromDate <= toDay && (x.ToDate == null || x.ToDate >= fromDay)).ToListAsync();
+        var rows = new List<LabourCostRow>();
+        foreach (var run in runs)
+        {
+            var split = PayrollProjectSplit.Build(lines.Where(l => l.RunId == run.Id), assignments);
+            foreach (var g in split.GroupBy(x => new { x.CostCentreId, x.ProjectId }))
+            {
+                if (costCentreId != null && g.Key.CostCentreId != costCentreId) continue;
+                if (projectId != null && g.Key.ProjectId != projectId) continue;
+                rows.Add(new LabourCostRow(run.Year, run.Month, g.Key.CostCentreId, g.Sum(x => x.Basic), g.Sum(x => x.Allowances),
+                    g.Sum(x => x.Overtime), g.Sum(x => x.EmployerInsurance), g.Sum(x => x.Gross + x.EmployerInsurance), g.Key.ProjectId));
+            }
+        }
+        return rows.OrderBy(r => r.Year).ThenBy(r => r.Month).ToList();
     }
 }

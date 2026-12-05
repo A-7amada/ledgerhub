@@ -32,6 +32,19 @@ public class EmployeeAssignment : ITenantOwned
     public DateOnly? ToDate { get; set; }
 }
 
+/// <summary>LH-097: the share of a worker's cost that belongs to a project, dated like the cost-centre assignment.</summary>
+public class ProjectAssignment : ITenantOwned
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid TenantId { get; set; }
+    public Guid EmployeeId { get; set; }
+    public Guid ProjectId { get; set; }
+    public DateOnly FromDate { get; set; }
+    public DateOnly? ToDate { get; set; }
+    /// <summary>Share of the worker's pay that lands on this project, 0 to 100. Shares below 100 leave the rest unassigned.</summary>
+    public decimal SharePct { get; set; } = 100m;
+}
+
 public class EmployeeAllowance : ITenantOwned
 {
     public Guid Id { get; set; } = Guid.NewGuid();

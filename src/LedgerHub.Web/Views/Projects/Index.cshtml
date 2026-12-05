@@ -53,3 +53,40 @@ else
     <div class="col-auto"><label class="form-label d-block" for="pEnd">@T["EndDate"]</label><input id="pEnd" name="endDate" type="date" class="form-control" /></div>
     <div class="col-auto align-self-end"><button class="btn btn-primary" type="submit">@T["CreateProject"]</button></div>
 </form>
+
+<h3>@T["Assignments"]</h3>
+@{
+    var employees = (List<LedgerHub.Domain.Workforce.Employee>)ViewBag.Employees;
+    var assignments = (List<LedgerHub.Domain.Workforce.ProjectAssignment>)ViewBag.Assignments;
+    var projectNames = (Dictionary<Guid, string>)ViewBag.ProjectNames;
+    var employeeNames = (Dictionary<Guid, string>)ViewBag.EmployeeNames;
+}
+@if (assignments.Count == 0) { <p class="text-muted">@T["NoProjects"]</p> }
+else
+{
+<table class="table table-sm">
+    <thead><tr><th>@T["Project"]</th><th>@T["Employee"]</th><th>@T["StartDate"]</th><th>@T["EndDate"]</th><th class="text-end">@T["SharePct"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var a in assignments)
+    {
+        <tr>
+            <td>@(projectNames.TryGetValue(a.ProjectId, out var pn) ? pn : "")</td>
+            <td>@(employeeNames.TryGetValue(a.EmployeeId, out var en) ? en : "")</td>
+            <td>@a.FromDate.ToString("yyyy-MM-dd")</td>
+            <td>@(a.ToDate?.ToString("yyyy-MM-dd") ?? "")</td>
+            <td class="text-end">@a.SharePct.ToString("0.##")</td>
+            <td><form method="post" asp-action="Unassign"><input type="hidden" name="id" value="@a.Id" /><button class="btn btn-sm btn-outline-danger" type="submit">@T["Remove"]</button></form></td>
+        </tr>
+    }
+    </tbody>
+</table>
+}
+<h3>@T["AssignProject"]</h3>
+<form method="post" asp-action="Assign" class="row g-2 mb-4">
+    <div class="col-auto"><label class="form-label d-block" for="aProject">@T["Project"]</label><select id="aProject" name="projectId" class="form-select" required>@foreach (var p in Model) { <option value="@p.Id">@p.Code @p.Name</option> }</select></div>
+    <div class="col-auto"><label class="form-label d-block" for="aEmployee">@T["Employee"]</label><select id="aEmployee" name="employeeId" class="form-select" required>@foreach (var e in employees) { <option value="@e.Id">@e.Code @e.NameEn</option> }</select></div>
+    <div class="col-auto"><label class="form-label d-block" for="aFrom">@T["StartDate"]</label><input id="aFrom" name="fromDate" type="date" class="form-control" required /></div>
+    <div class="col-auto"><label class="form-label d-block" for="aTo">@T["EndDate"]</label><input id="aTo" name="toDate" type="date" class="form-control" /></div>
+    <div class="col-auto"><label class="form-label d-block" for="aShare">@T["SharePct"]</label><input id="aShare" name="sharePct" type="number" step="0.01" min="0" max="100" value="100" class="form-control" required /></div>
+    <div class="col-auto align-self-end"><button class="btn btn-primary" type="submit">@T["AssignProject"]</button></div>
+</form>

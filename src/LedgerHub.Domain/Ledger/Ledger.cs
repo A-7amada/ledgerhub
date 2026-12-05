@@ -32,6 +32,8 @@ public class JournalLine : ITenantOwned
     public Guid JournalId { get; set; }
     public Guid AccountId { get; set; }
     public Guid? CostCentreId { get; set; }
+    /// <summary>LH-097: the project the line belongs to, when the cost was split onto one.</summary>
+    public Guid? ProjectId { get; set; }
     public decimal Debit { get; set; }
     public decimal Credit { get; set; }
 }

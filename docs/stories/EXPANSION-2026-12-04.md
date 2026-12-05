@@ -76,6 +76,10 @@ Feature F14.1 Projects:
   - T3 tenant isolation: company A's projects are invisible to company B in the service and in a direct query under B's tenant context.
 Feature F14.2 Labour on projects:
 - **LH-097 Employee-project assignment and payroll allocation.** As finance I want labour cost split by project. AC: dated assignment (like cost-centre assignment); payroll posting splits journal lines by project when an assignment exists; LH-045 labour report gains the project filter it is missing; PeopleHub-synced employees assignable (read-only records stay read-only otherwise). Tests: T1 split sums equal the run totals; T2 report equals GL; T3 employee on two projects in one month splits correctly.
+  Test cases written before the code (Dec 5):
+  - T1 split sums equal the run totals: posting an approved run where employees carry project shares produces journal lines tagged with those projects, and the debit and credit totals still equal the run's gross plus employer insurance, with each project's share within a cent of its percentage.
+  - T2 report equals GL: the labour cost report filtered to one project equals the sum of that project's payroll expense debits in the journal, and the unfiltered report still equals the whole run.
+  - T3 employee on two projects in one month splits correctly: an employee assigned 60/40 to two projects has their cost split 60/40, the two parts add back to the employee's total, and an employee with no assignment stays unassigned rather than being forced onto a project.
 - **LH-098 Project margin report.** Revenue (invoices linked to the project) vs labour and stock issued to the project. AC: sample project margin equals a manual calculation; export CSV. Tests: T1 margin fixture; T2 empty project shows zeroes, not an error.
 
 ### Sprint S12: Finance depth to match the competitors (Epic E15)

@@ -440,4 +440,25 @@
   <data name="DeleteProject" xml:space="preserve">
     <value>حذف</value>
   </data>
+  <data name="Employee" xml:space="preserve">
+    <value>الموظف</value>
+  </data>
+  <data name="SharePct" xml:space="preserve">
+    <value>النسبة %</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>إزالة</value>
+  </data>
+  <data name="AllProjects" xml:space="preserve">
+    <value>كل المشروعات</value>
+  </data>
+  <data name="Project" xml:space="preserve">
+    <value>المشروع</value>
+  </data>
+  <data name="AssignProject" xml:space="preserve">
+    <value>إسناد موظف إلى مشروع</value>
+  </data>
+  <data name="Assignments" xml:space="preserve">
+    <value>إسنادات المشروعات</value>
+  </data>
 </root>

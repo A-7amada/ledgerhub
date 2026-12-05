@@ -21,6 +21,7 @@ public class AppDbContext : DbContext
     public DbSet<Tenant> Tenants => Set<Tenant>();
     public DbSet<CostCentre> CostCentres => Set<CostCentre>();
     public DbSet<Project> Projects => Set<Project>();
+    public DbSet<ProjectAssignment> ProjectAssignments => Set<ProjectAssignment>();
     public DbSet<AppUser> Users => Set<AppUser>();
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
@@ -142,6 +143,13 @@ public class AppDbContext : DbContext
             e.Property(x => x.Status).HasMaxLength(20).IsRequired();
             e.HasIndex(x => new { x.TenantId, x.Code }).IsUnique();
             e.HasOne<Tenant>().WithMany().HasForeignKey(x => x.TenantId);
+        });
+        b.Entity<ProjectAssignment>(e =>
+        {
+            e.ToTable("project_assignments");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.SharePct).HasPrecision(5, 2);
+            e.HasIndex(x => new { x.TenantId, x.EmployeeId, x.ProjectId, x.FromDate }).IsUnique();
         });
         b.Entity<AppUser>(e =>
         {

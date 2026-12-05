@@ -440,4 +440,25 @@
   <data name="DeleteProject" xml:space="preserve">
     <value>Delete</value>
   </data>
+  <data name="Employee" xml:space="preserve">
+    <value>Employee</value>
+  </data>
+  <data name="SharePct" xml:space="preserve">
+    <value>Share %</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="AllProjects" xml:space="preserve">
+    <value>All projects</value>
+  </data>
+  <data name="Project" xml:space="preserve">
+    <value>Project</value>
+  </data>
+  <data name="AssignProject" xml:space="preserve">
+    <value>Assign a worker to a project</value>
+  </data>
+  <data name="Assignments" xml:space="preserve">
+    <value>Project assignments</value>
+  </data>
 </root>

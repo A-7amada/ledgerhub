@@ -1,13 +1,23 @@
 @model List<LedgerHub.Infrastructure.Services.LabourCostRow>
 @{ ViewData["Title"] = T["LabourCost"].Value; }
 <h2>@T["LabourCost"]</h2>
+@{
+    var projects = ViewBag.Projects as List<LedgerHub.Domain.Tenancy.Project> ?? new();
+    Guid? selected = ViewBag.ProjectId as Guid?;
+    var pnames = projects.ToDictionary(p => p.Id, p => p.Code);
+}
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto"><label class="form-label d-block" for="lbYear">@T["Year"]</label><input id="lbYear" type="number" name="year" value="@ViewBag.Year" class="form-control" /></div>
+    <div class="col-auto"><label class="form-label d-block" for="lbProject">@T["Project"]</label><select id="lbProject" name="projectId" class="form-select"><option value="">@T["AllProjects"]</option>@foreach (var p in projects) { <option value="@p.Id" selected="@(selected == p.Id)">@p.Code @p.Name</option> }</select></div>
+    <div class="col-auto align-self-end"><button class="btn btn-primary" type="submit">@T["Show"]</button></div>
+</form>
 @if (Model.Count == 0) { <p class="text-muted">@T["NoRuns"]</p> }
 else
 {
 <table class="table table-sm">
-    <thead><tr><th>@T["Period"]</th><th>@T["CostCentre"]</th><th class="text-end">@T["Basic"]</th><th class="text-end">@T["Allowances"]</th><th class="text-end">@T["Overtime"]</th><th class="text-end">@T["EmployerInsurance"]</th><th class="text-end">@T["Total"]</th></tr></thead>
+    <thead><tr><th>@T["Period"]</th><th>@T["CostCentre"]</th><th>@T["Project"]</th><th class="text-end">@T["Basic"]</th><th class="text-end">@T["Allowances"]</th><th class="text-end">@T["Overtime"]</th><th class="text-end">@T["EmployerInsurance"]</th><th class="text-end">@T["Total"]</th></tr></thead>
     <tbody>
-    @foreach (var r in Model) { <tr><td>@r.Year-@r.Month.ToString("00")</td><td>@(r.CostCentreId?.ToString()[..8] ?? "-")</td><td class="text-end">@r.Basic.ToString("N2")</td><td class="text-end">@r.Allowances.ToString("N2")</td><td class="text-end">@r.Overtime.ToString("N2")</td><td class="text-end">@r.EmployerInsurance.ToString("N2")</td><td class="text-end">@r.Total.ToString("N2")</td></tr> }
+    @foreach (var r in Model) { <tr><td>@r.Year-@r.Month.ToString("00")</td><td>@(r.CostCentreId?.ToString()[..8] ?? "-")</td><td>@(r.ProjectId.HasValue && pnames.TryGetValue(r.ProjectId.Value, out var pc) ? pc : "-")</td><td class="text-end">@r.Basic.ToString("N2")</td><td class="text-end">@r.Allowances.ToString("N2")</td><td class="text-end">@r.Overtime.ToString("N2")</td><td class="text-end">@r.EmployerInsurance.ToString("N2")</td><td class="text-end">@r.Total.ToString("N2")</td></tr> }
     </tbody>
 </table>
 }

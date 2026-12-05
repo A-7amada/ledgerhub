@@ -7,7 +7,7 @@ using LedgerHub.Infrastructure.Persistence;
 
 namespace LedgerHub.Infrastructure.Services;
 
-public record PostingLine(string AccountCode, decimal Debit, decimal Credit, Guid? CostCentreId = null);
+public record PostingLine(string AccountCode, decimal Debit, decimal Credit, Guid? CostCentreId = null, Guid? ProjectId = null);
 
 public static class Money
 {
@@ -48,7 +48,7 @@ public class LedgerService : TenantService
         db.Journals.Add(j);
         foreach (var l in ls)
             db.JournalLines.Add(new JournalLine { TenantId = TenantId, JournalId = j.Id, AccountId = accounts[l.AccountCode].Id,
-                CostCentreId = l.CostCentreId, Debit = l.Debit, Credit = l.Credit });
+                CostCentreId = l.CostCentreId, ProjectId = l.ProjectId, Debit = l.Debit, Credit = l.Credit });
         await db.SaveChangesAsync();
         return j;
     }

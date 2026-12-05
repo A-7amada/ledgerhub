@@ -97,9 +97,14 @@ public class PayrollController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    public async Task<IActionResult> Labour(int? year)
+    public async Task<IActionResult> Labour(int? year, Guid? projectId)
     {
         var y = year ?? DateTime.UtcNow.Year;
-        return View(await new LabourCostService(_f, _c.TenantId!.Value, _c.UserId).ReportAsync(y, 1, y, 12));
+        await using (var db = _f.Create(_c.TenantId!.Value, _c.UserId))
+        {
+            ViewBag.Projects = await db.Projects.AsNoTracking().OrderBy(p => p.Code).ToListAsync();
+        }
+        ViewBag.Year = y; ViewBag.ProjectId = projectId;
+        return View(await new LabourCostService(_f, _c.TenantId!.Value, _c.UserId).ReportAsync(y, 1, y, 12, null, projectId));
     }
 }

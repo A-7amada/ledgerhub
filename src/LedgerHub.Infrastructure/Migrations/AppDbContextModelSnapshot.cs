@@ -1269,6 +1269,10 @@ namespace LedgerHub.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("journal_id");
 
+                    b.Property<Guid?>("ProjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("project_id");
+
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid")
                         .HasColumnName("tenant_id");
@@ -4103,6 +4107,48 @@ namespace LedgerHub.Infrastructure.Migrations
                         .HasDatabaseName("ix_payroll_runs_tenant_id_year_month");
 
                     b.ToTable("payroll_runs", (string)null);
+                });
+
+            modelBuilder.Entity("LedgerHub.Domain.Workforce.ProjectAssignment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("employee_id");
+
+                    b.Property<DateOnly>("FromDate")
+                        .HasColumnType("date")
+                        .HasColumnName("from_date");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("project_id");
+
+                    b.Property<decimal>("SharePct")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("share_pct");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateOnly?>("ToDate")
+                        .HasColumnType("date")
+                        .HasColumnName("to_date");
+
+                    b.HasKey("Id")
+                        .HasName("pk_project_assignments");
+
+                    b.HasIndex("TenantId", "EmployeeId", "ProjectId", "FromDate")
+                        .IsUnique()
+                        .HasDatabaseName("ix_project_assignments_tenant_id_employee_id_project_id_from_d");
+
+                    b.ToTable("project_assignments", (string)null);
                 });
 
             modelBuilder.Entity("LedgerHub.Domain.Workforce.Punch", b =>
