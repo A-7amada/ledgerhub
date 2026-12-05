@@ -26,6 +26,8 @@ public class AppDbContext : DbContext
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
     public DbSet<Plan> Plans => Set<Plan>();
     public DbSet<PlatformSetting> PlatformSettings => Set<PlatformSetting>();
+    public DbSet<BillingInvoice> BillingInvoices => Set<BillingInvoice>();
+    public DbSet<PaymentEvent> PaymentEvents => Set<PaymentEvent>();
     public DbSet<Account> Accounts => Set<Account>();
     public DbSet<TenantSetting> TenantSettings => Set<TenantSetting>();
 
@@ -165,6 +167,30 @@ public class AppDbContext : DbContext
             e.ToTable("plans");
             e.Property(x => x.Code).HasMaxLength(30).IsRequired();
             e.HasIndex(x => x.Code).IsUnique();
+        });
+        b.Entity<BillingInvoice>(e =>
+        {
+            e.ToTable("billing_invoices");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Reference).HasMaxLength(40).IsRequired();
+            e.Property(x => x.PlanCode).HasMaxLength(30).IsRequired();
+            e.Property(x => x.Status).HasMaxLength(20).IsRequired();
+            e.Property(x => x.Provider).HasMaxLength(30).IsRequired();
+            e.Property(x => x.Currency).HasMaxLength(3).IsRequired();
+            e.HasIndex(x => new { x.TenantId, x.Reference }).IsUnique();
+            e.HasOne<Tenant>().WithMany().HasForeignKey(x => x.TenantId);
+        });
+        b.Entity<PaymentEvent>(e =>
+        {
+            e.ToTable("payment_events");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Provider).HasMaxLength(30).IsRequired();
+            e.Property(x => x.EventId).HasMaxLength(80).IsRequired();
+            e.Property(x => x.Kind).HasMaxLength(40).IsRequired();
+            e.Property(x => x.Reference).HasMaxLength(40).IsRequired();
+            e.Property(x => x.Payload).HasColumnType("jsonb");
+            e.HasIndex(x => new { x.TenantId, x.Provider, x.EventId }).IsUnique();
+            e.HasOne<Tenant>().WithMany().HasForeignKey(x => x.TenantId);
         });
         b.Entity<PlatformSetting>(e =>
         {
