@@ -713,4 +713,73 @@
   <data name="FrRanSkipped" xml:space="preserve">
     <value>تم ترحيل {0} قيد؛ {1} مغلقة، لذلك ينتظر ذلك القالب.</value>
   </data>
+  <data name="FcTitle" xml:space="preserve">
+    <value>مطالبات المصروفات</value>
+  </data>
+  <data name="FcReconcile" xml:space="preserve">
+    <value>المطابقة</value>
+  </data>
+  <data name="FcNone" xml:space="preserve">
+    <value>لا توجد مطالبات بعد.</value>
+  </data>
+  <data name="FcCode" xml:space="preserve">
+    <value>المطالبة</value>
+  </data>
+  <data name="FcEmployee" xml:space="preserve">
+    <value>الموظف</value>
+  </data>
+  <data name="FcDate" xml:space="preserve">
+    <value>التاريخ</value>
+  </data>
+  <data name="FcTotal" xml:space="preserve">
+    <value>الإجمالي</value>
+  </data>
+  <data name="FcStatus" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="FcLines" xml:space="preserve">
+    <value>السطور</value>
+  </data>
+  <data name="FcApprove" xml:space="preserve">
+    <value>اعتماد</value>
+  </data>
+  <data name="FcReject" xml:space="preserve">
+    <value>رفض</value>
+  </data>
+  <data name="FcReason" xml:space="preserve">
+    <value>السبب</value>
+  </data>
+  <data name="FcNew" xml:space="preserve">
+    <value>تقديم مطالبة</value>
+  </data>
+  <data name="FcDescription" xml:space="preserve">
+    <value>الوصف</value>
+  </data>
+  <data name="FcAccount" xml:space="preserve">
+    <value>الحساب</value>
+  </data>
+  <data name="FcAmount" xml:space="preserve">
+    <value>المبلغ</value>
+  </data>
+  <data name="FcReceipt" xml:space="preserve">
+    <value>الإيصال</value>
+  </data>
+  <data name="FcSource" xml:space="preserve">
+    <value>المصدر</value>
+  </data>
+  <data name="FcReference" xml:space="preserve">
+    <value>المرجع</value>
+  </data>
+  <data name="FcMatch" xml:space="preserve">
+    <value>المطابقة</value>
+  </data>
+  <data name="FcNative" xml:space="preserve">
+    <value>داخلية</value>
+  </data>
+  <data name="FcMatched" xml:space="preserve">
+    <value>مطابقة</value>
+  </data>
+  <data name="FcUnmatched" xml:space="preserve">
+    <value>بدون مطابقة</value>
+  </data>
 </root>

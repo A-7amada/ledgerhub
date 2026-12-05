@@ -713,4 +713,73 @@
   <data name="FrRanSkipped" xml:space="preserve">
     <value>Posted {0} journals; {1} is closed, so that template waits.</value>
   </data>
+  <data name="FcTitle" xml:space="preserve">
+    <value>Expense claims</value>
+  </data>
+  <data name="FcReconcile" xml:space="preserve">
+    <value>Reconciliation</value>
+  </data>
+  <data name="FcNone" xml:space="preserve">
+    <value>No claims yet.</value>
+  </data>
+  <data name="FcCode" xml:space="preserve">
+    <value>Claim</value>
+  </data>
+  <data name="FcEmployee" xml:space="preserve">
+    <value>Employee</value>
+  </data>
+  <data name="FcDate" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="FcTotal" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="FcStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="FcLines" xml:space="preserve">
+    <value>Lines</value>
+  </data>
+  <data name="FcApprove" xml:space="preserve">
+    <value>Approve</value>
+  </data>
+  <data name="FcReject" xml:space="preserve">
+    <value>Reject</value>
+  </data>
+  <data name="FcReason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="FcNew" xml:space="preserve">
+    <value>Submit a claim</value>
+  </data>
+  <data name="FcDescription" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="FcAccount" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="FcAmount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="FcReceipt" xml:space="preserve">
+    <value>Receipt</value>
+  </data>
+  <data name="FcSource" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="FcReference" xml:space="preserve">
+    <value>Reference</value>
+  </data>
+  <data name="FcMatch" xml:space="preserve">
+    <value>Match</value>
+  </data>
+  <data name="FcNative" xml:space="preserve">
+    <value>Native</value>
+  </data>
+  <data name="FcMatched" xml:space="preserve">
+    <value>Matched</value>
+  </data>
+  <data name="FcUnmatched" xml:space="preserve">
+    <value>No match</value>
+  </data>
 </root>

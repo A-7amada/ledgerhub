@@ -1,0 +1,25 @@
+@model List<LedgerHub.Infrastructure.Services.ClaimReconcileRow>
+@{
+    ViewData["Title"] = T["FcReconcile"].Value;
+}
+<h2>@T["FcReconcile"]</h2>
+<p><a href="/Claims">@T["FcTitle"]</a></p>
+@if (Model.Count == 0) { <p class="text-muted">@T["FcNone"]</p> }
+else
+{
+<table class="table table-sm">
+    <thead><tr><th>@T["FcSource"]</th><th>@T["FcReference"]</th><th>@T["FcEmployee"]</th><th>@T["FcTotal"]</th><th>@T["FcMatch"]</th></tr></thead>
+    <tbody>
+    @foreach (var r in Model)
+    {
+        <tr class="@(r.Matched ? "" : "table-warning")">
+            <td>@(r.Source == "native" ? T["FcNative"].Value : "PeopleHub")</td>
+            <td>@r.Reference</td>
+            <td>@r.Employee</td>
+            <td class="text-end">@r.Amount.ToString("0.00")</td>
+            <td>@(r.Matched ? T["FcMatched"].Value : T["FcUnmatched"].Value)</td>
+        </tr>
+    }
+    </tbody>
+</table>
+}

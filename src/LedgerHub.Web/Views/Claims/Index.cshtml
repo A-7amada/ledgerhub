@@ -1,0 +1,54 @@
+@model List<LedgerHub.Infrastructure.Services.ExpenseClaimView>
+@{
+    ViewData["Title"] = T["FcTitle"].Value;
+    var employees = (List<LedgerHub.Domain.Workforce.Employee>)ViewBag.Employees;
+    var accounts = (List<LedgerHub.Domain.Finance.Account>)ViewBag.Accounts;
+    var today = DateTime.UtcNow.ToString("yyyy-MM-dd");
+}
+<h2>@T["FcTitle"]</h2>
+<p><a href="/Claims/Reconcile">@T["FcReconcile"]</a></p>
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+@if (Model.Count == 0) { <p class="text-muted">@T["FcNone"]</p> }
+else
+{
+<table class="table table-sm">
+    <thead><tr><th>@T["FcCode"]</th><th>@T["FcEmployee"]</th><th>@T["FcDate"]</th><th>@T["FcTotal"]</th><th>@T["FcStatus"]</th><th>@T["FcLines"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var v in Model)
+    {
+        <tr>
+            <td>@v.Claim.Code</td>
+            <td>@v.EmployeeName</td>
+            <td>@v.Claim.ClaimDate.ToString("yyyy-MM-dd")</td>
+            <td class="text-end">@v.Claim.Total.ToString("0.00")</td>
+            <td>@v.Claim.Status</td>
+            <td>@foreach (var l in v.Lines) { <div>@l.Description @l.AccountCode @l.Amount.ToString("0.00") @(l.ReceiptName != null ? "(" + T["FcReceipt"].Value + ")" : "")</div> }</td>
+            <td class="d-flex gap-1">
+                @if (v.Claim.Status == "Submitted")
+                {
+                    <form method="post" asp-action="Approve"><input type="hidden" name="id" value="@v.Claim.Id" /><button class="btn btn-sm btn-outline-success" type="submit">@T["FcApprove"]</button></form>
+                    <form method="post" asp-action="Reject" class="d-flex gap-1">
+                        <input type="hidden" name="id" value="@v.Claim.Id" />
+                        <input name="reason" class="form-control form-control-sm" placeholder="@T["FcReason"]" aria-label="@T["FcReason"]" required />
+                        <button class="btn btn-sm btn-outline-danger" type="submit">@T["FcReject"]</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+}
+<h3>@T["FcNew"]</h3>
+<form method="post" asp-action="Create" enctype="multipart/form-data" class="row g-2 mb-4">
+    <div class="col-auto"><label class="form-label d-block" for="fcEmp">@T["FcEmployee"]</label><select id="fcEmp" name="employeeId" class="form-select" required>@foreach (var e in employees) { <option value="@e.Id">@e.Code @e.NameEn</option> }</select></div>
+    <div class="col-auto"><label class="form-label d-block" for="fcDate">@T["FcDate"]</label><input id="fcDate" name="claimDate" type="date" value="@today" class="form-control" required /></div>
+    <div class="col-auto"><label class="form-label d-block" for="fcDesc1">@T["FcDescription"]</label><input id="fcDesc1" name="desc1" class="form-control" required /></div>
+    <div class="col-auto"><label class="form-label d-block" for="fcAcc1">@T["FcAccount"]</label><select id="fcAcc1" name="account1" class="form-select" required>@foreach (var a in accounts) { <option value="@a.Code">@a.Code @a.NameEn</option> }</select></div>
+    <div class="col-auto"><label class="form-label d-block" for="fcAmt1">@T["FcAmount"]</label><input id="fcAmt1" name="amount1" type="number" step="0.01" min="0.01" class="form-control" required /></div>
+    <div class="col-auto"><label class="form-label d-block" for="fcDesc2">@T["FcDescription"] 2</label><input id="fcDesc2" name="desc2" class="form-control" /></div>
+    <div class="col-auto"><label class="form-label d-block" for="fcAcc2">@T["FcAccount"] 2</label><select id="fcAcc2" name="account2" class="form-select">@foreach (var a in accounts) { <option value="@a.Code">@a.Code @a.NameEn</option> }</select></div>
+    <div class="col-auto"><label class="form-label d-block" for="fcAmt2">@T["FcAmount"] 2</label><input id="fcAmt2" name="amount2" type="number" step="0.01" min="0" class="form-control" /></div>
+    <div class="col-auto"><label class="form-label d-block" for="fcReceipt">@T["FcReceipt"]</label><input id="fcReceipt" name="receipt" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" class="form-control" /></div>
+    <div class="col-auto align-self-end"><button class="btn btn-primary" type="submit">@T["FcNew"]</button></div>
+</form>
