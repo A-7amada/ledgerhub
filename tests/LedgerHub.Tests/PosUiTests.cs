@@ -60,7 +60,7 @@ public class PosUiTests : IAsyncLifetime
         };
         var r = await c.PostAsync("/Pos/Sell", new FormUrlEncodedContent(form));
         var body = await r.Content.ReadAsStringAsync();
-        Assert.True(r.StatusCode == HttpStatusCode.OK && body.Contains("posted for"), $"status={(int)r.StatusCode} body={body.Substring(0, Math.Min(300, body.Length))}");
+        Assert.True(r.StatusCode == HttpStatusCode.OK && body.Contains("posted for") && body.Contains("/Pos/Receipt/"), $"status={(int)r.StatusCode} after={body.Substring(Math.Max(0, body.IndexOf("alert-success")), 260)}");
 
         await using var db = _f.Factory.Create(_t);
         var inv = await db.SalesInvoices.SingleAsync();

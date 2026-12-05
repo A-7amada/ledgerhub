@@ -1025,4 +1025,7 @@
   <data name="PosReceiptLink" xml:space="preserve">
     <value>Print the receipt</value>
   </data>
+  <data name="PosRecent" xml:space="preserve">
+    <value>Recent counter sales</value>
+  </data>
 </root>

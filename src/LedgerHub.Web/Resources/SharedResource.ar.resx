@@ -1025,4 +1025,7 @@
   <data name="PosReceiptLink" xml:space="preserve">
     <value>طباعة الإيصال</value>
   </data>
+  <data name="PosRecent" xml:space="preserve">
+    <value>مبيعات الكاشير الأخيرة</value>
+  </data>
 </root>

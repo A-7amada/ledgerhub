@@ -7,7 +7,11 @@
 }
 <h2>@T["PosTitle"]</h2>
 <p class="text-muted">@T["PosHint"]</p>
-@if (TempData["Ok"] is string ok) { <div class="alert alert-success">@ok @if (TempData["LastSale"] is string last) { <a href="/Pos/Receipt/@last">@T["PosReceiptLink"]</a> }</div> }
+@if (TempData["Ok"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+
 @if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
 @if (customers.Count == 0 || warehouses.Count == 0 || items.Count == 0)
 {
@@ -42,4 +46,21 @@ else
     </table>
     <button class="btn btn-primary">@T["PosSell"]</button>
 </form>
+}
+@{
+    var recent = ViewBag.Recent as System.Collections.IEnumerable;
+}
+@if (recent != null)
+{
+    <h3 class="h5 mt-4">@T["PosRecent"]</h3>
+    <table class="table table-sm">
+        <thead><tr><th>@T["Number"]</th><th>@T["PosDate"]</th><th class="text-end">@T["Total"]</th><th>@T["Status"]</th><th></th></tr></thead>
+        <tbody>
+        @foreach (dynamic r in recent)
+        {
+            <tr><td>@r.Number</td><td>@r.Date.ToString("yyyy-MM-dd")</td><td class="text-end">@r.Total.ToString("N2")</td><td>@r.Status</td>
+                <td><a href="/Pos/Receipt/@r.Id">@T["PosReceiptLink"]</a></td></tr>
+        }
+        </tbody>
+    </table>
 }

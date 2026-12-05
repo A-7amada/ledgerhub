@@ -22,6 +22,9 @@ public class PosController : Controller
         ViewBag.Warehouses = await db.Warehouses.AsNoTracking().OrderBy(w => w.Code).ToListAsync();
         ViewBag.Items = await db.Items.AsNoTracking().OrderBy(i => i.Code).ToListAsync();
         ViewBag.Today = DateOnly.FromDateTime(DateTime.UtcNow);
+        ViewBag.Recent = await db.SalesInvoices.AsNoTracking().Where(i => i.Status == "Posted" || i.Status == "PendingApproval")
+            .OrderByDescending(i => i.Date).ThenByDescending(i => i.Number).Take(10)
+            .Select(i => new { i.Id, i.Number, i.Date, i.Total, i.Status }).ToListAsync();
         return View();
     }
 
