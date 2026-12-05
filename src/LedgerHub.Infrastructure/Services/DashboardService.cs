@@ -9,6 +9,9 @@ public record DashboardMoney(decimal Revenue, decimal Expenses, decimal NetIncom
 /// <summary>LH-073: the people cards a dashboard shows.</summary>
 public record DashboardPeople(int Headcount, int LeaveAwaiting);
 
+/// <summary>LH-073: what one dashboard request shows. A card is null when the signed-in user holds no permission for it.</summary>
+public record DashboardCards(DashboardMoney? Money, DashboardPeople? People, DateOnly From, DateOnly To);
+
 public class DashboardService : TenantService
 {
     public DashboardService(TenantDbFactory f, Guid tenantId, Guid? userId = null) : base(f, tenantId, userId) { }

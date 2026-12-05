@@ -824,4 +824,40 @@
   <data name="UsPassword" xml:space="preserve">
     <value>Password</value>
   </data>
+  <data name="DbTitle" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="DbPeriod" xml:space="preserve">
+    <value>Period</value>
+  </data>
+  <data name="DbRevenue" xml:space="preserve">
+    <value>Revenue</value>
+  </data>
+  <data name="DbExpenses" xml:space="preserve">
+    <value>Expenses</value>
+  </data>
+  <data name="DbNetIncome" xml:space="preserve">
+    <value>Net income</value>
+  </data>
+  <data name="DbReceivables" xml:space="preserve">
+    <value>Receivables</value>
+  </data>
+  <data name="DbPayables" xml:space="preserve">
+    <value>Payables</value>
+  </data>
+  <data name="DbHeadcount" xml:space="preserve">
+    <value>Headcount</value>
+  </data>
+  <data name="DbLeaveAwaiting" xml:space="preserve">
+    <value>Leave requests waiting</value>
+  </data>
+  <data name="DbNoCards" xml:space="preserve">
+    <value>No dashboard cards for your role yet.</value>
+  </data>
+  <data name="DbCards" xml:space="preserve">
+    <value>Cards</value>
+  </data>
+  <data name="DbShow" xml:space="preserve">
+    <value>Show</value>
+  </data>
 </root>

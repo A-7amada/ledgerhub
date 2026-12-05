@@ -42,5 +42,7 @@ public static class Permissions
     public const string AuditView = "audit.view";
     public const string SettingsManage = "settings.manage";
     public const string PeriodsReopen = "periods.reopen";
-    public static readonly string[] All = { UsersManage, FinanceView, FinancePost, AuditView, SettingsManage, PeriodsReopen };
+    /// <summary>LH-073: the people cards on the dashboard (headcount, leave waiting).</summary>
+    public const string HrView = "hr.view";
+    public static readonly string[] All = { UsersManage, FinanceView, FinancePost, AuditView, SettingsManage, PeriodsReopen, HrView };
 }

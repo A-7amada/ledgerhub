@@ -824,4 +824,40 @@
   <data name="UsPassword" xml:space="preserve">
     <value>كلمة المرور</value>
   </data>
+  <data name="DbTitle" xml:space="preserve">
+    <value>لوحة المعلومات</value>
+  </data>
+  <data name="DbPeriod" xml:space="preserve">
+    <value>الفترة</value>
+  </data>
+  <data name="DbRevenue" xml:space="preserve">
+    <value>الإيرادات</value>
+  </data>
+  <data name="DbExpenses" xml:space="preserve">
+    <value>المصروفات</value>
+  </data>
+  <data name="DbNetIncome" xml:space="preserve">
+    <value>صافي الربح</value>
+  </data>
+  <data name="DbReceivables" xml:space="preserve">
+    <value>المستحقات لنا</value>
+  </data>
+  <data name="DbPayables" xml:space="preserve">
+    <value>المستحقات علينا</value>
+  </data>
+  <data name="DbHeadcount" xml:space="preserve">
+    <value>عدد الموظفين</value>
+  </data>
+  <data name="DbLeaveAwaiting" xml:space="preserve">
+    <value>طلبات إجازة قيد الانتظار</value>
+  </data>
+  <data name="DbNoCards" xml:space="preserve">
+    <value>لا توجد بطاقات لهذا الدور بعد.</value>
+  </data>
+  <data name="DbCards" xml:space="preserve">
+    <value>البطاقات</value>
+  </data>
+  <data name="DbShow" xml:space="preserve">
+    <value>عرض</value>
+  </data>
 </root>
