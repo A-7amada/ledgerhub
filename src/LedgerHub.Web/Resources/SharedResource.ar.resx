@@ -782,4 +782,46 @@
   <data name="FcUnmatched" xml:space="preserve">
     <value>بدون مطابقة</value>
   </data>
+  <data name="UsTitle" xml:space="preserve">
+    <value>المستخدمون والأدوار</value>
+  </data>
+  <data name="UsName" xml:space="preserve">
+    <value>اسم المستخدم</value>
+  </data>
+  <data name="UsEmail" xml:space="preserve">
+    <value>البريد الإلكتروني</value>
+  </data>
+  <data name="UsRole" xml:space="preserve">
+    <value>الدور</value>
+  </data>
+  <data name="UsState" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="UsActive" xml:space="preserve">
+    <value>نشط</value>
+  </data>
+  <data name="UsInactive" xml:space="preserve">
+    <value>موقوف</value>
+  </data>
+  <data name="UsSave" xml:space="preserve">
+    <value>حفظ</value>
+  </data>
+  <data name="UsDeactivate" xml:space="preserve">
+    <value>إيقاف</value>
+  </data>
+  <data name="UsActivate" xml:space="preserve">
+    <value>تنشيط</value>
+  </data>
+  <data name="UsReset" xml:space="preserve">
+    <value>إعادة تعيين كلمة المرور</value>
+  </data>
+  <data name="UsNewPassword" xml:space="preserve">
+    <value>كلمة مرور جديدة</value>
+  </data>
+  <data name="UsAdd" xml:space="preserve">
+    <value>إضافة مستخدم</value>
+  </data>
+  <data name="UsPassword" xml:space="preserve">
+    <value>كلمة المرور</value>
+  </data>
 </root>

@@ -1,0 +1,52 @@
+@model List<LedgerHub.Infrastructure.Services.ManagedUser>
+@{
+    ViewData["Title"] = T["UsTitle"].Value;
+    var roles = (List<LedgerHub.Infrastructure.Services.RoleOption>)ViewBag.Roles;
+}
+<h2>@T["UsTitle"]</h2>
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+<table class="table table-sm">
+    <thead><tr><th>@T["UsName"]</th><th>@T["UsEmail"]</th><th>@T["UsRole"]</th><th>@T["UsState"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var u in Model)
+    {
+        <tr>
+            <td>@u.UserName</td>
+            <td>@u.Email</td>
+            <td>
+                <form method="post" asp-action="SetRole" class="d-flex gap-1">
+                    <input type="hidden" name="id" value="@u.Id" />
+                    <select name="roleId" class="form-select form-select-sm" aria-label="@T["UsRole"]">
+                        @foreach (var r in roles) { <option value="@r.Id" selected="@(r.Name == u.Role)">@r.Name</option> }
+                    </select>
+                    <button class="btn btn-sm btn-outline-secondary" type="submit">@T["UsSave"]</button>
+                </form>
+            </td>
+            <td>@(u.IsActive ? T["UsActive"].Value : T["UsInactive"].Value)</td>
+            <td class="d-flex gap-1">
+                @if (u.IsActive)
+                {
+                    <form method="post" asp-action="Deactivate"><input type="hidden" name="id" value="@u.Id" /><button class="btn btn-sm btn-outline-danger" type="submit">@T["UsDeactivate"]</button></form>
+                }
+                else
+                {
+                    <form method="post" asp-action="Activate"><input type="hidden" name="id" value="@u.Id" /><button class="btn btn-sm btn-outline-success" type="submit">@T["UsActivate"]</button></form>
+                }
+                <form method="post" asp-action="Reset" class="d-flex gap-1">
+                    <input type="hidden" name="id" value="@u.Id" />
+                    <input name="password" type="password" class="form-control form-control-sm" placeholder="@T["UsNewPassword"]" aria-label="@T["UsNewPassword"]" minlength="8" required />
+                    <button class="btn btn-sm btn-outline-secondary" type="submit">@T["UsReset"]</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+<h3>@T["UsAdd"]</h3>
+<form method="post" asp-action="Add" class="row g-2">
+    <div class="col-auto"><label class="form-label d-block" for="usName">@T["UsName"]</label><input id="usName" name="userName" class="form-control" required minlength="3" /></div>
+    <div class="col-auto"><label class="form-label d-block" for="usEmail">@T["UsEmail"]</label><input id="usEmail" name="email" type="email" class="form-control" /></div>
+    <div class="col-auto"><label class="form-label d-block" for="usRole">@T["UsRole"]</label><select id="usRole" name="roleId" class="form-select" required>@foreach (var r in roles) { <option value="@r.Id">@r.Name</option> }</select></div>
+    <div class="col-auto"><label class="form-label d-block" for="usPass">@T["UsPassword"]</label><input id="usPass" name="password" type="password" class="form-control" required minlength="8" /></div>
+    <div class="col-auto align-self-end"><button class="btn btn-primary" type="submit">@T["UsAdd"]</button></div>
+</form>

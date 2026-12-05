@@ -782,4 +782,46 @@
   <data name="FcUnmatched" xml:space="preserve">
     <value>No match</value>
   </data>
+  <data name="UsTitle" xml:space="preserve">
+    <value>Users and roles</value>
+  </data>
+  <data name="UsName" xml:space="preserve">
+    <value>User name</value>
+  </data>
+  <data name="UsEmail" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="UsRole" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="UsState" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="UsActive" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="UsInactive" xml:space="preserve">
+    <value>Inactive</value>
+  </data>
+  <data name="UsSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="UsDeactivate" xml:space="preserve">
+    <value>Deactivate</value>
+  </data>
+  <data name="UsActivate" xml:space="preserve">
+    <value>Activate</value>
+  </data>
+  <data name="UsReset" xml:space="preserve">
+    <value>Reset password</value>
+  </data>
+  <data name="UsNewPassword" xml:space="preserve">
+    <value>New password</value>
+  </data>
+  <data name="UsAdd" xml:space="preserve">
+    <value>Add user</value>
+  </data>
+  <data name="UsPassword" xml:space="preserve">
+    <value>Password</value>
+  </data>
 </root>
