@@ -50,6 +50,23 @@ public class ProjectsController : Controller
     [HttpPost, RequirePermission(Permissions.FinancePost)]
     public Task<IActionResult> Delete(Guid id) => Run(() => Svc().DeleteAsync(id));
 
+    public async Task<IActionResult> Margin(int? year)
+    {
+        var y = year ?? DateTime.UtcNow.Year;
+        ViewBag.Year = y;
+        return View(await new ProjectMarginService(_f, _c.TenantId!.Value, _c.UserId).ReportAsync(y, 1, y, 12));
+    }
+
+    public async Task<IActionResult> MarginCsv(int? year)
+    {
+        var y = year ?? DateTime.UtcNow.Year;
+        var rows = await new ProjectMarginService(_f, _c.TenantId!.Value, _c.UserId).ReportAsync(y, 1, y, 12);
+        var sb = new System.Text.StringBuilder("Code,Name,Revenue,Labour,Stock,Margin,MarginPct\n");
+        foreach (var r in rows)
+            sb.AppendLine($"{r.Code},{r.Name.Replace(',', ' ')},{r.Revenue:0.00},{r.Labour:0.00},{r.Stock:0.00},{r.Margin:0.00},{r.MarginPct:0.00}");
+        return File(System.Text.Encoding.UTF8.GetBytes(sb.ToString()), "text/csv", $"project-margin-{y}.csv");
+    }
+
     [HttpPost, RequirePermission(Permissions.FinancePost)]
     public Task<IActionResult> Assign(Guid projectId, Guid employeeId, DateOnly fromDate, DateOnly? toDate, decimal sharePct)
         => Run(() => Svc().AssignAsync(projectId, employeeId, fromDate, toDate, sharePct));

@@ -104,3 +104,44 @@ public class ProjectService
         await db.SaveChangesAsync();
     }
 }
+
+public record ProjectMarginRow(Guid ProjectId, string Code, string Name, decimal Revenue, decimal Labour, decimal Stock, decimal Margin, decimal MarginPct);
+
+/// <summary>LH-098. Project margin: posted invoice revenue on the project, less the labour the payroll split puts on it and the
+/// stock issued to it at average cost. Every project is listed, so an untouched project reads as zeroes rather than disappearing.</summary>
+public class ProjectMarginService : TenantService
+{
+    public ProjectMarginService(TenantDbFactory f, Guid t, Guid? u = null) : base(f, t, u) { }
+
+    public async Task<List<ProjectMarginRow>> ReportAsync(int fromYear, int fromMonth, int toYear, int toMonth)
+    {
+        await using var db = Db();
+        var from = new DateOnly(fromYear, fromMonth, 1);
+        var to = new DateOnly(toYear, toMonth, 1).AddMonths(1).AddDays(-1);
+        var projects = await db.Projects.AsNoTracking().OrderBy(p => p.Code).ToListAsync();
+        var invoices = await db.SalesInvoices.AsNoTracking()
+            .Where(i => i.ProjectId != null && i.Date >= from && i.Date <= to && i.Status == "Posted").ToListAsync();
+        var moves = await db.StockMoves.AsNoTracking()
+            .Where(m => m.ProjectId != null && m.Date >= from && m.Date <= to && m.Kind == "Issue").ToListAsync();
+
+        int a = fromYear * 12 + fromMonth, b = toYear * 12 + toMonth;
+        var runs = await db.PayrollRuns.AsNoTracking()
+            .Where(r => r.Status == "Approved" && r.Year * 12 + r.Month >= a && r.Year * 12 + r.Month <= b)
+            .Select(r => r.Id).ToListAsync();
+        var lines = await db.PayrollLines.AsNoTracking().Where(l => runs.Contains(l.RunId)).ToListAsync();
+        var assignments = await db.ProjectAssignments.AsNoTracking()
+            .Where(x => x.FromDate <= to && (x.ToDate == null || x.ToDate >= from)).ToListAsync();
+        var labour = PayrollProjectSplit.Build(lines, assignments).Where(x => x.ProjectId != null)
+            .GroupBy(x => x.ProjectId!.Value).ToDictionary(g => g.Key, g => g.Sum(x => x.Gross + x.EmployerInsurance));
+
+        return projects.Select(p =>
+        {
+            var revenue = invoices.Where(i => i.ProjectId == p.Id).Sum(i => i.Net);
+            var stock = moves.Where(m => m.ProjectId == p.Id).Sum(m => -(m.Quantity * m.UnitCost));
+            var lab = labour.TryGetValue(p.Id, out var v) ? v : 0m;
+            var margin = revenue - lab - stock;
+            var pct = revenue == 0 ? 0m : Money.Round(margin / revenue * 100m);
+            return new ProjectMarginRow(p.Id, p.Code, p.Name, Money.Round(revenue), Money.Round(lab), Money.Round(stock), Money.Round(margin), pct);
+        }).ToList();
+    }
+}

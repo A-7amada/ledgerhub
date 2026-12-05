@@ -34,6 +34,8 @@ public class StockMove : ITenantOwned
     public string Kind { get; set; } = "";
     public string? Reference { get; set; }
     public Guid? JournalId { get; set; }
+    /// <summary>LH-098: set when the goods were issued to a project, so the cost lands on its margin.</summary>
+    public Guid? ProjectId { get; set; }
 }
 
 /// <summary>LH-066 transfer between warehouses. InTransit until received; the cost travels with the goods.</summary>

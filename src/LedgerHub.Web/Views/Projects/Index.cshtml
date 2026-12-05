@@ -7,6 +7,7 @@
     var centreNames = centres.ToDictionary(c => c.Id, c => c.Code);
 }
 <h2>@T["Projects"]</h2>
+<p><a href="/Projects/Margin">@T["ProjectMargin"]</a></p>
 @if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
 @if (Model.Count == 0) { <p class="text-muted">@T["NoProjects"]</p> }
 else

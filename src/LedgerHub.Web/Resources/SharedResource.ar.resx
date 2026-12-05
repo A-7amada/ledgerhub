@@ -461,4 +461,16 @@
   <data name="Assignments" xml:space="preserve">
     <value>إسنادات المشروعات</value>
   </data>
+  <data name="Revenue" xml:space="preserve">
+    <value>الإيرادات</value>
+  </data>
+  <data name="Stock" xml:space="preserve">
+    <value>المخزون المصروف</value>
+  </data>
+  <data name="Margin" xml:space="preserve">
+    <value>الهامش</value>
+  </data>
+  <data name="ProjectMargin" xml:space="preserve">
+    <value>هامش المشروع</value>
+  </data>
 </root>

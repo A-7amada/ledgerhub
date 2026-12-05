@@ -100,7 +100,7 @@ public class InventoryService : TenantService
     }
 
     /// <summary>Issue at the current average cost. Blocked when it would drive stock below zero, unless the setting allows it. Posts Dr 5200 / Cr 1400.</summary>
-    public async Task<StockMove> IssueAsync(Guid itemId, Guid warehouseId, DateOnly date, decimal qty, string? reference = null)
+    public async Task<StockMove> IssueAsync(Guid itemId, Guid warehouseId, DateOnly date, decimal qty, string? reference = null, Guid? projectId = null)
     {
         if (qty <= 0) throw new DomainRuleException("Issue quantity must be greater than zero.");
         await using var db = Db();
@@ -110,7 +110,7 @@ public class InventoryService : TenantService
         var cost = bal.AvgCost;
         bal.Quantity -= qty;
         var amount = Money.Round(qty * cost);
-        var move = new StockMove { TenantId = TenantId, ItemId = itemId, WarehouseId = warehouseId, Date = date, Quantity = -qty, UnitCost = cost, Kind = "Issue", Reference = reference };
+        var move = new StockMove { TenantId = TenantId, ItemId = itemId, WarehouseId = warehouseId, Date = date, Quantity = -qty, UnitCost = cost, Kind = "Issue", Reference = reference, ProjectId = projectId };
         if (amount > 0)
         {
             var j = await _gl.PostAsync(date, $"Stock issue {reference}".Trim(), new[] { new PostingLine("5200", amount, 0), new PostingLine("1400", 0, amount) }, "stock_move", move.Id);

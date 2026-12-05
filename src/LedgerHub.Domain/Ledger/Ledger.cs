@@ -53,6 +53,8 @@ public class SalesInvoice : ITenantOwned
     public string Status { get; set; } = "Draft"; // Draft, PendingApproval, Posted, Credited
     public Guid? JournalId { get; set; }
     public Guid? ApprovalRequestId { get; set; }
+    /// <summary>LH-098: the project the invoice belongs to, so its revenue lands on that project's margin.</summary>
+    public Guid? ProjectId { get; set; }
 }
 
 public class SalesInvoiceLine : ITenantOwned

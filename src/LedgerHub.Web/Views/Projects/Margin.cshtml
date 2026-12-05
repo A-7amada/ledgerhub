@@ -1,0 +1,28 @@
+@model List<LedgerHub.Infrastructure.Services.ProjectMarginRow>
+@{ ViewData["Title"] = T["ProjectMargin"].Value; }
+<h2>@T["ProjectMargin"]</h2>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto"><label class="form-label d-block" for="pmYear">@T["Year"]</label><input id="pmYear" type="number" name="year" value="@ViewBag.Year" class="form-control" /></div>
+    <div class="col-auto align-self-end"><button class="btn btn-primary" type="submit">@T["Show"]</button></div>
+    <div class="col-auto align-self-end"><a class="btn btn-outline-secondary" href="/Projects/MarginCsv?year=@ViewBag.Year">@T["ExportCsv"]</a></div>
+</form>
+@if (Model.Count == 0) { <p class="text-muted">@T["NoProjects"]</p> }
+else
+{
+<table class="table table-sm">
+    <thead><tr><th>@T["ProjectCode"]</th><th>@T["ProjectName"]</th><th class="text-end">@T["Revenue"]</th><th class="text-end">@T["LabourCost"]</th><th class="text-end">@T["Stock"]</th><th class="text-end">@T["Margin"]</th><th class="text-end">@T["Margin"] %</th></tr></thead>
+    <tbody>
+    @foreach (var r in Model)
+    {
+        <tr>
+            <td>@r.Code</td><td>@r.Name</td>
+            <td class="text-end">@r.Revenue.ToString("N2")</td>
+            <td class="text-end">@r.Labour.ToString("N2")</td>
+            <td class="text-end">@r.Stock.ToString("N2")</td>
+            <td class="text-end">@r.Margin.ToString("N2")</td>
+            <td class="text-end">@r.MarginPct.ToString("0.##")</td>
+        </tr>
+    }
+    </tbody>
+</table>
+}

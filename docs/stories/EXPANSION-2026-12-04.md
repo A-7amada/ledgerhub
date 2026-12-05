@@ -81,6 +81,9 @@ Feature F14.2 Labour on projects:
   - T2 report equals GL: the labour cost report filtered to one project equals the sum of that project's payroll expense debits in the journal, and the unfiltered report still equals the whole run.
   - T3 employee on two projects in one month splits correctly: an employee assigned 60/40 to two projects has their cost split 60/40, the two parts add back to the employee's total, and an employee with no assignment stays unassigned rather than being forced onto a project.
 - **LH-098 Project margin report.** Revenue (invoices linked to the project) vs labour and stock issued to the project. AC: sample project margin equals a manual calculation; export CSV. Tests: T1 margin fixture; T2 empty project shows zeroes, not an error.
+  Test cases written before the code (Dec 5):
+  - T1 margin fixture: for a project with a posted invoice of 10,000 net, a stock issue of 2,000 at cost and one worker assigned 60 percent of a payroll line, the report shows revenue 10,000, labour 60 percent of that worker's cost, stock 2,000 and margin equal to a hand calculation, and the CSV export carries the same numbers.
+  - T2 empty project shows zeroes, not an error: a project with no invoice, no stock and no labour appears with zero revenue, cost, margin and a zero margin percentage instead of being left out or throwing.
 
 ### Sprint S12: Finance depth to match the competitors (Epic E15)
 Feature F15.1 Fixed assets:

@@ -25,6 +25,7 @@ public class InventoryController : Controller
         ViewBag.Stocktakes = await db.Stocktakes.AsNoTracking().Where(t => t.Status == "Open").OrderBy(t => t.Date).ToListAsync();
         ViewBag.StocktakeLines = await db.StocktakeLines.AsNoTracking().ToListAsync();
         ViewBag.Expiring = await Svc().ExpiringAsync(DateOnly.FromDateTime(DateTime.UtcNow), 30);
+        ViewBag.Projects = await db.Projects.AsNoTracking().Where(p => p.Status == "Open").OrderBy(p => p.Code).ToListAsync();
         return View(await Svc().ValuationAsync());
     }
 
@@ -51,7 +52,7 @@ public class InventoryController : Controller
     public Task<IActionResult> Receive(Guid itemId, Guid warehouseId, DateOnly date, decimal qty, decimal unitCost) => Run(() => Svc().ReceiveAsync(itemId, warehouseId, date, qty, unitCost, "UI"));
 
     [HttpPost, RequirePermission(Permissions.FinancePost)]
-    public Task<IActionResult> Issue(Guid itemId, Guid warehouseId, DateOnly date, decimal qty) => Run(() => Svc().IssueAsync(itemId, warehouseId, date, qty, "UI"));
+    public Task<IActionResult> Issue(Guid itemId, Guid warehouseId, DateOnly date, decimal qty, Guid? projectId) => Run(() => Svc().IssueAsync(itemId, warehouseId, date, qty, "UI", projectId));
 
     [HttpPost, RequirePermission(Permissions.FinancePost)]
     public Task<IActionResult> Ship(Guid itemId, Guid warehouseId, Guid toWarehouseId, DateOnly date, decimal qty) => Run(() => Svc().ShipAsync(itemId, warehouseId, toWarehouseId, date, qty));

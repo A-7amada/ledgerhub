@@ -461,4 +461,16 @@
   <data name="Assignments" xml:space="preserve">
     <value>Project assignments</value>
   </data>
+  <data name="Revenue" xml:space="preserve">
+    <value>Revenue</value>
+  </data>
+  <data name="Stock" xml:space="preserve">
+    <value>Stock</value>
+  </data>
+  <data name="Margin" xml:space="preserve">
+    <value>Margin</value>
+  </data>
+  <data name="ProjectMargin" xml:space="preserve">
+    <value>Project margin</value>
+  </data>
 </root>

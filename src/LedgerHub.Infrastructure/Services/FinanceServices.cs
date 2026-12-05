@@ -110,11 +110,11 @@ public class SalesService : TenantService
         return (net, Money.Round(net * l.TaxRate));
     }
 
-    public async Task<SalesInvoice> CreateDraftAsync(Guid customerId, DateOnly date, IEnumerable<InvoiceLineInput> lines, string currency = "EGP")
+    public async Task<SalesInvoice> CreateDraftAsync(Guid customerId, DateOnly date, IEnumerable<InvoiceLineInput> lines, string currency = "EGP", Guid? projectId = null)
     {
         var rate = await new CurrencyService(F, TenantId, UserId).RateOnAsync(currency, date); // blocks when missing
         await using var db = Db();
-        var inv = new SalesInvoice { TenantId = TenantId, CustomerId = customerId, Date = date, CurrencyCode = currency, Rate = rate };
+        var inv = new SalesInvoice { TenantId = TenantId, CustomerId = customerId, Date = date, CurrencyCode = currency, Rate = rate, ProjectId = projectId };
         inv.Number = "INV-" + ((await db.SalesInvoices.CountAsync()) + 1).ToString("D5");
         db.SalesInvoices.Add(inv);
         foreach (var l in lines)

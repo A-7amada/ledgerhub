@@ -25,6 +25,7 @@ else
     <div class="col-auto"><label class="form-label d-block" for="newCustomer">@T["Customer"]</label><select id="newCustomer" name="customerId" class="form-select" required>@foreach (var c in customers) { <option value="@c.Id">@c.Code @c.Name</option> }</select></div>
     <div class="col-auto"><label class="form-label d-block" for="newDate">@T["Date"]</label><input id="newDate" name="date" type="date" class="form-control" required /></div>
     <div class="col-auto"><label class="form-label d-block" for="newTaxRate">@T["TaxPct"]</label><input id="newTaxRate" name="taxRate" type="number" step="0.01" value="14" class="form-control" /></div>
+    <div class="col-auto"><label class="form-label d-block" for="newProject">@T["Project"]</label><select id="newProject" name="projectId" class="form-select"><option value=""></option>@foreach (var pr in (List<LedgerHub.Domain.Tenancy.Project>)ViewBag.Projects) { <option value="@pr.Id">@pr.Code @pr.Name</option> }</select></div>
     @for (var k = 0; k < 3; k++)
     {
         <div class="w-100"></div>
