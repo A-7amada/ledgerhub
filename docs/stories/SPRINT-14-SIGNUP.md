@@ -1,12 +1,21 @@
 # Sprint 14: signup hardening (found in production smoke, Dec 5)
 
-The production smoke test on Dec 5 found two signup defects. Both are small and both matter because signup is how every real company enters the system.
+The production smoke test on Dec 5 found two things about signup. Both are small and both matter because signup is how every real company enters the system.
 
 ## Epic E13 Onboarding
-- LH-151 signup is atomic and always leaves a usable company. AC: the opening-balance lines and the plan are validated before anything is written, so a bad line or a missing plan leaves no company, no user and no account behind; a valid signup creates the company, its admin, its chart of accounts and, when lines were given, one balanced opening journal; a short name that is already taken still writes nothing; a signup with no plan is refused with a clear message instead of creating a company with no entitlements. AR/EN labels unchanged.
-  Test cases written before the code (Dec 5):
-  - T1 a bad opening line writes nothing: a signup whose opening text is `0` returns the error page and leaves the tenant, user and account counts unchanged.
-  - T2 a good signup provisions the company: with one opening line `1000,5000,0` and `3000,0,5000`, one tenant exists with its admin user, its chart accounts are present, and exactly one journal exists whose debits equal its credits.
-  - T3 a taken short name writes nothing: signing up with an existing short name returns the error and leaves the counts unchanged.
-  - T4 a signup without a plan is refused: posting no planId returns the error page and creates no tenant.
-  - T5 the screen still works: the signup page renders in English and Arabic with the plan list and the opening-balance field.
+- LH-151 signup is atomic, and a company's plan can be set after it exists.
+  AC1 the opening-balance lines are parsed and validated before anything is written, so a bad line (too few fields, or an amount that is not a number) shows the error and leaves no company, no user and no account behind; a valid signup creates the company, its admin, its chart of accounts and one balanced opening journal.
+  AC2 a short name that is already taken still writes nothing.
+  AC3 a plan stays optional at signup: no plan means no module restriction, which is the documented rule in EntitlementService, so this stays allowed and is now covered by a test instead of being assumed.
+  AC4 a platform operator can put an existing company on a plan from /Console, which is audited like every other tenant transition. Before this there was no route at all: the plan could only be given at signup, so a company created without one could never get one, and no company could ever change plan except by paying through /Billing.
+  AC5 both screens keep their English and Arabic labels.
+
+  Test cases, written before the code (Dec 5):
+  - T1 the wizard completes and seeds the company (already existed).
+  - T2 a bad opening line writes nothing: `0` and `1100,abc,0` each show the error and leave no tenant and no user.
+  - T3 a taken short name writes nothing: the second signup is refused and the first company keeps its one user.
+  - T4 a signup without a plan is allowed and unrestricted: the tenant has no plan and its admin opens /Sales and /Payroll.
+  - T5 the signup screen renders in English and Arabic with the plan list and the opening-balance field.
+  - T6 an operator sets a company plan from the console: the plan is stored and `tenant.plan` is audited.
+
+  Outcome (Dec 5): implemented in `SignupController` (parse before create, clear amount error), `SubscriptionService.SetPlanAsync`, `ConsoleController.SetPlan`, a plan select and Set plan button on /Console, and the `SetPlan` label in both resource files. OnboardingTests: 6 of 6 pass.

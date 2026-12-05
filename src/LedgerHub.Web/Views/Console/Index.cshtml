@@ -55,6 +55,16 @@
                         <input class="form-control form-control-sm" name="reason" placeholder="@T["Reason"]" aria-label="@T["Reason"]" />
                         <button class="btn btn-sm btn-outline-danger">@T["Suspend"]</button>
                     </form>
+                    <form method="post" action="/Console/SetPlan" class="d-flex gap-1">
+                        <input type="hidden" name="tenantId" value="@t.Id" />
+                        <select class="form-select form-select-sm" name="planId" aria-label="@T["Plan"]">
+                            @foreach (var p in plans)
+                            {
+                                <option value="@p.Key" selected="@(t.PlanId == p.Key)">@p.Value</option>
+                            }
+                        </select>
+                        <button class="btn btn-sm btn-outline-dark">@T["SetPlan"]</button>
+                    </form>
                     <form method="post" action="/Console/Archive">
                         <input type="hidden" name="tenantId" value="@t.Id" />
                         <button class="btn btn-sm btn-outline-secondary">@T["Archive"]</button>

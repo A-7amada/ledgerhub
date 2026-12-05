@@ -127,8 +127,11 @@ Environment variables set on the production service: `LEDGERHUB_DB_HOST`, `LEDGE
 
 Smoke results, Dec 5 18:36 (curl against production): `/health` returns ok with `db:true` and runtime 10.0.15; `/` 200 with the language switch; `/Signup` 200 and `/Account/Login` 200; `/Console` 401 without a session and 403 for a company admin; `/metrics` 401/403; a wrong password returns 401; responses carry HSTS max-age 2592000, `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`. A signup created company `smoketest` with 29 chart accounts and one admin, that admin signed in (200) and `/Finance/TrialBalance`, `/Pos` and `/Sales` all returned 200.
 
+Production data, Dec 5 19:00: the only real company is "Ahmed Hamada" (`ahmed`, admin user `admin`, admin email ledgerhub.platform@gmail.com), which is also the account the operator allowlist points at, so `/Console` now has a user to open it. The smoke company `smoketest` is archived through `/Console`, not deleted: the console has no delete, and archived data stays for the retention window.
+
+Nightly encrypted dump, verified Dec 5: the five `LEDGERHUB_BACKUP_*` variables now point at the object storage bucket in the production Neon project, and the first run uploaded `backups/ledgerhub-20261205-164524.dump.enc` (67,956 bytes, 16:45 UTC). The file was downloaded again and decrypted with the saved backup key: 103 tables, 2 tenants, 2 users. Retention keeps 7 files. This is a real restore check of the cipher and the key, not only of the upload.
+
 Open production gaps:
-- Nobody can open `/Console` yet: the allowlist is `ledgerhub.platform@gmail.com` and no user carries that email, so operator access waits on that user existing.
-- The smoke company `smoketest` must be deleted from `/Console`; the database refuses a direct delete even for the owner role, which is the RLS protection working as intended.
-- Signup is not atomic: `PlatformService.CreateCompanyAsync` runs before `ParseOpening`, so an invalid opening-balance line leaves a created company with an error page (found by the smoke test on Dec 5).
-- The nightly encrypted dump is not wired to production object storage yet.
+- The production Neon project has no manual snapshot yet: free Neon allows one manual snapshot per project and the staging project holds it ("production at 2026-12-05 15:57:53 UTC"). The nightly encrypted dump covers the data in the meantime.
+- Signup was not atomic (found by the smoke test on Dec 5). Fixed by LH-151 on staging; it ships to production with the next production deploy.
+- There was no way to give a company a plan after signup. Fixed by LH-151 (`/Console` plan select + Set plan, audited as `tenant.plan`), same next production deploy.

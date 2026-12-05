@@ -89,6 +89,17 @@ public class ConsoleController : Controller
         return Done("Company suspended: it can read but not write until it is reactivated.");
     }
 
+    /// <summary>LH-151: puts a company on a plan, including one that signed up without it.</summary>
+    [HttpPost]
+    public async Task<IActionResult> SetPlan(Guid tenantId, Guid planId)
+    {
+        await using var db = _f.Create(null, asAppRole: false);
+        var plan = await db.Plans.AsNoTracking().FirstOrDefaultAsync(p => p.Id == planId);
+        if (plan is null) return Done("That plan does not exist.");
+        await new SubscriptionService(_f).SetPlanAsync(tenantId, planId);
+        return Done($"Plan set to {plan.Code}.");
+    }
+
     [HttpPost]
     public async Task<IActionResult> Archive(Guid tenantId)
     {

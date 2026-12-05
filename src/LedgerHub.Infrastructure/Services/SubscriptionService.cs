@@ -141,6 +141,15 @@ public class SubscriptionService
 
     public async Task ReactivateAsync(Guid tenantId) => await ActivateAsync(tenantId);
 
+    /// <summary>
+    /// LH-151: puts a company on a plan from the platform console. Signup used to be the only place a plan could be
+    /// set, so a company that was created without one (or needs to change) had no route to entitlements.
+    /// </summary>
+    public async Task SetPlanAsync(Guid tenantId, Guid planId)
+    {
+        await TransitionAsync(tenantId, t => t.PlanId = planId, "tenant.plan", new { planId });
+    }
+
     public async Task ArchiveAsync(Guid tenantId, DateTime? now = null)
     {
         var at = now ?? DateTime.UtcNow;

@@ -1028,4 +1028,5 @@
   <data name="PosRecent" xml:space="preserve">
     <value>Recent counter sales</value>
   </data>
+  <data name="SetPlan" xml:space="preserve"><value>Set plan</value></data>
 </root>

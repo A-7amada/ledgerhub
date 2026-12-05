@@ -43,11 +43,15 @@ public class SignupController : Controller
             if (await plat.Tenants.AnyAsync(t => t.ShortName == shortLower))
                 throw new DomainRuleException("That short name is already taken.");
 
+            // LH-151: a bad opening line used to be found only after the company, its roles, its user and its
+            // chart of accounts were written, so the signup failed and left a half-built company behind. The lines
+            // are parsed first. A plan is still optional: no plan means no module restriction (EntitlementService).
+            var lines = ParseOpening(opening);
+
             var tenant = await new PlatformService(_f).CreateCompanyAsync(name.Trim(), shortLower, email.Trim(), password!, planId);
             // LH-081: every new company starts on a trial; its length is a platform setting.
             await new SubscriptionService(_f).StartTrialAsync(tenant.Id);
 
-            var lines = ParseOpening(opening);
             if (lines.Count > 0)
                 await new LedgerService(_f, tenant.Id).PostAsync(openingDate ?? DateOnly.FromDateTime(DateTime.UtcNow),
                     "Opening balances", lines, sourceType: "opening");
@@ -74,7 +78,14 @@ public class SignupController : Controller
         {
             var parts = raw.Split(',', StringSplitOptions.TrimEntries);
             if (parts.Length < 3) throw new DomainRuleException($"Opening balance line '{raw}' needs code, debit, credit.");
-            decimal D(int i) => string.IsNullOrWhiteSpace(parts[i]) ? 0m : decimal.Parse(parts[i], System.Globalization.CultureInfo.InvariantCulture);
+            decimal D(int i)
+            {
+                if (string.IsNullOrWhiteSpace(parts[i])) return 0m;
+                if (!decimal.TryParse(parts[i], System.Globalization.NumberStyles.Number,
+                        System.Globalization.CultureInfo.InvariantCulture, out var amount))
+                    throw new DomainRuleException($"Opening balance line '{raw}' has an amount that is not a number.");
+                return amount;
+            }
             res.Add(new PostingLine(parts[0], D(1), D(2)));
         }
         return res;
