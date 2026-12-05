@@ -28,6 +28,7 @@ public class AppDbContext : DbContext
     public DbSet<PlatformSetting> PlatformSettings => Set<PlatformSetting>();
     public DbSet<BillingInvoice> BillingInvoices => Set<BillingInvoice>();
     public DbSet<PaymentEvent> PaymentEvents => Set<PaymentEvent>();
+    public DbSet<ImportBatch> ImportBatches => Set<ImportBatch>();
     public DbSet<Account> Accounts => Set<Account>();
     public DbSet<TenantSetting> TenantSettings => Set<TenantSetting>();
 
@@ -190,6 +191,16 @@ public class AppDbContext : DbContext
             e.Property(x => x.Reference).HasMaxLength(40).IsRequired();
             e.Property(x => x.Payload).HasColumnType("jsonb");
             e.HasIndex(x => new { x.TenantId, x.Provider, x.EventId }).IsUnique();
+            e.HasOne<Tenant>().WithMany().HasForeignKey(x => x.TenantId);
+        });
+        b.Entity<ImportBatch>(e =>
+        {
+            e.ToTable("import_batches");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Kind).HasMaxLength(30).IsRequired();
+            e.Property(x => x.Status).HasMaxLength(20).IsRequired();
+            e.Property(x => x.Payload).HasColumnType("jsonb");
+            e.HasIndex(x => new { x.TenantId, x.CreatedUtc });
             e.HasOne<Tenant>().WithMany().HasForeignKey(x => x.TenantId);
         });
         b.Entity<PlatformSetting>(e =>

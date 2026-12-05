@@ -356,4 +356,35 @@
   <data name="PayNow" xml:space="preserve"><value>ادفع الآن</value></data>
   <data name="SimulateFailure" xml:space="preserve"><value>محاكاة دفعة فاشلة</value></data>
   <data name="Currency" xml:space="preserve"><value>العملة</value></data>
+  <data name="NavImport" xml:space="preserve"><value>استيراد</value></data>
+  <data name="ImportTitle" xml:space="preserve"><value>استيراد البيانات</value></data>
+  <data name="ImportHelp" xml:space="preserve"><value>الصق ملف CSV، راجع التقرير، ثم استورد. يمكن التراجع عن كل عملية استيراد داخل المدة المحددة.</value></data>
+  <data name="ImportKind" xml:space="preserve"><value>ما تريد استيراده</value></data>
+  <data name="ImportCsv" xml:space="preserve"><value>ملف CSV (الصف الأول عناوين)</value></data>
+  <data name="ImportPreviewButton" xml:space="preserve"><value>فحص الملف</value></data>
+  <data name="ImportCommit" xml:space="preserve"><value>استورد الآن</value></data>
+  <data name="ImportOpeningDate" xml:space="preserve"><value>التاريخ</value></data>
+  <data name="ImportOpeningDateHint" xml:space="preserve"><value>يُستخدم للأرصدة الافتتاحية فقط.</value></data>
+  <data name="ImportReady" xml:space="preserve"><value>جاهز</value></data>
+  <data name="ImportErrors" xml:space="preserve"><value>أخطاء</value></data>
+  <data name="ImportLine" xml:space="preserve"><value>السطر</value></data>
+  <data name="ImportRow" xml:space="preserve"><value>الصف</value></data>
+  <data name="ImportProblem" xml:space="preserve"><value>المشكلة</value></data>
+  <data name="ImportFixFirst" xml:space="preserve"><value>صحّح الصفوف أعلاه قبل الاستيراد.</value></data>
+  <data name="ImportBatches" xml:space="preserve"><value>عمليات الاستيراد</value></data>
+  <data name="ImportCreatedAt" xml:space="preserve"><value>الوقت</value></data>
+  <data name="ImportStatus" xml:space="preserve"><value>الحالة</value></data>
+  <data name="ImportRowsCreated" xml:space="preserve"><value>الصفوف المنشأة</value></data>
+  <data name="ImportUndoUntil" xml:space="preserve"><value>التراجع حتى</value></data>
+  <data name="ImportRollback" xml:space="preserve"><value>تراجع</value></data>
+  <data name="ImportNoBatches" xml:space="preserve"><value>لا توجد عمليات استيراد بعد.</value></data>
+  <data name="ImportCommitted" xml:space="preserve"><value>تم تنفيذ الاستيراد.</value></data>
+  <data name="ImportRolledBack" xml:space="preserve"><value>تم التراجع عن الاستيراد.</value></data>
+  <data name="KindCustomers" xml:space="preserve"><value>العملاء</value></data>
+  <data name="KindSuppliers" xml:space="preserve"><value>الموردون</value></data>
+  <data name="KindItems" xml:space="preserve"><value>الأصناف</value></data>
+  <data name="KindEmployees" xml:space="preserve"><value>الموظفون</value></data>
+  <data name="KindOpeningBalances" xml:space="preserve"><value>الأرصدة الافتتاحية</value></data>
+  <data name="StatusCommitted" xml:space="preserve"><value>منفّذ</value></data>
+  <data name="StatusRolledBack" xml:space="preserve"><value>تم التراجع</value></data>
 </root>

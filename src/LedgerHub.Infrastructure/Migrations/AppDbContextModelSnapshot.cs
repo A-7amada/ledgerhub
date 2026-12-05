@@ -2909,6 +2909,63 @@ namespace LedgerHub.Infrastructure.Migrations
                     b.ToTable("billing_invoices", (string)null);
                 });
 
+            modelBuilder.Entity("LedgerHub.Domain.Platform.ImportBatch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_utc");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("payload");
+
+                    b.Property<DateTime>("RollbackUntilUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("rollback_until_utc");
+
+                    b.Property<DateTime?>("RolledBackUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("rolled_back_utc");
+
+                    b.Property<int>("RowsCreated")
+                        .HasColumnType("integer")
+                        .HasColumnName("rows_created");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_import_batches");
+
+                    b.HasIndex("TenantId", "CreatedUtc")
+                        .HasDatabaseName("ix_import_batches_tenant_id_created_utc");
+
+                    b.ToTable("import_batches", (string)null);
+                });
+
             modelBuilder.Entity("LedgerHub.Domain.Platform.PaymentEvent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4099,6 +4156,16 @@ namespace LedgerHub.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_billing_invoices_tenants_tenant_id");
+                });
+
+            modelBuilder.Entity("LedgerHub.Domain.Platform.ImportBatch", b =>
+                {
+                    b.HasOne("LedgerHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_import_batches_tenants_tenant_id");
                 });
 
             modelBuilder.Entity("LedgerHub.Domain.Platform.PaymentEvent", b =>

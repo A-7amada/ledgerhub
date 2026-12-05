@@ -1,0 +1,128 @@
+@using LedgerHub.Infrastructure.Services
+@using LedgerHub.Domain.Platform
+@{
+    ViewData["Title"] = T["ImportTitle"].Value;
+    var batches = ViewBag.Batches as List<ImportBatch> ?? new List<ImportBatch>();
+    var kinds = ViewBag.Kinds as string[] ?? Array.Empty<string>();
+    var preview = ViewBag.Preview as ImportPreview;
+    var kind = ViewBag.Kind as string ?? "customers";
+    var csv = ViewBag.Csv as string ?? "";
+    string KindName(string k) => k switch
+    {
+        "customers" => T["KindCustomers"].Value,
+        "suppliers" => T["KindSuppliers"].Value,
+        "items" => T["KindItems"].Value,
+        "employees" => T["KindEmployees"].Value,
+        "opening_balances" => T["KindOpeningBalances"].Value,
+        _ => k
+    };
+    string StatusName(string s) => s == "RolledBack" ? T["StatusRolledBack"].Value : T["StatusCommitted"].Value;
+}
+<h2>@T["ImportTitle"]</h2>
+<p class="text-muted">@T["ImportHelp"]</p>
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+@if (TempData["Ok"] is string ok) { <div class="alert alert-success">@T[ok]</div> }
+
+<form method="post" action="/Import/Preview" class="mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-auto">
+            <label class="form-label" for="kind">@T["ImportKind"]</label>
+            <select class="form-select" id="kind" name="kind">
+                @foreach (var k in kinds)
+                {
+                    <option value="@k" selected="@(k == kind)">@KindName(k)</option>
+                }
+            </select>
+        </div>
+        <div class="col-auto">
+            <label class="form-label" for="openingDate">@T["ImportOpeningDate"]</label>
+            <input class="form-control" type="date" id="openingDate" name="openingDate" />
+        </div>
+        <div class="col-auto"><span class="text-muted small">@T["ImportOpeningDateHint"]</span></div>
+    </div>
+    <label class="form-label mt-2" for="csv">@T["ImportCsv"]</label>
+    <textarea class="form-control font-monospace" id="csv" name="csv" rows="6">@csv</textarea>
+    <button class="btn btn-outline-primary mt-2" name="preview">@T["ImportPreviewButton"]</button>
+</form>
+
+@if (preview != null)
+{
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">@KindName(preview.Kind)</h5>
+            <p class="mb-2">
+                <span class="badge bg-success">@T["ImportReady"]: @preview.Ok</span>
+                <span class="badge bg-danger">@T["ImportErrors"]: @preview.Errors</span>
+            </p>
+            <table class="table table-sm">
+                <thead><tr><th>@T["ImportLine"]</th><th>@T["ImportRow"]</th><th>@T["ImportProblem"]</th></tr></thead>
+                <tbody>
+                    @foreach (var r in preview.Rows)
+                    {
+                        <tr class="@(r.Error == null ? "" : "table-warning")">
+                            <td>@r.Line</td>
+                            <td class="font-monospace">@r.Text</td>
+                            <td>@(r.Error ?? "")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (preview.CanCommit)
+            {
+                <form method="post" action="/Import/Commit">
+                    <input type="hidden" name="kind" value="@preview.Kind" />
+                    <input type="hidden" name="openingDate" value="@(ViewBag.OpeningDate as string ?? "")" />
+                    <input type="hidden" name="csv" value="@csv" />
+                    <button class="btn btn-primary">@T["ImportCommit"]</button>
+                </form>
+            }
+            else
+            {
+                <p class="text-muted mb-0">@T["ImportFixFirst"]</p>
+            }
+        </div>
+    </div>
+}
+
+<h5>@T["ImportBatches"]</h5>
+@if (batches.Count == 0)
+{
+    <p class="text-muted">@T["ImportNoBatches"]</p>
+}
+else
+{
+    <table class="table table-sm">
+        <thead>
+            <tr>
+                <th>@T["ImportCreatedAt"]</th>
+                <th>@T["ImportKind"]</th>
+                <th>@T["ImportStatus"]</th>
+                <th>@T["ImportRowsCreated"]</th>
+                <th>@T["ImportUndoUntil"]</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var b in batches)
+            {
+                var open = b.Status == "Committed" && DateTime.UtcNow <= b.RollbackUntilUtc;
+                <tr>
+                    <td>@b.CreatedUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>@KindName(b.Kind)</td>
+                    <td>@StatusName(b.Status)</td>
+                    <td>@b.RowsCreated</td>
+                    <td>@b.RollbackUntilUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>
+                        @if (open)
+                        {
+                            <form method="post" action="/Import/Rollback">
+                                <input type="hidden" name="batchId" value="@b.Id" />
+                                <button class="btn btn-sm btn-outline-danger">@T["ImportRollback"]</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

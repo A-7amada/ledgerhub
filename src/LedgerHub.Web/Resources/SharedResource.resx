@@ -356,4 +356,35 @@
   <data name="PayNow" xml:space="preserve"><value>Pay now</value></data>
   <data name="SimulateFailure" xml:space="preserve"><value>Simulate a failed payment</value></data>
   <data name="Currency" xml:space="preserve"><value>Currency</value></data>
+  <data name="NavImport" xml:space="preserve"><value>Import</value></data>
+  <data name="ImportTitle" xml:space="preserve"><value>Data import</value></data>
+  <data name="ImportHelp" xml:space="preserve"><value>Paste a CSV file, check the report, then import. Every import can be rolled back inside the window.</value></data>
+  <data name="ImportKind" xml:space="preserve"><value>What to import</value></data>
+  <data name="ImportCsv" xml:space="preserve"><value>CSV file (the first row is a header)</value></data>
+  <data name="ImportPreviewButton" xml:space="preserve"><value>Check the file</value></data>
+  <data name="ImportCommit" xml:space="preserve"><value>Import now</value></data>
+  <data name="ImportOpeningDate" xml:space="preserve"><value>Date</value></data>
+  <data name="ImportOpeningDateHint" xml:space="preserve"><value>Used for opening balances only.</value></data>
+  <data name="ImportReady" xml:space="preserve"><value>Ready</value></data>
+  <data name="ImportErrors" xml:space="preserve"><value>Errors</value></data>
+  <data name="ImportLine" xml:space="preserve"><value>Line</value></data>
+  <data name="ImportRow" xml:space="preserve"><value>Row</value></data>
+  <data name="ImportProblem" xml:space="preserve"><value>Problem</value></data>
+  <data name="ImportFixFirst" xml:space="preserve"><value>Fix the rows above before importing.</value></data>
+  <data name="ImportBatches" xml:space="preserve"><value>Imports</value></data>
+  <data name="ImportCreatedAt" xml:space="preserve"><value>When</value></data>
+  <data name="ImportStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="ImportRowsCreated" xml:space="preserve"><value>Rows created</value></data>
+  <data name="ImportUndoUntil" xml:space="preserve"><value>Undo until</value></data>
+  <data name="ImportRollback" xml:space="preserve"><value>Roll back</value></data>
+  <data name="ImportNoBatches" xml:space="preserve"><value>No imports yet.</value></data>
+  <data name="ImportCommitted" xml:space="preserve"><value>The import was committed.</value></data>
+  <data name="ImportRolledBack" xml:space="preserve"><value>The import was rolled back.</value></data>
+  <data name="KindCustomers" xml:space="preserve"><value>Customers</value></data>
+  <data name="KindSuppliers" xml:space="preserve"><value>Suppliers</value></data>
+  <data name="KindItems" xml:space="preserve"><value>Items</value></data>
+  <data name="KindEmployees" xml:space="preserve"><value>Employees</value></data>
+  <data name="KindOpeningBalances" xml:space="preserve"><value>Opening balances</value></data>
+  <data name="StatusCommitted" xml:space="preserve"><value>Committed</value></data>
+  <data name="StatusRolledBack" xml:space="preserve"><value>Rolled back</value></data>
 </root>
