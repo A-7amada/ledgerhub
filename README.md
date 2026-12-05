@@ -7,6 +7,8 @@ Stack and rules mirror PeopleHub: ASP.NET Core Clean Architecture, PostgreSQL wi
 Docs: docs/STATUS.md (current state), docs/BACKLOG.md, docs/BLUEPRINT.md, docs/adr/, docs/stories/, docs/DOCUMENTATION-PLAN.md, docs/MARKET-AND-PLAN.md, docs/GO-TO-MARKET.md.
 Admin guide: docs/admin/PLATFORM-ADMIN.md. ADRs: docs/adr/.
 
+Production: https://ledgerhub-prod.onrender.com (Render free + Neon free, separate project and service; no demo data). Staging: https://ledgerhub-staging.onrender.com.
+
 Status: Sprints 6 to 13 are done and live on staging, and Sprint 14 (the expansion work) has started with the counter sale at /Pos (LH-149) done and live. Sprints 0 and 1 hold a few open items (CI deploy job, the PeopleHub side of the contract suite). See docs/STATUS.md for the evidence row per story.
 
 A new company starts at /Signup: company profile, plan, first sign-in and optional opening balances, which post as the opening journal from the standard chart template.

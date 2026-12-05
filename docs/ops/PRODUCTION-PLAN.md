@@ -1,6 +1,6 @@
 # Production plan (plan only, Dec 5, 2026)
 
-Status: proposed, waiting for Ahmed's decisions. Nothing below has been executed. Staging keeps running exactly as it is.
+Status: EXECUTED Dec 5, 2026 on Ahmed's go (WhatsApp "Go للاتنين", 17:55). The Neon production project, the Render service, its environment variables and the first deploy are live at https://ledgerhub-prod.onrender.com; see the production section in docs/STATUS.md for the smoke results and the open gaps. Staging keeps running exactly as it is.
 
 ## Shape
 

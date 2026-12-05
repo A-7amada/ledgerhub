@@ -116,3 +116,19 @@ Priority: PeopleHub closes first, LedgerHub runs in parallel.
 
 ## Live evidence, Dec 4 12:44 (staging, qa admin)
 - /Audit?kind=permission.denied returned 200 with 6 permission.denied rows, in the qa company only. LH-015 closed.
+
+## Production (live Dec 5, 2026)
+
+Production runs at https://ledgerhub-prod.onrender.com on a separate Render free Docker service (`ledgerhub-prod`, `srv-dca3pb7lk1mc738vjfk0`, Frankfurt, auto-deploy off) and a separate Neon free project (`ledgerhub-prod`, `holy-rain-16468522`, AWS eu-central-1, database `neondb`, pooler host `ep-wispy-sea-bhneb2ty-pooler.c-10.eu-central-1.aws.neon.tech`). No demo, QA or load data exists there: migrations ran at boot with `LEDGERHUB_MIGRATE=1`, 99 tables and the `ledgerhub_app` role are present, and the only company is the throwaway one the smoke test created.
+
+Backup before go-live: a manual snapshot of the staging Neon project (`ledgerhub`) was taken at 2026-12-05 15:57:53 UTC, named "production at 2026-12-05 15:57:53 UTC (manual)". The production project's own snapshot is still to be taken once the smoke company is removed.
+
+Environment variables set on the production service: `LEDGERHUB_DB_HOST`, `LEDGERHUB_DB_USER`, `LEDGERHUB_DB_NAME`, `LEDGERHUB_DB_PASSWORD`, `LEDGERHUB_DATA_KEY`, `LEDGERHUB_MIGRATE=1`, `PLATFORM_OPERATORS=ledgerhub.platform@gmail.com`, `LEDGERHUB_BACKUP_KEY`. The seed and worker variables are deliberately unset, and the nightly dump worker stays off until `LEDGERHUB_BACKUP_ENDPOINT`, `_BUCKET`, `_KEY_ID` and `_SECRET` are also set (Neon object storage credential for the production project).
+
+Smoke results, Dec 5 18:36 (curl against production): `/health` returns ok with `db:true` and runtime 10.0.15; `/` 200 with the language switch; `/Signup` 200 and `/Account/Login` 200; `/Console` 401 without a session and 403 for a company admin; `/metrics` 401/403; a wrong password returns 401; responses carry HSTS max-age 2592000, `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`. A signup created company `smoketest` with 29 chart accounts and one admin, that admin signed in (200) and `/Finance/TrialBalance`, `/Pos` and `/Sales` all returned 200.
+
+Open production gaps:
+- Nobody can open `/Console` yet: the allowlist is `ledgerhub.platform@gmail.com` and no user carries that email, so operator access waits on that user existing.
+- The smoke company `smoketest` must be deleted from `/Console`; the database refuses a direct delete even for the owner role, which is the RLS protection working as intended.
+- Signup is not atomic: `PlatformService.CreateCompanyAsync` runs before `ParseOpening`, so an invalid opening-balance line leaves a created company with an error page (found by the smoke test on Dec 5).
+- The nightly encrypted dump is not wired to production object storage yet.
