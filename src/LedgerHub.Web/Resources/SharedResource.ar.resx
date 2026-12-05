@@ -309,4 +309,16 @@
   <data name="ModulePeople" xml:space="preserve"><value>PeopleHub (الموظفون والرواتب وبوابة العامل)</value></data>
   <data name="ModuleIntegration" xml:space="preserve"><value>تكامل PeopleHub (الاقتران والترحيل)</value></data>
   <data name="NavAdmin" xml:space="preserve"><value>الخطة</value></data>
+  <data name="Signup" xml:space="preserve"><value>إنشاء شركة</value></data>
+  <data name="SignupIntro" xml:space="preserve"><value>أعد الشركة وخطتها وأول مستخدم والأرصدة الافتتاحية. يُنشأ دليل الحسابات من القالب القياسي.</value></data>
+  <data name="CompanyName" xml:space="preserve"><value>اسم الشركة</value></data>
+  <data name="ShortName" xml:space="preserve"><value>الاسم المختصر (للدخول)</value></data>
+  <data name="AdminEmail" xml:space="preserve"><value>بريد أول مستخدم</value></data>
+  <data name="AdminPassword" xml:space="preserve"><value>كلمة مرور أول مستخدم</value></data>
+  <data name="NoPlanOption" xml:space="preserve"><value>بدون خطة (كل الوحدات مفعّلة)</value></data>
+  <data name="OpeningDate" xml:space="preserve"><value>تاريخ الأرصدة الافتتاحية</value></data>
+  <data name="OpeningBalances" xml:space="preserve"><value>الأرصدة الافتتاحية</value></data>
+  <data name="OpeningHelp" xml:space="preserve"><value>سطر لكل حساب: الكود، مدين، دائن. اترك المبلغ فارغًا إذا كان صفرًا.</value></data>
+  <data name="CreateCompany" xml:space="preserve"><value>إنشاء الشركة</value></data>
+  <data name="CompanyCreated" xml:space="preserve"><value>تم إنشاء الشركة. سجّل الدخول بالبريد وكلمة المرور التي اخترتها.</value></data>
 </root>

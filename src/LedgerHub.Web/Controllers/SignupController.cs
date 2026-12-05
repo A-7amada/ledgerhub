@@ -1,0 +1,78 @@
+using LedgerHub.Domain.Master;
+using LedgerHub.Infrastructure.Persistence;
+using LedgerHub.Infrastructure.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace LedgerHub.Web.Controllers;
+
+/// <summary>
+/// LH-083 onboarding wizard: company profile, plan, first sign-in and optional opening balances.
+/// The chart of accounts comes from the template the platform seeds, so a new company can post at once.
+/// </summary>
+[AllowAnonymous]
+public class SignupController : Controller
+{
+    private readonly TenantDbFactory _f;
+    public SignupController(TenantDbFactory f) => _f = f;
+
+    public async Task<IActionResult> Index()
+    {
+        await using var plat = _f.Create(null, asAppRole: false);
+        ViewBag.Plans = await plat.Plans.AsNoTracking().OrderBy(p => p.MinEmployees).ToListAsync();
+        return View();
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Index(string name, string shortName, string email, string password,
+        Guid? planId, DateOnly? openingDate, string? opening)
+    {
+        await using var plat = _f.Create(null, asAppRole: false);
+        ViewBag.Plans = await plat.Plans.AsNoTracking().OrderBy(p => p.MinEmployees).ToListAsync();
+        try
+        {
+            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(shortName))
+                throw new DomainRuleException("A company name and a short name are needed.");
+            if (string.IsNullOrWhiteSpace(email) || !email.Contains('@'))
+                throw new DomainRuleException("A valid email is needed for the first sign-in.");
+            if ((password ?? "").Length < 8) throw new DomainRuleException("The password needs at least 8 characters.");
+            var shortLower = shortName.Trim().ToLowerInvariant();
+            if (await plat.Tenants.AnyAsync(t => t.ShortName == shortLower))
+                throw new DomainRuleException("That short name is already taken.");
+
+            var tenant = await new PlatformService(_f).CreateCompanyAsync(name.Trim(), shortLower, email.Trim(), password!, planId);
+
+            var lines = ParseOpening(opening);
+            if (lines.Count > 0)
+                await new LedgerService(_f, tenant.Id).PostAsync(openingDate ?? DateOnly.FromDateTime(DateTime.UtcNow),
+                    "Opening balances", lines, sourceType: "opening");
+
+            return Redirect($"/Account/Login?company={shortLower}&created=1");
+        }
+        catch (DomainRuleException ex)
+        {
+            ViewBag.Error = ex.Message;
+            return View();
+        }
+        catch (DbUpdateException)
+        {
+            ViewBag.Error = "That short name is already taken.";
+            return View();
+        }
+    }
+
+    /// <summary>Lines of "code,debit,credit"; either amount may be left empty.</summary>
+    public static List<PostingLine> ParseOpening(string? text)
+    {
+        var res = new List<PostingLine>();
+        foreach (var raw in (text ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var parts = raw.Split(',', StringSplitOptions.TrimEntries);
+            if (parts.Length < 3) throw new DomainRuleException($"Opening balance line '{raw}' needs code, debit, credit.");
+            decimal D(int i) => string.IsNullOrWhiteSpace(parts[i]) ? 0m : decimal.Parse(parts[i], System.Globalization.CultureInfo.InvariantCulture);
+            res.Add(new PostingLine(parts[0], D(1), D(2)));
+        }
+        return res;
+    }
+}

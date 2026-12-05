@@ -79,6 +79,7 @@ if (Environment.GetEnvironmentVariable("LEDGERHUB_MIGRATE") == "1")
     using var scope = app.Services.CreateScope();
     using var mdb = scope.ServiceProvider.GetRequiredService<TenantDbFactory>().Create(null, asAppRole: false);
     mdb.Database.Migrate();
+    await scope.ServiceProvider.GetRequiredService<PlatformService>().EnsureDefaultPlansAsync();
 }
 
 // Optional staging seed: creates one demo company once (no-op if it exists). Password comes from a secret env var.

@@ -309,4 +309,16 @@
   <data name="ModulePeople" xml:space="preserve"><value>PeopleHub (employees, payroll, worker portal)</value></data>
   <data name="ModuleIntegration" xml:space="preserve"><value>PeopleHub integration (pairing, posting)</value></data>
   <data name="NavAdmin" xml:space="preserve"><value>Plan</value></data>
+  <data name="Signup" xml:space="preserve"><value>Create a company</value></data>
+  <data name="SignupIntro" xml:space="preserve"><value>Set up the company, its plan, the first sign-in and any opening balances. The chart of accounts is created from the standard template.</value></data>
+  <data name="CompanyName" xml:space="preserve"><value>Company name</value></data>
+  <data name="ShortName" xml:space="preserve"><value>Short name (used to sign in)</value></data>
+  <data name="AdminEmail" xml:space="preserve"><value>First user email</value></data>
+  <data name="AdminPassword" xml:space="preserve"><value>First user password</value></data>
+  <data name="NoPlanOption" xml:space="preserve"><value>No plan (all modules on)</value></data>
+  <data name="OpeningDate" xml:space="preserve"><value>Opening balance date</value></data>
+  <data name="OpeningBalances" xml:space="preserve"><value>Opening balances</value></data>
+  <data name="OpeningHelp" xml:space="preserve"><value>One line per account: code, debit, credit. Leave an amount empty when it is zero.</value></data>
+  <data name="CreateCompany" xml:space="preserve"><value>Create company</value></data>
+  <data name="CompanyCreated" xml:space="preserve"><value>Company created. Sign in with the email and password you chose.</value></data>
 </root>

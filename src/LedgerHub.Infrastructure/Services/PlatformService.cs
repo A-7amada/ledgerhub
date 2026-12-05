@@ -173,4 +173,23 @@ public class PlatformService
             throw new QuotaExceededException(
                 $"Your plan '{plan.Name}' allows up to {plan.MaxEmployees} employees. Upgrade the plan to add more.");
     }
+
+    /// <summary>LH-080: the three plans a new company can be put on. Idempotent, by code.</summary>
+    public static readonly (string Code, string Name, int Min, int Max, int Features)[] DefaultPlans =
+    {
+        ("LEDGER", "LedgerHub", 1, 50, (int)LedgerHub.Domain.Platform.PlanFeatures.Ledger),
+        ("PEOPLE", "PeopleHub", 1, 50, (int)LedgerHub.Domain.Platform.PlanFeatures.People),
+        ("BUNDLE", "LedgerHub + PeopleHub", 1, 50, (int)LedgerHub.Domain.Platform.PlanFeatures.All),
+    };
+
+    public async Task EnsureDefaultPlansAsync()
+    {
+        await using var db = _f.Create(null, asAppRole: false);
+        foreach (var p in DefaultPlans)
+        {
+            if (await db.Plans.AnyAsync(x => x.Code == p.Code)) continue;
+            db.Plans.Add(new Plan { Code = p.Code, Name = p.Name, MinEmployees = p.Min, MaxEmployees = p.Max, Features = p.Features });
+        }
+        await db.SaveChangesAsync();
+    }
 }
