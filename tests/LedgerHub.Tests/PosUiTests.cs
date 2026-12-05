@@ -86,4 +86,29 @@ public class PosUiTests : IAsyncLifetime
         await using var db = _f.Factory.Create(_t);
         Assert.Equal(0, await db.SalesInvoices.CountAsync());
     }
+
+    // T6 the receipt shows the sale.
+    [Fact]
+    public async Task T6_receipt_shows_the_sale()
+    {
+        var sale = await new PosService(_f.Factory, _t).SellAsync(_cust, _wh, new DateOnly(2026, 12, 10), new[] { new PosLine(_item, 2, 150, 14) });
+        var c = await Login("admin", "Right-pass-1");
+        var page = await c.GetAsync("/Pos/Receipt/" + sale.InvoiceId);
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        var html = await page.Content.ReadAsStringAsync();
+        Assert.Contains(sale.Number, html);
+        Assert.Contains("C1 Cust", html);
+        Assert.Contains("300.00", html);
+        Assert.Contains("42.00", html);
+        Assert.Contains("342.00", html);
+    }
+
+    // T7 an unknown receipt is not found.
+    [Fact]
+    public async Task T7_unknown_receipt_is_not_found()
+    {
+        var c = await Login("admin", "Right-pass-1");
+        var page = await c.GetAsync("/Pos/Receipt/" + Guid.NewGuid());
+        Assert.Equal(HttpStatusCode.NotFound, page.StatusCode);
+    }
 }

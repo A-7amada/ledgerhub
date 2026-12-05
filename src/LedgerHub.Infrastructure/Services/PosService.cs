@@ -10,6 +10,12 @@ public record PosLine(Guid ItemId, decimal Quantity, decimal UnitPrice, decimal 
 /// <summary>LH-149: what a counter sale produced.</summary>
 public record PosSale(Guid InvoiceId, string Number, decimal Total, Guid ReceiptId);
 
+/// <summary>LH-150: one line on a printed receipt.</summary>
+public record PosReceiptLine(string Description, decimal Quantity, decimal UnitPrice, decimal Net, decimal Tax);
+
+/// <summary>LH-150: what the customer takes away.</summary>
+public record PosReceipt(string Number, DateOnly Date, string Customer, IReadOnlyList<PosReceiptLine> Lines, decimal Net, decimal Tax, decimal Total);
+
 /// <summary>LH-149. A counter sale in one step: post the invoice, issue the stock, take the cash and allocate it.
 /// The approval control is not bypassed: a sale over the threshold stops and says so.</summary>
 public class PosService : TenantService
@@ -50,5 +56,18 @@ public class PosService : TenantService
         var receipt = await sales.ReceiveAsync(customerId, date, posted.Total, cashAccount);
         await sales.AllocateAsync(receipt.Id, posted.Id, posted.Total);
         return new PosSale(posted.Id, posted.Number, posted.Total, receipt.Id);
+    }
+
+    /// <summary>LH-150. The printable receipt for a counter sale, or null when the invoice is not in this company.</summary>
+    public async Task<PosReceipt?> ReceiptAsync(Guid invoiceId)
+    {
+        await using var db = Db();
+        var inv = await db.SalesInvoices.AsNoTracking().FirstOrDefaultAsync(i => i.Id == invoiceId);
+        if (inv == null) return null;
+        var customer = await db.Parties.AsNoTracking().Where(p => p.Id == inv.CustomerId)
+            .Select(p => p.Code + " " + p.Name).FirstOrDefaultAsync() ?? "";
+        var lines = await db.SalesInvoiceLines.AsNoTracking().Where(l => l.InvoiceId == inv.Id).OrderBy(l => l.Id)
+            .Select(l => new PosReceiptLine(l.Description, l.Quantity, l.UnitPrice, l.Net, l.TaxAmount)).ToListAsync();
+        return new PosReceipt(inv.Number, inv.Date, customer, lines, inv.Net, inv.Tax, inv.Total);
     }
 }

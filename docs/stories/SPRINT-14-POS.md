@@ -12,3 +12,8 @@ Ahmed's expansion candidates list POS as a later candidate (docs/stories/EXPANSI
   - T5 the counter needs finance.post: a Viewer gets 403 on the sale and no invoice is written.
 
 Outcome (Dec 5): LH-149 Done. PosService.SellAsync posts the invoice through the normal submit path, so the approval threshold still applies, then issues each line and takes the cash into 1000 with the receipt allocated. /Pos is the counter screen behind finance.view to open and finance.post to sell, with AR/EN labels and a nav link. Five tests green (T1-T5). Live on staging at commit 6951502: a counter sale on the nile company posted INV-100006 for 171.00, the trial balance shows 171.00 debit on 1000 and 171.00 credit on 1100 for Dec 5, and IT-LIVE reads 5 units at WH-LIVE after the one unit was issued. Gap: a sale over the threshold leaves the invoice waiting for approval, and a cashier cannot retry it from the counter screen, so the invoice is finished on /Sales once approved.
+
+- LH-150 printed counter receipt. AC: after a counter sale the cashier can open a printable receipt for that invoice and hand it to the customer; it shows the invoice number and date, the customer, each line with its quantity, price, net and VAT, and the net, VAT and total. A receipt for an invoice that does not exist, or that belongs to another company, is not found. AR/EN labels, and the receipt needs `finance.view`.
+  Test cases written before the code (Dec 5):
+  - T6 the receipt shows the sale: after a counter sale of 2 units at 150 plus 14 percent VAT, the receipt page returns 200 and carries the invoice number, the customer, the line, net 300.00, VAT 42.00 and total 342.00.
+  - T7 an unknown receipt is not found: the receipt page for an invoice id that does not exist returns 404.

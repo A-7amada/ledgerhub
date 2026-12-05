@@ -25,6 +25,14 @@ public class PosController : Controller
         return View();
     }
 
+    /// <summary>LH-150: the printable receipt for a counter sale.</summary>
+    public async Task<IActionResult> Receipt(Guid id)
+    {
+        var r = await new PosService(_f, _c.TenantId!.Value, _c.UserId).ReceiptAsync(id);
+        if (r == null) return NotFound();
+        return View(r);
+    }
+
     [HttpPost, RequirePermission(Permissions.FinancePost)]
     public async Task<IActionResult> Sell(Guid customerId, Guid warehouseId, DateOnly date, decimal taxRate,
         Guid[] itemId, decimal[] qty, decimal[] price)
@@ -37,6 +45,7 @@ public class PosController : Controller
                     lines.Add(new PosLine(itemId[i], qty[i], i < price.Length ? price[i] : 0m, taxRate));
             var sale = await new PosService(_f, _c.TenantId!.Value, _c.UserId).SellAsync(customerId, warehouseId, date, lines);
             TempData["Ok"] = "Sale " + sale.Number + " posted for " + sale.Total.ToString("N2") + ".";
+            TempData["LastSale"] = sale.InvoiceId.ToString();
         }
         catch (Exception ex) when (ex is DomainRuleException || ex is InvalidOperationException) { TempData["Error"] = ex.Message; }
         return RedirectToAction(nameof(Index));

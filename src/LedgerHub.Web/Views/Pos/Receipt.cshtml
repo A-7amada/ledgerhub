@@ -1,0 +1,28 @@
+@model LedgerHub.Infrastructure.Services.PosReceipt
+@{ ViewData["Title"] = T["PosReceipt"].Value; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>@T["PosReceipt"]</h2>
+    <div>
+        <button class="btn btn-primary" onclick="window.print()">@T["PosPrint"]</button>
+        <a class="btn btn-outline-secondary" href="/Pos">@T["NavPos"]</a>
+    </div>
+</div>
+<div style="max-width:26rem">
+    <div class="mb-2"><strong>@Model.Number</strong> &middot; @Model.Date.ToString("yyyy-MM-dd")</div>
+    <div class="mb-2">@T["PosCustomer"]: @Model.Customer</div>
+    <table class="table table-sm">
+        <thead><tr><th>@T["PosItem"]</th><th class="text-end">@T["PosQty"]</th><th class="text-end">@T["PosPrice"]</th><th class="text-end">@T["PosNet"]</th><th class="text-end">@T["PosTax"]</th></tr></thead>
+        <tbody>
+        @foreach (var l in Model.Lines)
+        {
+            <tr><td>@l.Description</td><td class="text-end">@l.Quantity.ToString("0.###")</td><td class="text-end">@l.UnitPrice.ToString("N2")</td>
+                <td class="text-end">@l.Net.ToString("N2")</td><td class="text-end">@l.Tax.ToString("N2")</td></tr>
+        }
+        </tbody>
+        <tfoot>
+            <tr><th colspan="3">@T["PosNet"]</th><th class="text-end">@Model.Net.ToString("N2")</th><th></th></tr>
+            <tr><th colspan="3">@T["PosVatShort"]</th><th class="text-end">@Model.Tax.ToString("N2")</th><th></th></tr>
+            <tr><th colspan="3">@T["Total"]</th><th class="text-end">@Model.Total.ToString("N2")</th><th></th></tr>
+        </tfoot>
+    </table>
+</div>

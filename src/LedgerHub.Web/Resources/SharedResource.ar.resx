@@ -1007,4 +1007,22 @@
   <data name="PosNoItems" xml:space="preserve">
     <value>أضف عميلاً ومخزناً وصنفاً أولاً.</value>
   </data>
+  <data name="PosReceipt" xml:space="preserve">
+    <value>إيصال</value>
+  </data>
+  <data name="PosPrint" xml:space="preserve">
+    <value>طباعة</value>
+  </data>
+  <data name="PosNet" xml:space="preserve">
+    <value>الصافي</value>
+  </data>
+  <data name="PosTax" xml:space="preserve">
+    <value>الضريبة</value>
+  </data>
+  <data name="PosVatShort" xml:space="preserve">
+    <value>ض.ق.م</value>
+  </data>
+  <data name="PosReceiptLink" xml:space="preserve">
+    <value>طباعة الإيصال</value>
+  </data>
 </root>
