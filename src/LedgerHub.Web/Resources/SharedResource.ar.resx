@@ -971,4 +971,40 @@
   <data name="LvLink" xml:space="preserve">
     <value>العمالة مقابل الإيرادات</value>
   </data>
+  <data name="NavPos" xml:space="preserve">
+    <value>الكاشير</value>
+  </data>
+  <data name="PosTitle" xml:space="preserve">
+    <value>بيع من الكاشير</value>
+  </data>
+  <data name="PosHint" xml:space="preserve">
+    <value>اختر الأصناف المبيعة والكمية والسعر. تُرحَّل الفاتورة ويُصرف المخزون ويُحصَّل النقد في خطوة واحدة. البيع الذي يتجاوز حد الموافقة يتوقف وينتظر الموافقة.</value>
+  </data>
+  <data name="PosCustomer" xml:space="preserve">
+    <value>العميل</value>
+  </data>
+  <data name="PosWarehouse" xml:space="preserve">
+    <value>المخزن</value>
+  </data>
+  <data name="PosDate" xml:space="preserve">
+    <value>التاريخ</value>
+  </data>
+  <data name="PosVat" xml:space="preserve">
+    <value>ضريبة القيمة المضافة %</value>
+  </data>
+  <data name="PosItem" xml:space="preserve">
+    <value>الصنف</value>
+  </data>
+  <data name="PosQty" xml:space="preserve">
+    <value>الكمية</value>
+  </data>
+  <data name="PosPrice" xml:space="preserve">
+    <value>السعر</value>
+  </data>
+  <data name="PosSell" xml:space="preserve">
+    <value>تنفيذ البيع</value>
+  </data>
+  <data name="PosNoItems" xml:space="preserve">
+    <value>أضف عميلاً ومخزناً وصنفاً أولاً.</value>
+  </data>
 </root>

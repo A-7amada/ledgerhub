@@ -1,0 +1,45 @@
+@{
+    ViewData["Title"] = T["PosTitle"].Value;
+    var customers = (List<LedgerHub.Domain.Master.Party>)ViewBag.Customers;
+    var warehouses = (List<LedgerHub.Domain.Inventory.Warehouse>)ViewBag.Warehouses;
+    var items = (List<LedgerHub.Domain.Master.Item>)ViewBag.Items;
+    var today = (DateOnly)ViewBag.Today;
+}
+<h2>@T["PosTitle"]</h2>
+<p class="text-muted">@T["PosHint"]</p>
+@if (TempData["Ok"] is string ok) { <div class="alert alert-success">@ok</div> }
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+@if (customers.Count == 0 || warehouses.Count == 0 || items.Count == 0)
+{
+    <p class="text-muted">@T["PosNoItems"]</p>
+}
+else
+{
+<form method="post" asp-action="Sell">
+    <div class="row g-2 mb-3">
+        <div class="col-md-3"><label class="form-label">@T["PosCustomer"]</label>
+            <select name="customerId" class="form-select">@foreach (var c in customers) { <option value="@c.Id">@c.Code @c.Name</option> }</select></div>
+        <div class="col-md-3"><label class="form-label">@T["PosWarehouse"]</label>
+            <select name="warehouseId" class="form-select">@foreach (var w in warehouses) { <option value="@w.Id">@w.Code @w.Name</option> }</select></div>
+        <div class="col-md-3"><label class="form-label">@T["PosDate"]</label>
+            <input type="date" name="date" class="form-control" value="@today.ToString("yyyy-MM-dd")" /></div>
+        <div class="col-md-3"><label class="form-label">@T["PosVat"]</label>
+            <input type="number" step="0.01" name="taxRate" class="form-control" value="14" /></div>
+    </div>
+    <table class="table table-sm align-middle">
+        <thead><tr><th>@T["PosItem"]</th><th class="text-end" style="width:9rem">@T["PosQty"]</th><th class="text-end" style="width:9rem">@T["PosPrice"]</th></tr></thead>
+        <tbody>
+        @for (var i = 0; i < items.Count; i++)
+        {
+            <tr>
+                <td>@items[i].Code @(items[i].NameEn != "" ? items[i].NameEn : items[i].NameAr)</td>
+                <td><input type="hidden" name="itemId" value="@items[i].Id" />
+                    <input type="number" step="0.001" min="0" name="qty" class="form-control text-end" value="0" /></td>
+                <td><input type="number" step="0.01" min="0" name="price" class="form-control text-end" value="0" /></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    <button class="btn btn-primary">@T["PosSell"]</button>
+</form>
+}

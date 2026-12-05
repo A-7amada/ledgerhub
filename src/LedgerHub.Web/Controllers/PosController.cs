@@ -1,0 +1,44 @@
+using LedgerHub.Application;
+using LedgerHub.Domain.Identity;
+using LedgerHub.Domain.Master;
+using LedgerHub.Infrastructure.Persistence;
+using LedgerHub.Infrastructure.Services;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace LedgerHub.Web.Controllers;
+
+/// <summary>LH-149: the counter screen. One step posts the invoice, issues the stock and takes the cash.</summary>
+[RequirePermission(Permissions.FinanceView)]
+public class PosController : Controller
+{
+    private readonly TenantDbFactory _f; private readonly ITenantContext _c;
+    public PosController(TenantDbFactory f, ITenantContext c) { _f = f; _c = c; }
+
+    public async Task<IActionResult> Index()
+    {
+        await using var db = _f.Create(_c.TenantId!.Value, _c.UserId);
+        ViewBag.Customers = await db.Parties.AsNoTracking().Where(p => p.Kind == "Customer").OrderBy(p => p.Code).ToListAsync();
+        ViewBag.Warehouses = await db.Warehouses.AsNoTracking().OrderBy(w => w.Code).ToListAsync();
+        ViewBag.Items = await db.Items.AsNoTracking().OrderBy(i => i.Code).ToListAsync();
+        ViewBag.Today = DateOnly.FromDateTime(DateTime.UtcNow);
+        return View();
+    }
+
+    [HttpPost, RequirePermission(Permissions.FinancePost)]
+    public async Task<IActionResult> Sell(Guid customerId, Guid warehouseId, DateOnly date, decimal taxRate,
+        Guid[] itemId, decimal[] qty, decimal[] price)
+    {
+        try
+        {
+            var lines = new List<PosLine>();
+            for (var i = 0; i < itemId.Length; i++)
+                if (i < qty.Length && qty[i] > 0)
+                    lines.Add(new PosLine(itemId[i], qty[i], i < price.Length ? price[i] : 0m, taxRate));
+            var sale = await new PosService(_f, _c.TenantId!.Value, _c.UserId).SellAsync(customerId, warehouseId, date, lines);
+            TempData["Ok"] = "Sale " + sale.Number + " posted for " + sale.Total.ToString("N2") + ".";
+        }
+        catch (Exception ex) when (ex is DomainRuleException || ex is InvalidOperationException) { TempData["Error"] = ex.Message; }
+        return RedirectToAction(nameof(Index));
+    }
+}

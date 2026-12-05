@@ -971,4 +971,40 @@
   <data name="LvLink" xml:space="preserve">
     <value>Labour vs revenue</value>
   </data>
+  <data name="NavPos" xml:space="preserve">
+    <value>Counter</value>
+  </data>
+  <data name="PosTitle" xml:space="preserve">
+    <value>Counter sale</value>
+  </data>
+  <data name="PosHint" xml:space="preserve">
+    <value>Pick the items sold, their quantity and price. The sale posts the invoice, issues the stock and takes the cash in one step. A sale over the approval threshold stops and waits for approval.</value>
+  </data>
+  <data name="PosCustomer" xml:space="preserve">
+    <value>Customer</value>
+  </data>
+  <data name="PosWarehouse" xml:space="preserve">
+    <value>Warehouse</value>
+  </data>
+  <data name="PosDate" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="PosVat" xml:space="preserve">
+    <value>VAT %</value>
+  </data>
+  <data name="PosItem" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="PosQty" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="PosPrice" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="PosSell" xml:space="preserve">
+    <value>Take the sale</value>
+  </data>
+  <data name="PosNoItems" xml:space="preserve">
+    <value>Add a customer, a warehouse and an item first.</value>
+  </data>
 </root>
