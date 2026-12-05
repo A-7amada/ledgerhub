@@ -1,0 +1,74 @@
+@model IReadOnlyList<LedgerHub.Domain.Reports.SavedReport>
+@{
+    ViewData["Title"] = T["RbTitle"].Value;
+    var centres = (List<LedgerHub.Domain.Tenancy.CostCentre>)ViewBag.CostCentres;
+    var runs = (List<LedgerHub.Domain.Reports.SavedReportRun>)ViewBag.Runs;
+    var today = DateOnly.FromDateTime(DateTime.UtcNow);
+}
+<h2>@T["RbTitle"]</h2>
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+@if (TempData["Info"] is string info) { <div class="alert alert-success">@info</div> }
+
+<form method="post" action="/Reports/Save" class="row g-2 mb-4">
+    <div class="col-md-3"><label class="form-label" for="rbName">@T["RbName"]</label><input class="form-control" id="rbName" name="name" required /></div>
+    <div class="col-md-2"><label class="form-label" for="rbFrom">@T["RbFrom"]</label><input class="form-control" id="rbFrom" name="from" type="date" value="@today.ToString("yyyy-MM-dd")" /></div>
+    <div class="col-md-2"><label class="form-label" for="rbTo">@T["RbTo"]</label><input class="form-control" id="rbTo" name="to" type="date" value="@today.ToString("yyyy-MM-dd")" /></div>
+    <div class="col-md-2"><label class="form-label" for="rbCostCentre">@T["RbCostCentre"]</label>
+        <select class="form-select" id="rbCostCentre" name="costCentreId">
+            <option value="">@T["RbAll"]</option>
+            @foreach (var cc in centres) { <option value="@cc.Id">@cc.Code</option> }
+        </select></div>
+    <div class="col-md-2"><label class="form-label" for="rbSchedule">@T["RbSchedule"]</label>
+        <select class="form-select" id="rbSchedule" name="schedule">
+            <option value="None">@T["RbNone"]</option>
+            <option value="Weekly">@T["RbWeekly"]</option>
+            <option value="Monthly">@T["RbMonthly"]</option>
+        </select></div>
+    <div class="col-md-3"><label class="form-label" for="rbRecipients">@T["RbRecipients"]</label><input class="form-control" id="rbRecipients" name="recipients" /></div>
+    <input type="hidden" name="reportKey" value="trial-balance" />
+    <input type="hidden" name="groupBy" value="account" />
+    <div class="col-md-2 align-self-end"><button class="btn btn-primary" type="submit">@T["RbSave"]</button></div>
+</form>
+
+@if (Model.Count == 0) { <p class="text-muted">@T["RbNoneSaved"]</p> }
+else
+{
+<table class="table table-sm">
+    <thead><tr><th>@T["RbName"]</th><th>@T["RbPeriod"]</th><th>@T["RbSchedule"]</th><th>@T["RbNext"]</th><th>@T["RbFile"]</th></tr></thead>
+    <tbody>
+    @foreach (var r in Model)
+    {
+        <tr>
+            <td>@r.Name</td>
+            <td>@r.From.ToString("yyyy-MM-dd") &ndash; @r.To.ToString("yyyy-MM-dd")</td>
+            <td>@r.Schedule</td>
+            <td>@(r.NextRunUtc?.ToString("yyyy-MM-dd HH:mm") ?? "-")</td>
+            <td>
+                <form method="post" action="/Reports/Run" class="d-inline">
+                    <input type="hidden" name="id" value="@r.Id" />
+                    <button class="btn btn-sm btn-outline-primary" type="submit">@T["RbRun"]</button>
+                </form>
+                <a class="btn btn-sm btn-outline-secondary" href="/Reports/Download?id=@r.Id&format=csv">CSV</a>
+                <a class="btn btn-sm btn-outline-secondary" href="/Reports/Download?id=@r.Id&format=xlsx">Excel</a>
+                <a class="btn btn-sm btn-outline-secondary" href="/Reports/Download?id=@r.Id&format=pdf">PDF</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+}
+
+<h3>@T["RbRuns"]</h3>
+@if (runs.Count == 0) { <p class="text-muted">@T["RbNoRuns"]</p> }
+else
+{
+<table class="table table-sm">
+    <thead><tr><th>@T["RbWhen"]</th><th>@T["RbRows"]</th><th>@T["RbFile"]</th><th>@T["RbDelivery"]</th></tr></thead>
+    <tbody>
+    @foreach (var run in runs)
+    {
+        <tr><td>@run.RunUtc.ToString("yyyy-MM-dd HH:mm")</td><td>@run.RowCount</td><td>@run.FileName</td><td>@run.Delivery</td></tr>
+    }
+    </tbody>
+</table>
+}

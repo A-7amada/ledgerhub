@@ -120,6 +120,8 @@ public class AppDbContext : DbContext
     public DbSet<LedgerHub.Domain.Notify.Notification> Notifications => Set<LedgerHub.Domain.Notify.Notification>();
     public DbSet<LedgerHub.Domain.Notify.NotificationPreference> NotificationPreferences => Set<LedgerHub.Domain.Notify.NotificationPreference>();
     public DbSet<LedgerHub.Domain.Notify.NotificationDelivery> NotificationDeliveries => Set<LedgerHub.Domain.Notify.NotificationDelivery>();
+    public DbSet<LedgerHub.Domain.Reports.SavedReport> SavedReports => Set<LedgerHub.Domain.Reports.SavedReport>();
+    public DbSet<LedgerHub.Domain.Reports.SavedReportRun> SavedReportRuns => Set<LedgerHub.Domain.Reports.SavedReportRun>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {

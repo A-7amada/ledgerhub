@@ -36,6 +36,7 @@ public class JobWorker : BackgroundService
             var q = new JobQueue(_f, t, null, m => _log.LogInformation("{Message}", m));
             if (sweep) await q.EnqueueAsync("approvals.reminders", "{}", 1);
             if (sweep) await q.EnqueueAsync("recurring.journals", "{}", 1);
+            if (sweep) await new ReportBuilderService(_f, t).EnqueueDueAsync();
             var handlers = new Dictionary<string, Func<Job, Task>>
             {
                 ["webhook.process"] = _integration.ProcessHandler(t),
@@ -43,6 +44,7 @@ public class JobWorker : BackgroundService
                 ["outbox.dispatch"] = _integration.OutboxDispatchHandler(t),
                 ["approvals.reminders"] = async _ => await new ApprovalService(_f, t).ProcessRemindersAsync(),
                 ["recurring.journals"] = async _ => await new RecurringJournalService(_f, t).GenerateDueAsync(DateOnly.FromDateTime(DateTime.UtcNow)),
+                ["reports.scheduled"] = async j => { if (Guid.TryParse(j.Payload, out var id)) await new ReportBuilderService(_f, t).RunAsync(id); },
             };
             for (var i = 0; i < 20 && await q.RunNextAsync(handlers); i++) { }
         }

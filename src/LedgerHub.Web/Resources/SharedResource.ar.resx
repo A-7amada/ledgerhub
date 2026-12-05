@@ -860,4 +860,76 @@
   <data name="DbShow" xml:space="preserve">
     <value>عرض</value>
   </data>
+  <data name="RbTitle" xml:space="preserve">
+    <value>التقارير</value>
+  </data>
+  <data name="RbName" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="RbFrom" xml:space="preserve">
+    <value>من</value>
+  </data>
+  <data name="RbTo" xml:space="preserve">
+    <value>إلى</value>
+  </data>
+  <data name="RbCostCentre" xml:space="preserve">
+    <value>مركز التكلفة</value>
+  </data>
+  <data name="RbAll" xml:space="preserve">
+    <value>الكل</value>
+  </data>
+  <data name="RbSchedule" xml:space="preserve">
+    <value>الجدول</value>
+  </data>
+  <data name="RbNone" xml:space="preserve">
+    <value>أبدا</value>
+  </data>
+  <data name="RbWeekly" xml:space="preserve">
+    <value>أسبوعيا</value>
+  </data>
+  <data name="RbMonthly" xml:space="preserve">
+    <value>شهريا</value>
+  </data>
+  <data name="RbRecipients" xml:space="preserve">
+    <value>البريد الإلكتروني إلى</value>
+  </data>
+  <data name="RbSave" xml:space="preserve">
+    <value>حفظ التقرير</value>
+  </data>
+  <data name="RbNoneSaved" xml:space="preserve">
+    <value>لا توجد تقارير محفوظة بعد.</value>
+  </data>
+  <data name="RbPeriod" xml:space="preserve">
+    <value>الفترة</value>
+  </data>
+  <data name="RbNext" xml:space="preserve">
+    <value>التشغيل القادم</value>
+  </data>
+  <data name="RbFile" xml:space="preserve">
+    <value>الملف</value>
+  </data>
+  <data name="RbRun" xml:space="preserve">
+    <value>تشغيل الآن</value>
+  </data>
+  <data name="RbRuns" xml:space="preserve">
+    <value>آخر التشغيلات</value>
+  </data>
+  <data name="RbNoRuns" xml:space="preserve">
+    <value>لا توجد تشغيلات بعد.</value>
+  </data>
+  <data name="RbWhen" xml:space="preserve">
+    <value>الوقت</value>
+  </data>
+  <data name="RbRows" xml:space="preserve">
+    <value>الصفوف</value>
+  </data>
+  <data name="RbDelivery" xml:space="preserve">
+    <value>التسليم</value>
+  </data>
+  <data name="RbSkipped" xml:space="preserve">
+    <value>تم تشغيل هذا التقرير بالفعل في فترته.</value>
+  </data>
+  <data name="RbRan" xml:space="preserve">
+    <value>أنتج التشغيل {0} صفوف.</value>
+  </data>
 </root>

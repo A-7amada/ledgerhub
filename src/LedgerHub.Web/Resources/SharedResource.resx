@@ -860,4 +860,76 @@
   <data name="DbShow" xml:space="preserve">
     <value>Show</value>
   </data>
+  <data name="RbTitle" xml:space="preserve">
+    <value>Reports</value>
+  </data>
+  <data name="RbName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="RbFrom" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="RbTo" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="RbCostCentre" xml:space="preserve">
+    <value>Cost centre</value>
+  </data>
+  <data name="RbAll" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="RbSchedule" xml:space="preserve">
+    <value>Schedule</value>
+  </data>
+  <data name="RbNone" xml:space="preserve">
+    <value>Never</value>
+  </data>
+  <data name="RbWeekly" xml:space="preserve">
+    <value>Weekly</value>
+  </data>
+  <data name="RbMonthly" xml:space="preserve">
+    <value>Monthly</value>
+  </data>
+  <data name="RbRecipients" xml:space="preserve">
+    <value>Email to</value>
+  </data>
+  <data name="RbSave" xml:space="preserve">
+    <value>Save report</value>
+  </data>
+  <data name="RbNoneSaved" xml:space="preserve">
+    <value>No saved reports yet.</value>
+  </data>
+  <data name="RbPeriod" xml:space="preserve">
+    <value>Period</value>
+  </data>
+  <data name="RbNext" xml:space="preserve">
+    <value>Next run</value>
+  </data>
+  <data name="RbFile" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="RbRun" xml:space="preserve">
+    <value>Run now</value>
+  </data>
+  <data name="RbRuns" xml:space="preserve">
+    <value>Recent runs</value>
+  </data>
+  <data name="RbNoRuns" xml:space="preserve">
+    <value>No runs yet.</value>
+  </data>
+  <data name="RbWhen" xml:space="preserve">
+    <value>When</value>
+  </data>
+  <data name="RbRows" xml:space="preserve">
+    <value>Rows</value>
+  </data>
+  <data name="RbDelivery" xml:space="preserve">
+    <value>Delivery</value>
+  </data>
+  <data name="RbSkipped" xml:space="preserve">
+    <value>This report already ran in its period.</value>
+  </data>
+  <data name="RbRan" xml:space="preserve">
+    <value>The run produced {0} rows.</value>
+  </data>
 </root>
