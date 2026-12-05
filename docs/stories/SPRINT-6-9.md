@@ -46,6 +46,12 @@
   - T1 CI gates: the workflow runs a dependency vulnerability scan and a secrets scan after the tests, and either step fails the build when it finds something; the secrets scanner exits non-zero on a file holding a credential and zero on this repository.
   - T2 the review exists and is checked: docs/security/OWASP-CHECKLIST.md covers all ten OWASP categories with the control and its test for each, the live staging responses carry the headers the checklist claims, and login is still rate limited (429) after the configured number of attempts.
 - LH-092 Backup and restore drill. AC: daily encrypted backup; restore to a fresh branch verified by row counts and a smoke test. Tests: T1 restore smoke test passes.
+  Test cases written before the code (Dec 5):
+  - T1 restore smoke test passes: a restore of the staging database into a fresh branch is verified by comparing row counts for the core tables (tenants, users, sales invoices, journals) with the source and by a smoke test against the restored data (health, sign-in, trial balance), and the drill is written up with the counts and the times.
+  - The backup runs daily and encrypted at the provider; the runbook records where it lives, how to restore, and how long a restore takes.
 - LH-093 Observability: metrics, alerts doc, dead-letter visibility. Tests: T1 metrics endpoint exposes job series.
+  Test cases written before the code (Dec 5):
+  - T1 metrics endpoint exposes job series: /metrics returns Prometheus text with one series per job state (queued, running, failed, done), plus outbox depth, companies by subscription state and the process uptime, and a user who is not a platform operator gets 403.
+  - The alerts document names what to watch (failed jobs, outbox backlog, 5xx rate, database size), the threshold for each and what to do, and the job list shows dead letters with their last error.
 - LH-094 Upgrade to .NET 10. AC: full test suite green, no behavior change, staging soak. Tests: full regression.
 - LH-095 Accessibility and RTL audit. Tests: T1 key pages pass checklist.

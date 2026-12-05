@@ -403,4 +403,5 @@
   <data name="LoadSeedHelp" xml:space="preserve"><value>Adds draft sales invoices to a company so a load test has a big data set. Platform operators only.</value></data>
   <data name="LoadSeedCount" xml:space="preserve"><value>Invoices</value></data>
   <data name="LoadSeedRun" xml:space="preserve"><value>Add invoices</value></data>
+  <data name="MetricsLink" xml:space="preserve"><value>Platform metrics</value></data>
 </root>

@@ -403,4 +403,5 @@
   <data name="LoadSeedHelp" xml:space="preserve"><value>يضيف فواتير بيع مسودة إلى شركة حتى يجد اختبار الحمل بيانات كبيرة. لمشغلي المنصة فقط.</value></data>
   <data name="LoadSeedCount" xml:space="preserve"><value>الفواتير</value></data>
   <data name="LoadSeedRun" xml:space="preserve"><value>أضف الفواتير</value></data>
+  <data name="MetricsLink" xml:space="preserve"><value>مقاييس المنصة</value></data>
 </root>
