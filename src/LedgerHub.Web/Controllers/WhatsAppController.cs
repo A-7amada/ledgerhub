@@ -1,4 +1,5 @@
 using LedgerHub.Application;
+using LedgerHub.Domain.Platform;
 using LedgerHub.Domain.Master;
 using LedgerHub.Infrastructure.Persistence;
 using LedgerHub.Infrastructure.Services;
@@ -13,6 +14,7 @@ namespace LedgerHub.Web.Controllers;
 /// send on WhatsApp; the bot logic, the confirm step and the audit trail are the real ones.
 /// </summary>
 [Authorize]
+[RequireFeature(PlanFeatures.People)]
 public class WhatsAppController : Controller
 {
     private readonly TenantDbFactory _f; private readonly ITenantContext _c;

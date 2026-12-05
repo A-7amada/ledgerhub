@@ -1,4 +1,5 @@
 using LedgerHub.Application;
+using LedgerHub.Domain.Platform;
 using LedgerHub.Domain.Identity;
 using LedgerHub.Domain.Master;
 using LedgerHub.Infrastructure.Persistence;
@@ -10,6 +11,7 @@ namespace LedgerHub.Web.Controllers;
 
 /// <summary>UI slice 2: employees and payroll. Payroll rates are experimental, not legally certified.</summary>
 [RequirePermission(Permissions.FinanceView)]
+[RequireFeature(PlanFeatures.People)]
 public class EmployeesController : Controller
 {
     private readonly TenantDbFactory _f; private readonly ITenantContext _c;
@@ -55,6 +57,7 @@ public class EmployeesController : Controller
 }
 
 [RequirePermission(Permissions.FinanceView)]
+[RequireFeature(PlanFeatures.People)]
 public class PayrollController : Controller
 {
     private readonly TenantDbFactory _f; private readonly ITenantContext _c;

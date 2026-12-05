@@ -46,3 +46,38 @@ public class RequirePermissionAttribute : Attribute, IAsyncAuthorizationFilter
         if (!ok) c.Result = new StatusCodeResult(StatusCodes.Status403Forbidden);
     }
 }
+
+/// <summary>LH-080: 403 when the company's plan does not include the module the action belongs to.</summary>
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
+public class RequireFeatureAttribute : Attribute, IAsyncAuthorizationFilter
+{
+    private readonly LedgerHub.Domain.Platform.PlanFeatures _feature;
+    public RequireFeatureAttribute(LedgerHub.Domain.Platform.PlanFeatures feature) => _feature = feature;
+
+    public async Task OnAuthorizationAsync(AuthorizationFilterContext c)
+    {
+        var u = c.HttpContext.User;
+        if (u.Identity?.IsAuthenticated != true) { c.Result = new UnauthorizedResult(); return; }
+        if (!Guid.TryParse(u.FindFirstValue(Claims.Tenant), out var t)) { c.Result = new UnauthorizedResult(); return; }
+        var svc = new EntitlementService(c.HttpContext.RequestServices.GetRequiredService<LedgerHub.Infrastructure.Persistence.TenantDbFactory>(), t);
+        if (!await svc.HasAsync(_feature)) c.Result = new StatusCodeResult(StatusCodes.Status403Forbidden);
+    }
+}
+
+/// <summary>Puts the company's module flags in ViewData so the layout can hide what the plan does not include.</summary>
+public class FeatureViewDataFilter : IAsyncActionFilter
+{
+    private readonly LedgerHub.Infrastructure.Persistence.TenantDbFactory _f;
+    public FeatureViewDataFilter(LedgerHub.Infrastructure.Persistence.TenantDbFactory f) => _f = f;
+
+    public async Task OnActionExecutionAsync(ActionExecutingContext c, ActionExecutionDelegate next)
+    {
+        if (c.HttpContext.User.Identity?.IsAuthenticated == true
+            && Guid.TryParse(c.HttpContext.User.FindFirstValue(Claims.Tenant), out var t))
+        {
+            var features = await new EntitlementService(_f, t).FeaturesAsync();
+            if (c.Controller is Controller mc) mc.ViewData["Features"] = features;
+        }
+        await next();
+    }
+}

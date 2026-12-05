@@ -1,4 +1,5 @@
 using LedgerHub.Application;
+using LedgerHub.Domain.Platform;
 using LedgerHub.Domain.Master;
 using LedgerHub.Infrastructure.Persistence;
 using LedgerHub.Infrastructure.Services;
@@ -13,6 +14,7 @@ namespace LedgerHub.Web.Controllers;
 /// record their sign-in is linked to, so there is nothing here to guard with a permission.
 /// </summary>
 [Authorize]
+[RequireFeature(PlanFeatures.People)]
 public class PortalController : Controller
 {
     private readonly TenantDbFactory _f; private readonly ITenantContext _c;

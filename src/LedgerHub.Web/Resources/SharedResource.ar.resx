@@ -299,4 +299,14 @@
   <data name="Bot" xml:space="preserve"><value>البوت</value></data>
   <data name="Text" xml:space="preserve"><value>النص</value></data>
   <data name="SimulatorNote" xml:space="preserve"><value>لا يوجد مزوّد واتساب متصل بعد: اكتب هنا ما كنت سترسله على واتساب. الأوامر: payslip و leave و approve و reject و yes و no.</value></data>
+  <data name="PlanModules" xml:space="preserve"><value>الخطة والوحدات</value></data>
+  <data name="NoPlan" xml:space="preserve"><value>لا توجد خطة مسندة لهذه الشركة، لذلك جميع الوحدات مفعّلة.</value></data>
+  <data name="Plan" xml:space="preserve"><value>الخطة</value></data>
+  <data name="SizeBand" xml:space="preserve"><value>شريحة الحجم</value></data>
+  <data name="Module" xml:space="preserve"><value>الوحدة</value></data>
+  <data name="Included" xml:space="preserve"><value>مشمولة</value></data>
+  <data name="ModuleLedger" xml:space="preserve"><value>LedgerHub (المالية والمبيعات والمشتريات والمخزون)</value></data>
+  <data name="ModulePeople" xml:space="preserve"><value>PeopleHub (الموظفون والرواتب وبوابة العامل)</value></data>
+  <data name="ModuleIntegration" xml:space="preserve"><value>تكامل PeopleHub (الاقتران والترحيل)</value></data>
+  <data name="NavAdmin" xml:space="preserve"><value>الخطة</value></data>
 </root>

@@ -2851,6 +2851,10 @@ namespace LedgerHub.Infrastructure.Migrations
                         .HasColumnType("character varying(30)")
                         .HasColumnName("code");
 
+                    b.Property<int>("Features")
+                        .HasColumnType("integer")
+                        .HasColumnName("features");
+
                     b.Property<int>("MaxEmployees")
                         .HasColumnType("integer")
                         .HasColumnName("max_employees");

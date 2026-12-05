@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace LedgerHub.Infrastructure.Services;
 
-public enum WebhookOutcome { Accepted, Duplicate, Unauthorized, BadSignature, BadPayload }
+public enum WebhookOutcome { Accepted, Duplicate, Unauthorized, BadSignature, BadPayload, NotEntitled }
 public record PairingResult(string KeyId, string ApiKey, string SigningSecret);
 
 public static class Sign
@@ -174,6 +174,9 @@ public class IntegrationService
         string eventId, type;
         try { using var d = JsonDocument.Parse(body); eventId = d.RootElement.GetProperty("id").GetString()!; type = d.RootElement.GetProperty("type").GetString()!; }
         catch { return WebhookOutcome.BadPayload; }
+        // LH-080: posting from PeopleHub is a bundle feature; a company on a plan without it is refused.
+        if (!await new EntitlementService(_f, link.LinkedTenantId).HasAsync(LedgerHub.Domain.Platform.PlanFeatures.Integration))
+            return WebhookOutcome.NotEntitled;
         await using var db = _f.Create(link.LinkedTenantId);
         if (await db.WebhookEvents.AnyAsync(e => e.EventId == eventId)) return WebhookOutcome.Duplicate;
         var ev = new WebhookEvent { TenantId = link.LinkedTenantId, EventId = eventId, Type = type, Payload = body, ReceivedUtc = _now() };

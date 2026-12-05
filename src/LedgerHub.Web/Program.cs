@@ -13,9 +13,10 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
-builder.Services.AddControllersWithViews()
+builder.Services.AddControllersWithViews(o => o.Filters.Add<LedgerHub.Web.FeatureViewDataFilter>())
     .AddViewLocalization()
     .AddDataAnnotationsLocalization();
+builder.Services.AddScoped<LedgerHub.Web.FeatureViewDataFilter>();
 builder.Services.Configure<RequestLocalizationOptions>(o =>
 {
     var cultures = new[] { new CultureInfo("en"), new CultureInfo("ar") };
@@ -168,6 +169,7 @@ app.MapPost("/api/v1/webhooks", async (HttpRequest req, IntegrationService svc) 
         WebhookOutcome.Accepted => Results.Accepted(),
         WebhookOutcome.Duplicate => Results.Ok(new { duplicate = true }),
         WebhookOutcome.BadPayload => Results.BadRequest(),
+        WebhookOutcome.NotEntitled => Results.Json(new { error = "This company plan does not include the PeopleHub integration." }, statusCode: 402),
         _ => Results.Unauthorized(),
     };
 }).RequireRateLimiting("login");

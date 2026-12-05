@@ -1,0 +1,30 @@
+@{
+    ViewData["Title"] = T["PlanModules"].Value;
+    var plan = ViewBag.Plan as LedgerHub.Domain.Platform.Plan;
+    var features = (LedgerHub.Domain.Platform.PlanFeatures)ViewBag.Features;
+    var rows = new (string Key, LedgerHub.Domain.Platform.PlanFeatures F)[]
+    {
+        ("ModuleLedger", LedgerHub.Domain.Platform.PlanFeatures.Ledger),
+        ("ModulePeople", LedgerHub.Domain.Platform.PlanFeatures.People),
+        ("ModuleIntegration", LedgerHub.Domain.Platform.PlanFeatures.Integration),
+    };
+}
+<h2>@T["PlanModules"]</h2>
+@if (plan == null)
+{
+    <p class="text-muted">@T["NoPlan"]</p>
+}
+else
+{
+    <p><strong>@T["Plan"]:</strong> @plan.Name (@plan.Code) - @T["SizeBand"]: @plan.MinEmployees-@plan.MaxEmployees</p>
+}
+<table class="table table-sm">
+    <thead><tr><th>@T["Module"]</th><th>@T["Included"]</th></tr></thead>
+    <tbody>
+    @foreach (var r in rows)
+    {
+        var on = (features & r.F) == r.F;
+        <tr><td>@T[r.Key]</td><td>@(on ? T["Yes"].Value : T["No"].Value)</td></tr>
+    }
+    </tbody>
+</table>

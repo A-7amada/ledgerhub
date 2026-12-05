@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using LedgerHub.Application;
+using LedgerHub.Domain.Platform;
 using LedgerHub.Domain.Identity;
 using LedgerHub.Domain.Master;
 using LedgerHub.Infrastructure.Services;
@@ -9,6 +10,7 @@ namespace LedgerHub.Web.Controllers;
 
 /// <summary>Integration admin (LH-136): link status, pairing code, key rotation. One-time secrets are shown once and never stored in plain text.</summary>
 [RequirePermission(Permissions.UsersManage)]
+[RequireFeature(PlanFeatures.Integration)]
 public class IntegrationController : Controller
 {
     private readonly IntegrationService _svc; private readonly ITenantContext _c; private readonly LedgerHub.Infrastructure.Persistence.TenantDbFactory _f;
