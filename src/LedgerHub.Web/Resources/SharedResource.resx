@@ -473,4 +473,109 @@
   <data name="ProjectMargin" xml:space="preserve">
     <value>Project margin</value>
   </data>
+  <data name="FaNav" xml:space="preserve">
+    <value>Fixed assets</value>
+  </data>
+  <data name="FaTitle" xml:space="preserve">
+    <value>Fixed assets</value>
+  </data>
+  <data name="FaRegisterLink" xml:space="preserve">
+    <value>Register report</value>
+  </data>
+  <data name="FaCategories" xml:space="preserve">
+    <value>Asset categories</value>
+  </data>
+  <data name="FaNone" xml:space="preserve">
+    <value>Nothing here yet.</value>
+  </data>
+  <data name="FaCategoryCode" xml:space="preserve">
+    <value>Category code</value>
+  </data>
+  <data name="FaCategoryName" xml:space="preserve">
+    <value>Category name</value>
+  </data>
+  <data name="FaLifeMonths" xml:space="preserve">
+    <value>Life in months</value>
+  </data>
+  <data name="FaResidual" xml:space="preserve">
+    <value>Residual percent</value>
+  </data>
+  <data name="FaAddCategory" xml:space="preserve">
+    <value>Add category</value>
+  </data>
+  <data name="FaAssets" xml:space="preserve">
+    <value>Assets</value>
+  </data>
+  <data name="FaCode" xml:space="preserve">
+    <value>Asset code</value>
+  </data>
+  <data name="FaName" xml:space="preserve">
+    <value>Asset name</value>
+  </data>
+  <data name="FaCategory" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="FaCost" xml:space="preserve">
+    <value>Cost</value>
+  </data>
+  <data name="FaPurchaseDate" xml:space="preserve">
+    <value>Purchase date</value>
+  </data>
+  <data name="FaAccumulated" xml:space="preserve">
+    <value>Accumulated depreciation</value>
+  </data>
+  <data name="FaNbv" xml:space="preserve">
+    <value>Net book value</value>
+  </data>
+  <data name="FaThrough" xml:space="preserve">
+    <value>Depreciated through</value>
+  </data>
+  <data name="FaStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="FaDisposed" xml:space="preserve">
+    <value>Disposed</value>
+  </data>
+  <data name="FaActive" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="FaDispose" xml:space="preserve">
+    <value>Dispose</value>
+  </data>
+  <data name="FaDisposalDate" xml:space="preserve">
+    <value>Disposal date</value>
+  </data>
+  <data name="FaProceeds" xml:space="preserve">
+    <value>Proceeds</value>
+  </data>
+  <data name="FaAddAsset" xml:space="preserve">
+    <value>Add asset</value>
+  </data>
+  <data name="FaRun" xml:space="preserve">
+    <value>Monthly depreciation run</value>
+  </data>
+  <data name="FaYear" xml:space="preserve">
+    <value>Year</value>
+  </data>
+  <data name="FaMonth" xml:space="preserve">
+    <value>Month</value>
+  </data>
+  <data name="FaRunButton" xml:space="preserve">
+    <value>Run depreciation</value>
+  </data>
+  <data name="FaRegister" xml:space="preserve">
+    <value>Asset register</value>
+  </data>
+  <data name="FaCount" xml:space="preserve">
+    <value>Assets</value>
+  </data>
+  <data name="FaTotals" xml:space="preserve">
+    <value>Totals</value>
+  </data>
+  <data name="FaNothing" xml:space="preserve">
+    <value>Nothing to depreciate for {0}: every asset is already depreciated to that month.</value>
+  </data>
+  <data name="FaDone" xml:space="preserve">
+    <value>Depreciated {0}: {1} across {2} assets.</value>
+  </data>
 </root>

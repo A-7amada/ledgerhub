@@ -1,0 +1,94 @@
+@model List<LedgerHub.Domain.Finance.FixedAsset>
+@{
+    ViewData["Title"] = T["FaTitle"].Value;
+    var cats = (List<LedgerHub.Domain.Finance.AssetCategory>)ViewBag.Categories;
+    var names = (Dictionary<Guid, string>)ViewBag.CategoryNames;
+    var register = (List<LedgerHub.Infrastructure.Services.RegisterRow>)ViewBag.Register;
+    var year = (int)ViewBag.Year; var month = (int)ViewBag.Month;
+}
+<h2>@T["FaTitle"]</h2>
+<p><a href="/Assets/Register">@T["FaRegisterLink"]</a></p>
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+@if (TempData["Info"] is string info) { <div class="alert alert-success">@info</div> }
+<h3>@T["FaCategories"]</h3>
+@if (cats.Count == 0) { <p class="text-muted">@T["FaNone"]</p> }
+else
+{
+<table class="table table-sm">
+    <thead><tr><th>@T["FaCategoryCode"]</th><th>@T["FaCategoryName"]</th><th>@T["FaLifeMonths"]</th><th>@T["FaResidual"]</th></tr></thead>
+    <tbody>
+    @foreach (var c in cats)
+    {
+        <tr><td>@c.Code</td><td>@c.Name</td><td>@c.LifeMonths</td><td>@c.ResidualPercent.ToString("0.##")</td></tr>
+    }
+    </tbody>
+</table>
+}
+<h3>@T["FaAddCategory"]</h3>
+<form method="post" asp-action="AddCategory" class="row g-2 mb-4">
+    <div class="col-auto"><label class="form-label d-block" for="fcCode">@T["FaCategoryCode"]</label><input id="fcCode" name="code" class="form-control" required /></div>
+    <div class="col-auto"><label class="form-label d-block" for="fcName">@T["FaCategoryName"]</label><input id="fcName" name="name" class="form-control" required /></div>
+    <div class="col-auto"><label class="form-label d-block" for="fcLife">@T["FaLifeMonths"]</label><input id="fcLife" name="lifeMonths" type="number" min="1" class="form-control" required /></div>
+    <div class="col-auto"><label class="form-label d-block" for="fcResidual">@T["FaResidual"]</label><input id="fcResidual" name="residualPercent" type="number" step="0.01" min="0" value="0" class="form-control" /></div>
+    <div class="col-auto align-self-end"><button class="btn btn-primary" type="submit">@T["FaAddCategory"]</button></div>
+</form>
+<h3>@T["FaAssets"]</h3>
+@if (Model.Count == 0) { <p class="text-muted">@T["FaNone"]</p> }
+else
+{
+<table class="table table-sm">
+    <thead><tr><th>@T["FaCode"]</th><th>@T["FaName"]</th><th>@T["FaCategory"]</th><th>@T["FaCost"]</th><th>@T["FaPurchaseDate"]</th><th>@T["FaAccumulated"]</th><th>@T["FaNbv"]</th><th>@T["FaThrough"]</th><th>@T["FaStatus"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var a in Model)
+    {
+        <tr>
+            <td>@a.Code</td>
+            <td>@a.Name</td>
+            <td>@(names.TryGetValue(a.CategoryId, out var cn) ? cn : "")</td>
+            <td class="text-end">@a.Cost.ToString("0.00")</td>
+            <td>@a.PurchaseDate.ToString("yyyy-MM-dd")</td>
+            <td class="text-end">@a.AccumulatedDepreciation.ToString("0.00")</td>
+            <td class="text-end">@((a.Cost - a.AccumulatedDepreciation).ToString("0.00"))</td>
+            <td>@(a.DepreciatedThrough?.ToString("yyyy-MM") ?? "")</td>
+            <td>@(a.Status == "Disposed" ? T["FaDisposed"].Value : T["FaActive"].Value)</td>
+            <td>
+                @if (a.Status == "Active")
+                {
+                    <form method="post" asp-action="Dispose" class="d-flex gap-1">
+                        <input type="hidden" name="id" value="@a.Id" />
+                        <input name="date" type="date" class="form-control form-control-sm" required aria-label="@T["FaDisposalDate"]" />
+                        <input name="proceeds" type="number" step="0.01" min="0" value="0" class="form-control form-control-sm" aria-label="@T["FaProceeds"]" />
+                        <button class="btn btn-sm btn-outline-danger" type="submit">@T["FaDispose"]</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+}
+<h3>@T["FaAddAsset"]</h3>
+<form method="post" asp-action="AddAsset" class="row g-2 mb-4">
+    <div class="col-auto"><label class="form-label d-block" for="faCode">@T["FaCode"]</label><input id="faCode" name="code" class="form-control" required /></div>
+    <div class="col-auto"><label class="form-label d-block" for="faName">@T["FaName"]</label><input id="faName" name="name" class="form-control" required /></div>
+    <div class="col-auto"><label class="form-label d-block" for="faCat">@T["FaCategory"]</label><select id="faCat" name="categoryId" class="form-select" required>@foreach (var c in cats) { <option value="@c.Id">@c.Code @c.Name</option> }</select></div>
+    <div class="col-auto"><label class="form-label d-block" for="faCost">@T["FaCost"]</label><input id="faCost" name="cost" type="number" step="0.01" min="0.01" class="form-control" required /></div>
+    <div class="col-auto"><label class="form-label d-block" for="faDate">@T["FaPurchaseDate"]</label><input id="faDate" name="purchaseDate" type="date" class="form-control" required /></div>
+    <div class="col-auto align-self-end"><button class="btn btn-primary" type="submit">@T["FaAddAsset"]</button></div>
+</form>
+<h3>@T["FaRun"]</h3>
+<form method="post" asp-action="Depreciate" class="row g-2 mb-4">
+    <div class="col-auto"><label class="form-label d-block" for="faYear">@T["FaYear"]</label><input id="faYear" name="year" type="number" value="@year" class="form-control" required /></div>
+    <div class="col-auto"><label class="form-label d-block" for="faMonth">@T["FaMonth"]</label><input id="faMonth" name="month" type="number" min="1" max="12" value="@month" class="form-control" required /></div>
+    <div class="col-auto align-self-end"><button class="btn btn-primary" type="submit">@T["FaRunButton"]</button></div>
+</form>
+<h3>@T["FaRegister"]</h3>
+<table class="table table-sm">
+    <thead><tr><th>@T["FaCategoryCode"]</th><th>@T["FaCategoryName"]</th><th>@T["FaCount"]</th><th>@T["FaCost"]</th><th>@T["FaAccumulated"]</th><th>@T["FaNbv"]</th></tr></thead>
+    <tbody>
+    @foreach (var r in register)
+    {
+        <tr><td>@r.CategoryCode</td><td>@r.CategoryName</td><td>@r.Assets</td><td class="text-end">@r.Cost.ToString("0.00")</td><td class="text-end">@r.Accumulated.ToString("0.00")</td><td class="text-end">@r.NetBookValue.ToString("0.00")</td></tr>
+    }
+    </tbody>
+</table>

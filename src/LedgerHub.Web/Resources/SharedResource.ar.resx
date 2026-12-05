@@ -473,4 +473,109 @@
   <data name="ProjectMargin" xml:space="preserve">
     <value>هامش المشروع</value>
   </data>
+  <data name="FaNav" xml:space="preserve">
+    <value>الأصول الثابتة</value>
+  </data>
+  <data name="FaTitle" xml:space="preserve">
+    <value>الأصول الثابتة</value>
+  </data>
+  <data name="FaRegisterLink" xml:space="preserve">
+    <value>تقرير السجل</value>
+  </data>
+  <data name="FaCategories" xml:space="preserve">
+    <value>فئات الأصول</value>
+  </data>
+  <data name="FaNone" xml:space="preserve">
+    <value>لا يوجد شيء بعد.</value>
+  </data>
+  <data name="FaCategoryCode" xml:space="preserve">
+    <value>كود الفئة</value>
+  </data>
+  <data name="FaCategoryName" xml:space="preserve">
+    <value>اسم الفئة</value>
+  </data>
+  <data name="FaLifeMonths" xml:space="preserve">
+    <value>العمر بالأشهر</value>
+  </data>
+  <data name="FaResidual" xml:space="preserve">
+    <value>نسبة القيمة المتبقية</value>
+  </data>
+  <data name="FaAddCategory" xml:space="preserve">
+    <value>إضافة فئة</value>
+  </data>
+  <data name="FaAssets" xml:space="preserve">
+    <value>الأصول</value>
+  </data>
+  <data name="FaCode" xml:space="preserve">
+    <value>كود الأصل</value>
+  </data>
+  <data name="FaName" xml:space="preserve">
+    <value>اسم الأصل</value>
+  </data>
+  <data name="FaCategory" xml:space="preserve">
+    <value>الفئة</value>
+  </data>
+  <data name="FaCost" xml:space="preserve">
+    <value>التكلفة</value>
+  </data>
+  <data name="FaPurchaseDate" xml:space="preserve">
+    <value>تاريخ الشراء</value>
+  </data>
+  <data name="FaAccumulated" xml:space="preserve">
+    <value>مجمع الإهلاك</value>
+  </data>
+  <data name="FaNbv" xml:space="preserve">
+    <value>القيمة الدفترية</value>
+  </data>
+  <data name="FaThrough" xml:space="preserve">
+    <value>مُهلك حتى</value>
+  </data>
+  <data name="FaStatus" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="FaDisposed" xml:space="preserve">
+    <value>مستبعد</value>
+  </data>
+  <data name="FaActive" xml:space="preserve">
+    <value>قائم</value>
+  </data>
+  <data name="FaDispose" xml:space="preserve">
+    <value>استبعاد</value>
+  </data>
+  <data name="FaDisposalDate" xml:space="preserve">
+    <value>تاريخ الاستبعاد</value>
+  </data>
+  <data name="FaProceeds" xml:space="preserve">
+    <value>حصيلة البيع</value>
+  </data>
+  <data name="FaAddAsset" xml:space="preserve">
+    <value>إضافة أصل</value>
+  </data>
+  <data name="FaRun" xml:space="preserve">
+    <value>تشغيل الإهلاك الشهري</value>
+  </data>
+  <data name="FaYear" xml:space="preserve">
+    <value>السنة</value>
+  </data>
+  <data name="FaMonth" xml:space="preserve">
+    <value>الشهر</value>
+  </data>
+  <data name="FaRunButton" xml:space="preserve">
+    <value>تشغيل الإهلاك</value>
+  </data>
+  <data name="FaRegister" xml:space="preserve">
+    <value>سجل الأصول</value>
+  </data>
+  <data name="FaCount" xml:space="preserve">
+    <value>عدد الأصول</value>
+  </data>
+  <data name="FaTotals" xml:space="preserve">
+    <value>الإجماليات</value>
+  </data>
+  <data name="FaNothing" xml:space="preserve">
+    <value>لا يوجد ما يُهلك لشهر {0}: كل الأصول مُهلكة حتى ذلك الشهر.</value>
+  </data>
+  <data name="FaDone" xml:space="preserve">
+    <value>تم إهلاك {0} بمبلغ {1} على {2} أصل.</value>
+  </data>
 </root>
