@@ -25,6 +25,11 @@
 - LH-082 Subscription payments (Paymob/Fawry) behind a provider interface. AC: webhook idempotent; failed payment moves to past due after grace. Tests: T1 duplicate webhook; T2 grace period.
 - LH-083 Onboarding wizard. AC: company profile, chart template, opening balances, first users. Tests: T1 wizard completes and seeds.
 - LH-084 Data import (customers, suppliers, items, opening balances, employees) with dry run and rollback. AC: validation report before commit; rollback within window. Tests: T1 dry run no writes; T2 rollback removes batch.
+  Test cases written before the code (Dec 5):
+  - T1 dry run writes nothing: an import of two customers and one bad row (missing name) previews Created 2, Errors 1 with the row number and the reason, and the database still holds none of them.
+  - T2 rollback removes the batch: after a commit of the same file, rolling the batch back within the rollback window leaves no imported customer, and the batch shows Rolled back; a rollback after the window is refused with a clear message.
+  - Import kinds: customers (name, phone, email), suppliers (name, phone), items (code, name EN, name AR, unit, sale price), opening balances (account code, debit, credit, date) and employees (name, hire date, salary). Every kind validates the whole file first and reports per row; nothing is written until the commit step, and every commit writes one batch with its rows so it can be undone.
+
 - LH-085 Usage metering and platform billing view. Tests: T1 usage matches events.
 
 # Sprint 9: Hardening and upgrade (Epic E12)
