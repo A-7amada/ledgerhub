@@ -281,4 +281,5 @@
   <data name="Status_Sent" xml:space="preserve"><value>أُرسل</value></data>
   <data name="Status_Pending" xml:space="preserve"><value>قيد الانتظار</value></data>
   <data name="Status_Skipped" xml:space="preserve"><value>تم التخطي</value></data>
+  <data name="SendTest" xml:space="preserve"><value>أرسل لي رسالة تجريبية</value></data>
 </root>

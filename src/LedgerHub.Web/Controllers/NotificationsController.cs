@@ -41,6 +41,15 @@ public class NotificationsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    /// <summary>Sends the signed-in user one test message so they can see their channels at work.</summary>
+    [HttpPost]
+    public async Task<IActionResult> Test()
+    {
+        await Svc().NotifyAsync(_c.UserId!.Value, "test.message", "/Notifications");
+        TempData["Ok"] = "test";
+        return RedirectToAction(nameof(Index));
+    }
+
     [HttpPost]
     public async Task<IActionResult> Read(Guid id)
     {

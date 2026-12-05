@@ -67,6 +67,14 @@ public class NotificationsUiTests : IAsyncLifetime
             Assert.False(p.EmailEnabled); Assert.True(p.WhatsAppEnabled); Assert.Equal("+201000000001", p.WhatsAppNumber); Assert.Equal("ar", p.Language);
         }
 
+        var test = await w.PostAsync("/Notifications/Test", new FormUrlEncodedContent(new Dictionary<string, string>()));
+        Assert.Equal(HttpStatusCode.OK, test.StatusCode);
+        await using (var db = _f.Factory.Create(_t))
+        {
+            var t = await db.Notifications.Where(x => x.UserId == _u1 && x.TemplateCode == "test.message").ToListAsync();
+            Assert.Single(t);
+        }
+
         var anon = _app.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true, AllowAutoRedirect = false });
         Assert.NotEqual(HttpStatusCode.OK, (await anon.GetAsync("/Notifications")).StatusCode);
     }

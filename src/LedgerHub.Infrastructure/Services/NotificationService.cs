@@ -25,6 +25,8 @@ public class NotificationService : TenantService
             ["leave.submitted"] = ("Leave request sent", "تم إرسال طلب الإجازة",
                 "Your leave request for {0:N1} day(s) from {1:yyyy-MM-dd} is waiting for approval.",
                 "طلب إجازتك لمدة {0:N1} يوم من {1:yyyy-MM-dd} في انتظار الموافقة."),
+            ["test.message"] = ("Test notification", "إشعار تجريبي",
+                "This is a test message from LedgerHub, sent to the channels you chose.", "هذه رسالة تجريبية من LedgerHub أُرسلت إلى القنوات التي اخترتها."),
             ["payslip.ready"] = ("Payslip ready for {0}", "قسيمة الراتب جاهزة لشهر {0}",
                 "Your payslip for {0} is ready on the portal.", "قسيمة راتبك لشهر {0} جاهزة على البوابة."),
         };

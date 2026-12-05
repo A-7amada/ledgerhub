@@ -12,6 +12,7 @@
 
 <div class="row g-3">
   <div class="col-lg-7">
+    <form method="post" asp-action="Test" class="mb-2"><button class="btn btn-sm btn-outline-primary">@T["SendTest"]</button></form>
     <h3>@T["Inbox"]</h3>
     @if (mine.Count == 0) { <p class="text-muted">@T["NoNotifications"]</p> }
     else

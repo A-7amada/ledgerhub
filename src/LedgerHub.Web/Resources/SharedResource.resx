@@ -281,4 +281,5 @@
   <data name="Status_Sent" xml:space="preserve"><value>Sent</value></data>
   <data name="Status_Pending" xml:space="preserve"><value>Pending</value></data>
   <data name="Status_Skipped" xml:space="preserve"><value>Skipped</value></data>
+  <data name="SendTest" xml:space="preserve"><value>Send me a test message</value></data>
 </root>
