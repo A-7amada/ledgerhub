@@ -171,7 +171,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapGet("/health", async (AppDbContext db) =>
-    Results.Ok(new { status = "ok", db = await db.Database.CanConnectAsync() }));
+    Results.Ok(new { status = "ok", db = await db.Database.CanConnectAsync(), runtime = Environment.Version.ToString() }));
 // ADR-003 integration endpoints. Auth is the per-tenant API key plus HMAC signature, not the cookie.
 app.MapPost("/api/v1/pair", async (HttpRequest req, IntegrationService svc) =>
 {

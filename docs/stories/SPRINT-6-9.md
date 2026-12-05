@@ -54,6 +54,10 @@
   - T1 metrics endpoint exposes job series: /metrics returns Prometheus text with one series per job state (queued, running, failed, done), plus outbox depth, companies by subscription state and the process uptime, and a user who is not a platform operator gets 403.
   - The alerts document names what to watch (failed jobs, outbox backlog, 5xx rate, database size), the threshold for each and what to do, and the job list shows dead letters with their last error.
 - LH-094 Upgrade to .NET 10. AC: full test suite green, no behavior change, staging soak. Tests: full regression.
+  Test cases written before the code (Dec 5):
+  - T1 the solution targets .NET 10: every project in the solution declares net10.0, the SDK band is pinned in global.json, and the container build and CI both use the 10.0 images and SDK.
+  - T2 the app runs on the .NET 10 runtime: the test host reports a major version of 10, so the suite itself is executing on the new runtime rather than an older one with a newer target framework.
+  - T3 full regression, no behavior change: the whole suite passes unchanged on .NET 10, and staging serves the same pages after the upgrade (health, sign-in, sales list, trial balance, metrics) with the .NET 10 runtime reported.
 - LH-095 Accessibility and RTL audit. Tests: T1 key pages pass checklist.
   Test cases written before the code (Dec 5):
   - T1 key pages pass the checklist: the sign-in page, the sales list, the trial balance, the import page and the platform billing view each declare a language and a direction, every form control carries a label, every table has header cells, and switching to Arabic turns the page right-to-left with Arabic text while keeping the same structure.
