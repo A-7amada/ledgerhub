@@ -7,7 +7,9 @@ Stack and rules mirror PeopleHub: ASP.NET Core Clean Architecture, PostgreSQL wi
 Docs: docs/STATUS.md (current state), docs/BACKLOG.md, docs/BLUEPRINT.md, docs/adr/, docs/stories/, docs/DOCUMENTATION-PLAN.md, docs/MARKET-AND-PLAN.md, docs/GO-TO-MARKET.md.
 Admin guide: docs/admin/PLATFORM-ADMIN.md. ADRs: docs/adr/.
 
-Status: planning complete for all epics and sprints (S0 to S9); implementation not started. See docs/STATUS.md.
+Status: Sprint 10, Sprint 6 and Sprint 7 are done and live on staging; Sprint 8 is in progress (onboarding at /Signup and plans with module entitlements are live, trials, subscription billing, import and metering are next), then Sprints 9, 11 and 12. Sprints 0 and 1 hold a few open items (CI deploy job, the PeopleHub side of the contract suite). See docs/STATUS.md for the evidence row per story.
+
+A new company starts at /Signup: company profile, plan, first sign-in and optional opening balances, which post as the opening journal from the standard chart template.
 
 ## Run and test
 See docs/ops/RUNBOOK-LOCAL.md. Short version: `dotnet test` (needs Postgres, see runbook), then `LEDGERHUB_MIGRATE=1 dotnet run --project src/LedgerHub.Web`.
