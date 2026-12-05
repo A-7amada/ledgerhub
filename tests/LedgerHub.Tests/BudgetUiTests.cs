@@ -52,6 +52,15 @@ public class BudgetUiTests : IAsyncLifetime
         Assert.Contains("Set a monthly budget", page);
         Assert.Contains("Warn at percent", page);
 
+        var cc = await c.PostAsync("/Budgets/AddCostCentre", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["code"] = "CC2", ["nameEn"] = "Centre two", ["nameAr"] = "مركز اثنين", ["year"] = "2026",
+            ["__RequestVerificationToken"] = Token(page)
+        }));
+        Assert.Equal(HttpStatusCode.Redirect, cc.StatusCode);
+        page = await c.GetStringAsync("/Budgets?year=2026");
+        Assert.Contains("CC2", page);
+
         var set = await c.PostAsync("/Budgets/Set", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["costCentreId"] = _cc.ToString(), ["year"] = "2026", ["month"] = "1", ["amount"] = "1000",

@@ -641,4 +641,16 @@
   <data name="FbSaved" xml:space="preserve">
     <value>تم الحفظ.</value>
   </data>
+  <data name="FbAddCostCentre" xml:space="preserve">
+    <value>إضافة مركز تكلفة</value>
+  </data>
+  <data name="FbCostCentreCode" xml:space="preserve">
+    <value>كود مركز التكلفة</value>
+  </data>
+  <data name="FbNameEn" xml:space="preserve">
+    <value>الاسم بالإنجليزية</value>
+  </data>
+  <data name="FbNameAr" xml:space="preserve">
+    <value>الاسم بالعربية</value>
+  </data>
 </root>

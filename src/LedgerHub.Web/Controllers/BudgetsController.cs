@@ -39,6 +39,11 @@ public class BudgetsController : Controller
     public Task<IActionResult> Set(Guid costCentreId, int year, int month, decimal amount)
         => Run(() => Svc().SetAsync(costCentreId, year, month, amount), year);
 
+    /// <summary>Cost centres had no screen of their own; a budget needs one, so it can be created here.</summary>
+    [HttpPost, RequirePermission(Permissions.FinancePost)]
+    public Task<IActionResult> AddCostCentre(string code, string nameAr, string nameEn, int year)
+        => Run(() => new OrganizationService(_f, _c.TenantId!.Value, _c.UserId).AddCostCentreAsync(code, nameAr, nameEn), year);
+
     [HttpPost, RequirePermission(Permissions.FinancePost)]
     public Task<IActionResult> Threshold(int year, int warnPercent, bool blocking)
         => Run(async () => { await Svc().SetWarnPercentAsync(warnPercent); await Svc().SetBlockingAsync(blocking); }, year);

@@ -38,6 +38,14 @@ else
     </tfoot>
 </table>
 }
+<h3>@T["FbAddCostCentre"]</h3>
+<form method="post" asp-action="AddCostCentre" class="row g-2 mb-4">
+    <input type="hidden" name="year" value="@year" />
+    <div class="col-auto"><label class="form-label d-block" for="fbCcCode">@T["FbCostCentreCode"]</label><input id="fbCcCode" name="code" class="form-control" required /></div>
+    <div class="col-auto"><label class="form-label d-block" for="fbCcEn">@T["FbNameEn"]</label><input id="fbCcEn" name="nameEn" class="form-control" required /></div>
+    <div class="col-auto"><label class="form-label d-block" for="fbCcAr">@T["FbNameAr"]</label><input id="fbCcAr" name="nameAr" class="form-control" /></div>
+    <div class="col-auto align-self-end"><button class="btn btn-outline-primary" type="submit">@T["FbAddCostCentre"]</button></div>
+</form>
 <h3>@T["FbSetBudget"]</h3>
 <form method="post" asp-action="Set" class="row g-2 mb-4">
     <input type="hidden" name="year" value="@year" />
