@@ -42,6 +42,9 @@
   - Targets agreed for the free tier: p95 at or under 3.0 s per page and no 5xx across 60 requests at 3 concurrent clients; the seeded invoices must show in the sales list and the trial balance must still balance.
   - The seeder is a platform-operator action on the console: a user who is not an operator gets 403, and a company with no customer is refused with a clear message.
 - LH-091 Security review: dependency scan, OWASP checklist, secrets scan in CI, rate limits. Tests: CI gates.
+  Test cases written before the code (Dec 5):
+  - T1 CI gates: the workflow runs a dependency vulnerability scan and a secrets scan after the tests, and either step fails the build when it finds something; the secrets scanner exits non-zero on a file holding a credential and zero on this repository.
+  - T2 the review exists and is checked: docs/security/OWASP-CHECKLIST.md covers all ten OWASP categories with the control and its test for each, the live staging responses carry the headers the checklist claims, and login is still rate limited (429) after the configured number of attempts.
 - LH-092 Backup and restore drill. AC: daily encrypted backup; restore to a fresh branch verified by row counts and a smoke test. Tests: T1 restore smoke test passes.
 - LH-093 Observability: metrics, alerts doc, dead-letter visibility. Tests: T1 metrics endpoint exposes job series.
 - LH-094 Upgrade to .NET 10. AC: full test suite green, no behavior change, staging soak. Tests: full regression.

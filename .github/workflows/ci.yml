@@ -18,3 +18,13 @@ jobs:
         with: { dotnet-version: 8.0.x }
       - run: dotnet build -c Release
       - run: dotnet test -c Release --no-build
+      # LH-091: the build fails on a vulnerable package or a committed credential.
+      - name: Dependency vulnerability scan
+        run: |
+          set -o pipefail
+          dotnet list package --vulnerable --include-transitive | tee vuln.txt
+          if grep -q 'has the following vulnerable packages' vuln.txt; then
+            echo 'A package has a known vulnerability.'; exit 1
+          fi
+      - name: Secrets scan
+        run: bash tools/ci/secrets-scan.sh

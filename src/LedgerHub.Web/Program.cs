@@ -153,6 +153,16 @@ if (Environment.GetEnvironmentVariable("LEDGERHUB_SEED_QA_COMPANY") is { Length:
     catch (Exception ex) { app.Logger.LogWarning(ex, "Platform settings not seeded yet."); }
 }
 
+// LH-091: the security headers the review promises, on every response including errors and static files.
+app.Use(async (ctx, next) =>
+{
+    var h = ctx.Response.Headers;
+    h["X-Frame-Options"] = "SAMEORIGIN";
+    h["X-Content-Type-Options"] = "nosniff";
+    h["Referrer-Policy"] = "no-referrer";
+    await next();
+});
+
 app.UseStaticFiles();
 app.UseRequestLocalization();
 app.UseRouting();
